@@ -10,12 +10,16 @@ including the change on beat 3 of bar 59.
 
 ## Practicing
 
-Play or Space starts a four-beat count-in. The tempo slider runs from
+Play or Space starts playback. The optional count-in gives four clicks.
+Pause holds your place, including during the count-in. Restart takes you
+back to the start of your loop. The tempo slider runs from
 40 to 130 bpm and defaults to 72. Click toggles the metronome during
 playback. The guitar stays silent for the duration of each written rest.
 
 Choose the whole score, a passage, or either original pre-intro phrase in
 the Loop menu. Tap a bar to repeat it and tap it again to return to all 69.
+For a custom phrase, choose **Select bars** and tap its two ends in either order.
+On a phone, tap the tempo readout to change the speed, click, or count-in.
 The cursor follows the sounding part and brings each row into view.
 
 The guitar uses Woodshed’s steel-string sound. The fundamental and lower

@@ -50,6 +50,7 @@ header.top { display: grid; gap: 10px; }
 .lede { font-size: 1.0625rem; color: var(--muted); }
 .note { font-size: .9375rem; color: var(--muted); }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (hover: none) and (pointer: coarse) { .keyboard-hint { display: none; } }
 
 .passage { display: block; min-width: 0; padding: 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
 .passage-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 0 2px 12px; margin-bottom: 6px; border-bottom: 1px solid var(--line); }
@@ -58,9 +59,13 @@ header.top { display: grid; gap: 10px; }
 .tab { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 10px; }
 .bar { position: relative; display: block; width: 100%; margin: 0; padding: 0; border: 0; border-radius: 6px; background: none; color: inherit; font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: opacity .15s; }
 .bar svg { display: block; width: 100%; height: auto; }
-.bar.out { opacity: .62; }          /* outside the part being looped */
-.bar.now, .bar[aria-pressed="true"], .bar:hover { background: var(--wash); }
-.bar[aria-pressed="true"] { box-shadow: inset 0 0 0 1.5px var(--open); }
+.bar.out { opacity: .66; }
+.bar[aria-pressed="true"] { background: var(--wash); box-shadow: inset 0 -3px var(--open); }
+.bar.now { outline: 2px solid var(--open); outline-offset: -2px; }
+.picking .bar { opacity: 1; background: transparent; box-shadow: none; }
+.picking .bar.anchor { background: var(--wash); box-shadow: inset 0 0 0 2px var(--open); }
+@media (hover: hover) { .bar:hover, .picking .bar:hover { background: var(--wash); } }
+.bar:focus-visible { outline: 3px solid var(--ink); outline-offset: -3px; }
 svg text { font-family: var(--font-body); }
 .sl { stroke: var(--ink); stroke-width: 1; opacity: .3; }
 .bl { stroke: var(--ink); stroke-width: 1.2; opacity: .55; }
@@ -86,19 +91,29 @@ svg text { font-family: var(--font-body); }
 .step.on .rest-label { fill: var(--open); }
 
 .practice { display: grid; gap: 16px; }
-.controls { position: sticky; top: 6px; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 8px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 4px 14px rgb(0 0 0 / .10); }
+.controls { position: sticky; top: 4px; z-index: 2; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 24px; padding: 8px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 4px 14px rgb(0 0 0 / .10); }
+.transport, .loop-row, .settings { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.settings { gap: 14px; }
+.loop-row, .selection-status { grid-column: 1 / -1; }
+.loop-row { border-top: 1px solid var(--line); padding-top: 6px; }
+.loop-row .range { flex: 1 1 auto; max-width: 29rem; min-width: 0; }
+.loop-row select { flex: 1; width: 0; min-width: 0; }
+.selection-status { color: var(--open); font-weight: 700; font-size: .875rem; }
+.practice:not(.picking) .selection-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .pbtn { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-width: 44px; min-height: 40px; padding: 0 13px; border: 1px solid var(--line); border-radius: 99px; background: transparent; color: var(--ink); font: 700 .8125rem/1 var(--font-body); font-variant-numeric: tabular-nums; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .pbtn[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
 .go { min-width: 92px; min-height: 44px; background: var(--ink); border-color: var(--ink); color: var(--bg); font-size: .9375rem; }
 .ico { width: 11px; height: 11px; fill: currentColor; flex: none; }
-.go .ico-stop, .go[aria-pressed="true"] .ico-play { display: none; }
-.go[aria-pressed="true"] .ico-stop { display: block; }
+.go .ico-pause, .go.playing .ico-play { display: none; }
+.go.playing .ico-pause { display: block; }
+.controls .settings-toggle { display: none; }
+.controls .pbtn, .controls select { min-height: 44px; }
 .tempo { flex: 1 1 190px; display: flex; align-items: center; gap: 8px; min-height: 40px; font-size: .8125rem; font-weight: 700; color: var(--muted); }
 .tempo input { flex: 1 1 0; min-width: 0; accent-color: var(--open); }
 .tempo output { min-width: 4.6em; color: var(--ink); font-variant-numeric: tabular-nums; }
 .range { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: .8125rem; font-weight: 700; }
 .range select { min-height: 38px; max-width: 100%; border: 1px solid var(--line); border-radius: 6px; padding: 0 6px; background: var(--surface); color: var(--ink); font: inherit; }
-.position { color: var(--muted); min-width: 6em; font-size: .8125rem; font-variant-numeric: tabular-nums; text-align: right; }
+.position { color: var(--muted); min-width: 6em; font-size: .8125rem; font-variant-numeric: tabular-nums; }
 details { color: var(--muted); font-size: .9375rem; }
 summary { color: var(--ink); font-weight: 700; cursor: pointer; width: fit-content; }
 details[open] summary { margin-bottom: 10px; }
@@ -119,21 +134,29 @@ details[open] summary { margin-bottom: 10px; }
 .source { font-size: .875rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 16px; display: grid; gap: 8px; }
 @media (max-width: 820px) {
   .tab { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .position { min-width: 0; }
+  .controls { grid-template-columns: minmax(0, 1fr); }
+  .position { min-width: 0; flex: 1; }
+  .controls .settings-toggle { display: inline-flex; }
+  .settings { display: none; flex-wrap: wrap; }
+  .controls.settings-open .settings { display: flex; }
+  .loop-row .range { max-width: none; }
 }
 @media (max-width: 580px) {
   main { padding: 18px 12px 38px; gap: 22px; }
   .tab { grid-template-columns: 1fr; }
-  .controls { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 4px 8px; }
-  .tempo { grid-column: span 2; }
-  .range { grid-column: span 2; justify-self: start; }
-  .position { display: none; }
+  .controls { padding: 6px 8px; gap: 4px; }
+  .transport, .loop-row { gap: 6px; }
+  .restart span { display: none; }
+  .controls .settings-toggle { padding-inline: 8px; }
+  .settings { gap: 2px 14px; }
+  .tempo { flex-basis: 100%; }
   .passage { padding: 11px; }
 }
 @media print {
   body { background: #fff; }
   .controls, .linkrow, .hint { display: none; }
   .bar.out { opacity: 1; }
+  .bar[aria-pressed="true"], .bar.now { background: transparent; box-shadow: none; outline: none; }
   .tab { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .bar { break-inside: avoid; }
   .passage-head { break-after: avoid; }
@@ -157,13 +180,24 @@ details[open] summary { margin-bottom: 10px; }
   <p><a href="chords.html">Learn the chord shapes and fingerings →</a></p>
 </header>
 <div class="practice" role="region" aria-label="Interactive tablature">
-  <p class="note hint">Start with the intro, then choose one of the three verse/chorus patterns. Tap a bar to loop it. Tap it again to play through all four patterns.</p>
-  <div class="controls" role="group" aria-label="Play the tab">
-    <button type="button" class="pbtn go" id="go" aria-pressed="false"><svg class="ico ico-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z"/></svg><svg class="ico ico-stop" viewBox="0 0 12 12" aria-hidden="true"><rect x="1.5" y="1.5" width="9" height="9" rx="1.5"/></svg><span id="go-text">Play</span></button>
-    <label class="tempo"><span>Tempo</span><input type="range" id="tempo" min="40" max="130" step="1" value="88"><output id="tempo-out" for="tempo">88 bpm</output></label>
-    <label class="range">Loop <select id="loop"><option value="1-16">All four patterns</option><option value="1-4" data-anchor="section-1" selected>Intro / interlude</option><option value="5-8" data-anchor="section-5">Option 1 · Fingerpicking</option><option value="9-12" data-anchor="section-9">Option 2 · Strumming</option><option value="13-16" data-anchor="section-13">Option 3 · Muted strumming</option></select></label>
-    <label class="click"><input type="checkbox" id="click" checked>Click</label>
-    <span class="position" id="position"></span>
+  <p class="note hint">Tap a bar to loop it, or choose <strong>Select bars</strong> and tap both ends of a phrase. <span class="keyboard-hint">Shift-click extends a selection. Space pauses and resumes.</span></p>
+  <div class="controls" role="group" aria-label="Practice player">
+    <div class="transport">
+      <button type="button" class="pbtn go" id="go" aria-keyshortcuts="Space"><svg class="ico ico-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z"/></svg><svg class="ico ico-pause" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1h3v10H2zM7 1h3v10H7z"/></svg><span id="go-text">Play</span></button>
+      <button type="button" class="pbtn restart" id="restart" aria-label="Restart loop" title="Restart loop"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2h2v12H2zM14 2v12L5 8z"/></svg><span>Restart</span></button>
+      <span class="position" id="position"></span>
+      <button type="button" class="pbtn settings-toggle" id="settings-toggle" aria-controls="settings" aria-expanded="false"><span id="tempo-summary">88 bpm</span> <span aria-hidden="true">▾</span></button>
+    </div>
+    <div class="settings" id="settings">
+      <label class="tempo"><span>Tempo</span><input type="range" id="tempo" min="40" max="130" step="1" value="88"><output id="tempo-out" for="tempo">88 bpm</output></label>
+      <label class="click"><input type="checkbox" id="click" checked>Click</label>
+      <label class="click"><input type="checkbox" id="count-in" checked>Count-in</label>
+    </div>
+    <div class="loop-row">
+      <label class="range">Loop <select id="loop"><option value="1-16">All four patterns</option><option value="1-4" data-anchor="section-1" selected>Intro / interlude</option><option value="5-8" data-anchor="section-5">Option 1 · Fingerpicking</option><option value="9-12" data-anchor="section-9">Option 2 · Strumming</option><option value="13-16" data-anchor="section-13">Option 3 · Muted strumming</option></select></label>
+      <button type="button" class="pbtn" id="select-bars" aria-pressed="false">Select bars</button>
+    </div>
+    <p class="selection-status" id="selection-status" role="status"></p>
   </div>
   <section class="passage" aria-labelledby="section-1">
   <div class="passage-head"><h2 id="section-1">Intro / interlude</h2><span>Bars 1–4</span></div>
@@ -189,7 +223,7 @@ details[open] summary { margin-bottom: 10px; }
     <div><dt>Capo 1</dt><dd>Count frets from the capo. A 0 means an open string with the capo on. The G shape sounds A♭.</dd></div>
     <div><dt>Fingerpicking</dt><dd>Pluck stacked frets together. H is a hammer-on, P is a pull-off, and an arrow connects the frets of a slide.</dd></div>
     <div><dt>Strumming</dt><dd>Π marks a downstroke and V an upstroke. At an x, damp the strings for a short percussive hit.</dd></div>
-    <div><dt>Counting</dt><dd>Play gives you four clicks to count in. Count each beat “1 e &amp; a” to place the quick fills and muted strokes.</dd></div>
+    <div><dt>Counting</dt><dd>Turn on Count-in for four clicks before you play. Count each beat “1 e &amp; a” to place the quick fills and muted strokes.</dd></div>
   </dl>
 </section>
 <footer class="source">
@@ -213,11 +247,19 @@ details[open] summary { margin-bottom: 10px; }
   const loop = document.getElementById('loop');
   const position = document.getElementById('position');
   const controls = document.querySelector('.controls');
+  const restart = document.getElementById('restart');
+  const countIn = document.getElementById('count-in');
+  const selectBars = document.getElementById('select-bars');
+  const selectionStatus = document.getElementById('selection-status');
+  const settingsToggle = document.getElementById('settings-toggle');
+  const practice = controls.closest('.practice');
+  const storageKey = 'setlist.practice.v1:' + location.pathname.replace(/index\.html$/, '');
   const Audio = window.AudioContext || window.webkitAudioContext;
 
   const buffers = new Map();
   const ringing = new Map();
-  let ctx, master, run, timer, frame, muteBuffer;
+  let ctx, master, run, timer, frame, muteBuffer, playRequest;
+  let selecting = false, endpoint = null, anchor = 0;
   let first = 0, last = bars.length - 1;
   let queue = [], activeBar = -1, activeStep = null;
 
@@ -452,7 +494,7 @@ details[open] summary { margin-bottom: 10px; }
         cursor.setAttribute('x2', x.toFixed(2));
       }
     }
-    if (run) frame = requestAnimationFrame(draw);
+    if (playRequest) frame = requestAnimationFrame(draw);
   }
 
   function setAudioSessionType(type) {
@@ -463,52 +505,86 @@ details[open] summary { margin-bottom: 10px; }
     }
   }
 
-  async function start() {
-    if (!Audio || run) return;
-    const order = first === 0 && last === bars.length - 1 && score.order
+  function initialSession() {
+    const order = loop.selectedIndex === 0 && score.order
       ? score.order : Array.from({ length: last - first + 1 }, (_, i) => first + i);
-    const transpose = Number(tuning?.value || 0);
-    const session = { order, index: 0, bar: order[0], entry: true, step: 0, at: 0, time: 0, count: 0, transpose };
-    run = session;
-    go.setAttribute('aria-pressed', 'true');
-    goText.textContent = 'Stop';
+    return { order, index: 0, bar: order[0], entry: true, step: 0, at: 0, time: 0,
+      count: countIn.checked ? 0 : 4, transpose: Number(tuning?.value || 0) };
+  }
+
+  function showTransport() {
+    go.classList.toggle('playing', !!playRequest);
+    goText.textContent = !Audio ? 'Audio unavailable' : playRequest ? 'Pause' : run ? 'Resume' : 'Play';
+    if (!run) position.textContent = 'Bar ' + (first + 1) + ' / ' + bars.length;
+  }
+
+  async function play() {
+    if (!Audio || playRequest) return;
+    if (!run) run = initialSession();
+    // A new click can pause, resume or replace a session while Web Audio wakes.
+    const request = playRequest = {};
+    showTransport();
     try {
-      // On iPhone, music playback uses media volume even in Silent Mode.
       setAudioSessionType('playback');
       if (!ctx) ctx = new Audio();
       await ctx.resume();
-      if (run !== session) return;
-      master = ctx.createGain();
-      master.gain.value = 0.5;
-      master.connect(ctx.destination);
-      // Build one uncached pitch per scheduler tick, starting during the count-in.
-      const pitches = score.bars.slice(first, last + 1).flatMap(steps =>
-        steps.flatMap(event => event.notes.concat(event.ties || []).map(([, midi]) => midi + transpose)));
-      const toWarm = [...new Set(pitches)].filter(midi => !buffers.has(midi));
-      run.time = ctx.currentTime + 0.07;
+      if (playRequest !== request) return;
+      if (!master) {
+        master = ctx.createGain();
+        master.gain.value = 0.5;
+        master.connect(ctx.destination);
+        const pitches = run.order.flatMap(i => score.bars[i].flatMap(event =>
+          event.notes.concat(event.ties || []).map(([, midi]) => midi + run.transpose)));
+        run.toWarm = [...new Set(pitches)].filter(midi => !buffers.has(midi));
+        run.time = ctx.currentTime + 0.07;
+      }
       pump();
       timer = setInterval(() => {
         pump();
-        if (toWarm.length) stringBuffer(toWarm.shift());
+        if (run.toWarm.length) stringBuffer(run.toWarm.shift());
       }, 25);
-      frame = requestAnimationFrame(draw);
-    } catch (error) {
-      if (run === session) {
-        stop();
+      draw();
+    } catch {
+      if (playRequest === request) {
+        reset();
         goText.textContent = 'Retry audio';
       }
     }
   }
 
-  function stop() {
-    run = null;
+  function haltScheduler() {
+    playRequest = null;
     clearInterval(timer);
     cancelAnimationFrame(frame);
+  }
+
+  async function pause() {
+    if (!playRequest) return;
+    haltScheduler();
+    showTransport();
+    const session = run;
+    try {
+      // Suspend the audio clock itself. Queued notes, ringing strings, count-in
+      // clicks and the cursor all continue from the same instant on resume.
+      await ctx.suspend();
+      if (run === session && !playRequest) {
+        draw();
+        setAudioSessionType('auto');
+      }
+    } catch {
+      if (run === session && !playRequest) reset();
+    }
+  }
+
+  function reset() {
+    haltScheduler();
+    run = null;
     if (master) {
       const output = master;
       output.gain.setTargetAtTime(0, ctx.currentTime, 0.006);
       damp(ctx.currentTime);
-      setTimeout(() => output.disconnect(), 80);
+      if (ctx.state === 'running') setTimeout(() => output.disconnect(), 80);
+      else output.disconnect();
       master = null;
     }
     queue = [];
@@ -516,78 +592,174 @@ details[open] summary { margin-bottom: 10px; }
     if (activeStep) activeStep.classList.remove('on');
     activeBar = -1;
     activeStep = null;
-    go.setAttribute('aria-pressed', 'false');
-    goText.textContent = 'Play';
-    position.textContent = '';
+    showTransport();
     setAudioSessionType('auto');
   }
 
-  function setRange(a, b, jump) {
-    const restart = !!run;
-    if (restart) stop();
+  function rangeName(a, b) {
+    return a === b ? 'Bar ' + (a + 1) : 'Bars ' + (a + 1) + '–' + (b + 1);
+  }
+
+  function finishSelection() {
+    selecting = false;
+    if (endpoint !== null) bars[endpoint].classList.remove('anchor');
+    endpoint = null;
+    practice.classList.remove('picking');
+    selectBars.textContent = 'Select bars';
+    selectBars.setAttribute('aria-pressed', 'false');
+    selectionStatus.textContent = '';
+  }
+
+  function setRange(a, b, custom, jump) {
+    const wasPlaying = !!playRequest;
+    finishSelection();
     first = a;
     last = b;
-    const single = a === b;
-    const value = (a + 1) + '-' + (b + 1);
-    document.getElementById('single-bar')?.remove();
-    if (single && !Array.from(loop.options).some(option => option.value === value)) {
-      const option = new Option('Bar ' + (a + 1), value);
-      option.id = 'single-bar';
+    anchor = a;
+    reset();
+    document.getElementById('custom-loop')?.remove();
+    if (custom) {
+      const option = new Option(rangeName(a, b), 'custom');
+      option.id = 'custom-loop';
       loop.add(option);
     }
-    loop.value = value;
+    loop.value = custom ? 'custom' : (a + 1) + '-' + (b + 1);
+    const subset = custom || a > 0 || b < bars.length - 1;
     bars.forEach((bar, i) => {
-      bar.classList.toggle('out', i < a || i > b);
-      bar.setAttribute('aria-pressed', String(single && i === a));
+      const inside = a <= i && i <= b;
+      bar.classList.toggle('out', !inside);
+      bar.setAttribute('aria-pressed', String(subset && inside));
     });
     if (jump) reveal(document.getElementById('section-' + (a + 1)) || bars[a], true);
-    if (restart) start();
+    selectionStatus.textContent = 'Loop set to ' + rangeName(a, b).toLowerCase() + '.';
+    if (wasPlaying) play();
   }
 
-  function toggle() { if (run) stop(); else start(); }
+  function remember() {
+    const settings = { first, last, custom: loop.value === 'custom', tempo: Number(tempo.value),
+      click: clickBox.checked, countIn: countIn.checked, tuning: tuning?.value };
+    try { localStorage.setItem(storageKey, JSON.stringify(settings)); } catch {}
+  }
+
+  function updateTempo() {
+    const label = tempo.value + ' bpm';
+    tempoOut.textContent = label;
+    document.getElementById('tempo-summary').textContent = label;
+    settingsToggle.setAttribute('aria-label', 'Tempo and click settings, ' + label);
+  }
+
+  function applyPreset(jump) {
+    const [a, b] = loop.value.split('-').map(Number);
+    setRange(a - 1, b - 1, false, jump);
+  }
+
+  function restore() {
+    let saved;
+    try { saved = JSON.parse(localStorage.getItem(storageKey)); } catch {}
+    if (saved?.tempo >= Number(tempo.min) && saved.tempo <= Number(tempo.max)) tempo.value = saved.tempo;
+    if (typeof saved?.click === 'boolean') clickBox.checked = saved.click;
+    if (typeof saved?.countIn === 'boolean') countIn.checked = saved.countIn;
+    if (tuning && Array.from(tuning.options).some(o => o.value === saved?.tuning)) tuning.value = saved.tuning;
+    updateTempo();
+    if (Number.isInteger(saved?.first) && Number.isInteger(saved.last)
+        && saved.first >= 0 && saved.first <= saved.last && saved.last < bars.length) {
+      const value = (saved.first + 1) + '-' + (saved.last + 1);
+      if (saved.custom || Array.from(loop.options).some(o => o.value === value)) {
+        setRange(saved.first, saved.last, saved.custom, false);
+        return;
+      }
+    }
+    applyPreset(false);
+  }
+
+  function toggle() {
+    finishSelection();
+    if (playRequest) pause();
+    else play();
+  }
 
   go.addEventListener('click', toggle);
-  tuning?.addEventListener('change', () => {
-    if (run) { stop(); start(); }
+  restart.addEventListener('click', () => {
+    finishSelection();
+    reset();
+    play();
   });
-  tempo.addEventListener('input', () => { tempoOut.textContent = tempo.value + ' bpm'; });
-  function applyLoopOption() {
-    const [a, b] = loop.value.split('-').map(Number);
-    setRange(a - 1, b - 1, true);
-  }
-  loop.addEventListener('change', applyLoopOption);
-  if (loop.selectedIndex > 0) {
-    const [a, b] = loop.value.split('-').map(Number);
-    setRange(a - 1, b - 1, false);
-  }
-  function followPassageLink() {
-    const anchor = location.hash.slice(1);
-    const barLink = /^bar-([1-9]\d*)$/.exec(anchor);
-    if (barLink) {
-      const i = Number(barLink[1]) - 1;
-      if (i < bars.length) setRange(i, i, true);
+
+  settingsToggle.addEventListener('click', () => {
+    const open = controls.classList.toggle('settings-open');
+    settingsToggle.setAttribute('aria-expanded', String(open));
+  });
+  tuning?.addEventListener('change', () => {
+    const wasPlaying = !!playRequest;
+    reset();
+    if (wasPlaying) play();
+    remember();
+  });
+  tempo.addEventListener('input', updateTempo);
+  for (const setting of [tempo, countIn, clickBox]) setting.addEventListener('change', remember);
+  loop.addEventListener('change', () => { applyPreset(true); remember(); });
+
+  selectBars.addEventListener('click', () => {
+    if (selecting) { finishSelection(); return; }
+    pause();
+    selecting = true;
+    practice.classList.add('picking');
+    selectBars.textContent = 'Cancel';
+    selectBars.setAttribute('aria-pressed', 'true');
+    selectionStatus.textContent = 'Tap the first bar of your loop.';
+  });
+
+  bars.forEach((bar, i) => bar.addEventListener('click', event => {
+    if (selecting && endpoint === null) {
+      endpoint = i;
+      bar.classList.add('anchor');
+      selectionStatus.textContent = 'Bar ' + (i + 1) + ' selected. Tap the other end of your loop.';
       return;
     }
-    const option = Array.from(loop.options).find(o => o.dataset.anchor === anchor);
+    if (selecting || event.shiftKey) {
+      const start = selecting ? endpoint : anchor;
+      setRange(Math.min(start, i), Math.max(start, i), true, false);
+      anchor = start;
+    } else if (first === i && last === i) {
+      setRange(0, bars.length - 1, false, false);
+    } else {
+      setRange(i, i, true, false);
+    }
+    remember();
+  }));
+
+  function followPassageLink() {
+    const hash = location.hash.slice(1);
+    const barLink = /^bar-([1-9]\d*)$/.exec(hash);
+    if (barLink) {
+      const i = Number(barLink[1]) - 1;
+      if (i < bars.length) setRange(i, i, true, true);
+      return;
+    }
+    const option = Array.from(loop.options).find(o => o.dataset.anchor === hash);
     if (option) {
       loop.value = option.value;
-      applyLoopOption();
+      applyPreset(true);
     }
   }
-  window.addEventListener('load', followPassageLink);
+
+  restore();
+  followPassageLink();
   window.addEventListener('hashchange', followPassageLink);
-  bars.forEach((bar, i) => bar.addEventListener('click', () => {
-    if (first === i && last === i) setRange(0, bars.length - 1, false);
-    else setRange(i, i, false);
-  }));
   document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && selecting) {
+      finishSelection();
+      selectBars.focus({ preventScroll: true });
+      return;
+    }
     if (event.key !== ' ' || event.repeat || event.metaKey || event.ctrlKey || event.altKey) return;
-    if (event.target.closest('button, input, select, summary, a, textarea')) return;
+    if (selecting && event.target.closest('.bar')) return;
+    if (event.target.closest('button:not(.bar), input, select, summary, a, textarea, [contenteditable]')) return;
     event.preventDefault();
     toggle();
   });
-  document.addEventListener('visibilitychange', () => { if (document.hidden && run) stop(); });
-  if (!Audio) { go.disabled = true; goText.textContent = 'Audio unavailable'; }
+  document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
+  if (!Audio) go.disabled = restart.disabled = true;
 })();
 </script>
 </body>

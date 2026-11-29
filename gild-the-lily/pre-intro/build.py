@@ -7,8 +7,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from practice.notation import (
-    ASSETS, PLAY_ICON, STOP_ICON, STRINGS, TECHNIQUES,
-    bar_button, note_name, sounding, timeline,
+    ASSETS, PLAY_ICON, STRINGS, TECHNIQUES,
+    bar_button, practice_controls, note_name, sounding, timeline,
 )
 from score import BARS, PRE_INTRO, QUARTER, SECTIONS, WHOLE
 
@@ -75,6 +75,10 @@ def page():
         for label, t in LINES)
     js = (ASSETS / "player.js").read_text(encoding="utf-8")
     payload = json.dumps(dict(beat=QUARTER, ringBars=len(PRE_INTRO), bars=timelines), separators=(",", ":"))
+    loop_options = (f'<option value="1-{len(BARS)}">All {len(BARS)} bars</option>'
+                    f'<optgroup label="Passages">{"".join(options)}</optgroup>'
+                    '<optgroup label="Pre-intro phrases"><option value="1-3">Bars 1–3</option>'
+                    '<option value="4-7">Bars 4–7</option></optgroup>')
     return f'''<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -96,17 +100,7 @@ def page():
 </header>
 
 <div class="practice" role="region" aria-label="Interactive tablature">
-  <p class="note hint">Choose a passage or tap a bar to loop it. Tap the same bar again for the full score. Play starts with a four-beat count-in.</p>
-  <div class="controls" role="group" aria-label="Play the tab">
-    <button type="button" class="pbtn go" id="go" aria-pressed="false">{PLAY_ICON}{STOP_ICON}<span id="go-text">Play</span></button>
-    <label class="tempo"><span>Tempo</span><input type="range" id="tempo" min="40" max="130" step="1" value="72"><output id="tempo-out" for="tempo">72 bpm</output></label>
-    <label class="range">Loop <select id="loop"><option value="1-{len(BARS)}">All {len(BARS)} bars</option>
-      <optgroup label="Passages">{"".join(options)}</optgroup>
-      <optgroup label="Pre-intro phrases"><option value="1-3">Bars 1–3</option><option value="4-7">Bars 4–7</option></optgroup>
-    </select></label>
-    <label class="click"><input type="checkbox" id="click" checked>Click</label>
-    <span class="position" id="position"></span>
-  </div>
+  {practice_controls(72, loop_options)}
   {"".join(passages)}
 </div>
 

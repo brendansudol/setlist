@@ -5,7 +5,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from practice.notation import ASSETS, PLAY_ICON, STOP_ICON, QUARTER, WHOLE, bar_button, timeline
+from practice.notation import ASSETS, QUARTER, WHOLE, bar_button, practice_controls, timeline
 from score import BARS, BPM, SECTIONS, SONG_ORDER
 
 # Rests in the upper staff while the bass keeps playing. Barline releases
@@ -77,6 +77,7 @@ def page():
 
     payload = json.dumps(dict(beat=QUARTER, bars=timelines, order=[i-1 for i in SONG_ORDER],
                               sustainBeats=5), separators=(",", ":"))
+    loop_options = '<option value="1-38">Whole song · with repeats</option>' + ''.join(options)
     return f'''<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -105,14 +106,7 @@ def page():
   <p class="meta">38 bars · Standard tuning · No capo · 4/4 · {BPM} bpm</p>
 </header>
 <div class="practice" role="region" aria-label="Interactive tablature">
-  <p class="note hint">Choose a section or tap a bar to loop it. Tap that bar again to return to the whole song. Play starts with four count-in clicks.</p>
-  <div class="controls" role="group" aria-label="Play the tab">
-    <button type="button" class="pbtn go" id="go" aria-pressed="false">{PLAY_ICON}{STOP_ICON}<span id="go-text">Play</span></button>
-    <label class="tempo"><span>Tempo</span><input type="range" id="tempo" min="40" max="130" step="1" value="{BPM}"><output id="tempo-out" for="tempo">{BPM} bpm</output></label>
-    <label class="range">Loop <select id="loop"><option value="1-38">Whole song · with repeats</option>{''.join(options)}</select></label>
-    <label class="click"><input type="checkbox" id="click" checked>Click</label>
-    <span class="position" id="position"></span>
-  </div>
+  {practice_controls(BPM, loop_options)}
   {''.join(passages)}
 </div>
 <section aria-labelledby="playing">

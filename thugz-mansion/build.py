@@ -6,7 +6,7 @@ from html import escape
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from practice.notation import ASSETS, PLAY_ICON, STOP_ICON, QUARTER, WHOLE, bar_button, timeline
+from practice.notation import ASSETS, QUARTER, WHOLE, bar_button, practice_controls, timeline
 from chords import guide
 from score import BPM, CAPO, LESSON, PASSAGES, SOURCE
 
@@ -66,6 +66,7 @@ def page():
 
     payload = json.dumps(dict(beat=QUARTER, ringBars=len(PASSAGES[0][2]) + len(PASSAGES[1][2]), bars=bars),
                          separators=(",", ":"))
+    loop_options = f'<option value="1-{len(bars)}">All four patterns</option>' + ''.join(options)
     return f'''<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -94,14 +95,7 @@ def page():
   <p><a href="chords.html">Learn the chord shapes and fingerings →</a></p>
 </header>
 <div class="practice" role="region" aria-label="Interactive tablature">
-  <p class="note hint">Start with the intro, then choose one of the three verse/chorus patterns. Tap a bar to loop it. Tap it again to play through all four patterns.</p>
-  <div class="controls" role="group" aria-label="Play the tab">
-    <button type="button" class="pbtn go" id="go" aria-pressed="false">{PLAY_ICON}{STOP_ICON}<span id="go-text">Play</span></button>
-    <label class="tempo"><span>Tempo</span><input type="range" id="tempo" min="40" max="130" step="1" value="{BPM}"><output id="tempo-out" for="tempo">{BPM} bpm</output></label>
-    <label class="range">Loop <select id="loop"><option value="1-{len(bars)}">All four patterns</option>{''.join(options)}</select></label>
-    <label class="click"><input type="checkbox" id="click" checked>Click</label>
-    <span class="position" id="position"></span>
-  </div>
+  {practice_controls(BPM, loop_options)}
   {''.join(passages)}
 </div>
 <section aria-labelledby="reading">
@@ -110,7 +104,7 @@ def page():
     <div><dt>Capo 1</dt><dd>Count frets from the capo. A 0 means an open string with the capo on. The G shape sounds A♭.</dd></div>
     <div><dt>Fingerpicking</dt><dd>Pluck stacked frets together. H is a hammer-on, P is a pull-off, and an arrow connects the frets of a slide.</dd></div>
     <div><dt>Strumming</dt><dd>Π marks a downstroke and V an upstroke. At an x, damp the strings for a short percussive hit.</dd></div>
-    <div><dt>Counting</dt><dd>Play gives you four clicks to count in. Count each beat “1 e &amp; a” to place the quick fills and muted strokes.</dd></div>
+    <div><dt>Counting</dt><dd>Turn on Count-in for four clicks before you play. Count each beat “1 e &amp; a” to place the quick fills and muted strokes.</dd></div>
   </dl>
 </section>
 <footer class="source">

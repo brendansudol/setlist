@@ -14,11 +14,19 @@
   const loop = document.getElementById('loop');
   const position = document.getElementById('position');
   const controls = document.querySelector('.controls');
+  const restart = document.getElementById('restart');
+  const countIn = document.getElementById('count-in');
+  const selectBars = document.getElementById('select-bars');
+  const selectionStatus = document.getElementById('selection-status');
+  const settingsToggle = document.getElementById('settings-toggle');
+  const practice = controls.closest('.practice');
+  const storageKey = 'setlist.practice.v1:' + location.pathname.replace(/index\.html$/, '');
   const Audio = window.AudioContext || window.webkitAudioContext;
 
   const buffers = new Map();
   const ringing = new Map();
-  let ctx, master, run, timer, frame, muteBuffer;
+  let ctx, master, run, timer, frame, muteBuffer, playRequest;
+  let selecting = false, endpoint = null, anchor = 0;
   let first = 0, last = bars.length - 1;
   let queue = [], activeBar = -1, activeStep = null;
 
@@ -253,7 +261,7 @@
         cursor.setAttribute('x2', x.toFixed(2));
       }
     }
-    if (run) frame = requestAnimationFrame(draw);
+    if (playRequest) frame = requestAnimationFrame(draw);
   }
 
   function setAudioSessionType(type) {
@@ -264,52 +272,86 @@
     }
   }
 
-  async function start() {
-    if (!Audio || run) return;
-    const order = first === 0 && last === bars.length - 1 && score.order
+  function initialSession() {
+    const order = loop.selectedIndex === 0 && score.order
       ? score.order : Array.from({ length: last - first + 1 }, (_, i) => first + i);
-    const transpose = Number(tuning?.value || 0);
-    const session = { order, index: 0, bar: order[0], entry: true, step: 0, at: 0, time: 0, count: 0, transpose };
-    run = session;
-    go.setAttribute('aria-pressed', 'true');
-    goText.textContent = 'Stop';
+    return { order, index: 0, bar: order[0], entry: true, step: 0, at: 0, time: 0,
+      count: countIn.checked ? 0 : 4, transpose: Number(tuning?.value || 0) };
+  }
+
+  function showTransport() {
+    go.classList.toggle('playing', !!playRequest);
+    goText.textContent = !Audio ? 'Audio unavailable' : playRequest ? 'Pause' : run ? 'Resume' : 'Play';
+    if (!run) position.textContent = 'Bar ' + (first + 1) + ' / ' + bars.length;
+  }
+
+  async function play() {
+    if (!Audio || playRequest) return;
+    if (!run) run = initialSession();
+    // A new click can pause, resume or replace a session while Web Audio wakes.
+    const request = playRequest = {};
+    showTransport();
     try {
-      // On iPhone, music playback uses media volume even in Silent Mode.
       setAudioSessionType('playback');
       if (!ctx) ctx = new Audio();
       await ctx.resume();
-      if (run !== session) return;
-      master = ctx.createGain();
-      master.gain.value = 0.5;
-      master.connect(ctx.destination);
-      // Build one uncached pitch per scheduler tick, starting during the count-in.
-      const pitches = score.bars.slice(first, last + 1).flatMap(steps =>
-        steps.flatMap(event => event.notes.concat(event.ties || []).map(([, midi]) => midi + transpose)));
-      const toWarm = [...new Set(pitches)].filter(midi => !buffers.has(midi));
-      run.time = ctx.currentTime + 0.07;
+      if (playRequest !== request) return;
+      if (!master) {
+        master = ctx.createGain();
+        master.gain.value = 0.5;
+        master.connect(ctx.destination);
+        const pitches = run.order.flatMap(i => score.bars[i].flatMap(event =>
+          event.notes.concat(event.ties || []).map(([, midi]) => midi + run.transpose)));
+        run.toWarm = [...new Set(pitches)].filter(midi => !buffers.has(midi));
+        run.time = ctx.currentTime + 0.07;
+      }
       pump();
       timer = setInterval(() => {
         pump();
-        if (toWarm.length) stringBuffer(toWarm.shift());
+        if (run.toWarm.length) stringBuffer(run.toWarm.shift());
       }, 25);
-      frame = requestAnimationFrame(draw);
-    } catch (error) {
-      if (run === session) {
-        stop();
+      draw();
+    } catch {
+      if (playRequest === request) {
+        reset();
         goText.textContent = 'Retry audio';
       }
     }
   }
 
-  function stop() {
-    run = null;
+  function haltScheduler() {
+    playRequest = null;
     clearInterval(timer);
     cancelAnimationFrame(frame);
+  }
+
+  async function pause() {
+    if (!playRequest) return;
+    haltScheduler();
+    showTransport();
+    const session = run;
+    try {
+      // Suspend the audio clock itself. Queued notes, ringing strings, count-in
+      // clicks and the cursor all continue from the same instant on resume.
+      await ctx.suspend();
+      if (run === session && !playRequest) {
+        draw();
+        setAudioSessionType('auto');
+      }
+    } catch {
+      if (run === session && !playRequest) reset();
+    }
+  }
+
+  function reset() {
+    haltScheduler();
+    run = null;
     if (master) {
       const output = master;
       output.gain.setTargetAtTime(0, ctx.currentTime, 0.006);
       damp(ctx.currentTime);
-      setTimeout(() => output.disconnect(), 80);
+      if (ctx.state === 'running') setTimeout(() => output.disconnect(), 80);
+      else output.disconnect();
       master = null;
     }
     queue = [];
@@ -317,76 +359,172 @@
     if (activeStep) activeStep.classList.remove('on');
     activeBar = -1;
     activeStep = null;
-    go.setAttribute('aria-pressed', 'false');
-    goText.textContent = 'Play';
-    position.textContent = '';
+    showTransport();
     setAudioSessionType('auto');
   }
 
-  function setRange(a, b, jump) {
-    const restart = !!run;
-    if (restart) stop();
+  function rangeName(a, b) {
+    return a === b ? 'Bar ' + (a + 1) : 'Bars ' + (a + 1) + '–' + (b + 1);
+  }
+
+  function finishSelection() {
+    selecting = false;
+    if (endpoint !== null) bars[endpoint].classList.remove('anchor');
+    endpoint = null;
+    practice.classList.remove('picking');
+    selectBars.textContent = 'Select bars';
+    selectBars.setAttribute('aria-pressed', 'false');
+    selectionStatus.textContent = '';
+  }
+
+  function setRange(a, b, custom, jump) {
+    const wasPlaying = !!playRequest;
+    finishSelection();
     first = a;
     last = b;
-    const single = a === b;
-    const value = (a + 1) + '-' + (b + 1);
-    document.getElementById('single-bar')?.remove();
-    if (single && !Array.from(loop.options).some(option => option.value === value)) {
-      const option = new Option('Bar ' + (a + 1), value);
-      option.id = 'single-bar';
+    anchor = a;
+    reset();
+    document.getElementById('custom-loop')?.remove();
+    if (custom) {
+      const option = new Option(rangeName(a, b), 'custom');
+      option.id = 'custom-loop';
       loop.add(option);
     }
-    loop.value = value;
+    loop.value = custom ? 'custom' : (a + 1) + '-' + (b + 1);
+    const subset = custom || a > 0 || b < bars.length - 1;
     bars.forEach((bar, i) => {
-      bar.classList.toggle('out', i < a || i > b);
-      bar.setAttribute('aria-pressed', String(single && i === a));
+      const inside = a <= i && i <= b;
+      bar.classList.toggle('out', !inside);
+      bar.setAttribute('aria-pressed', String(subset && inside));
     });
     if (jump) reveal(document.getElementById('section-' + (a + 1)) || bars[a], true);
-    if (restart) start();
+    selectionStatus.textContent = 'Loop set to ' + rangeName(a, b).toLowerCase() + '.';
+    if (wasPlaying) play();
   }
 
-  function toggle() { if (run) stop(); else start(); }
+  function remember() {
+    const settings = { first, last, custom: loop.value === 'custom', tempo: Number(tempo.value),
+      click: clickBox.checked, countIn: countIn.checked, tuning: tuning?.value };
+    try { localStorage.setItem(storageKey, JSON.stringify(settings)); } catch {}
+  }
+
+  function updateTempo() {
+    const label = tempo.value + ' bpm';
+    tempoOut.textContent = label;
+    document.getElementById('tempo-summary').textContent = label;
+    settingsToggle.setAttribute('aria-label', 'Tempo and click settings, ' + label);
+  }
+
+  function applyPreset(jump) {
+    const [a, b] = loop.value.split('-').map(Number);
+    setRange(a - 1, b - 1, false, jump);
+  }
+
+  function restore() {
+    let saved;
+    try { saved = JSON.parse(localStorage.getItem(storageKey)); } catch {}
+    if (saved?.tempo >= Number(tempo.min) && saved.tempo <= Number(tempo.max)) tempo.value = saved.tempo;
+    if (typeof saved?.click === 'boolean') clickBox.checked = saved.click;
+    if (typeof saved?.countIn === 'boolean') countIn.checked = saved.countIn;
+    if (tuning && Array.from(tuning.options).some(o => o.value === saved?.tuning)) tuning.value = saved.tuning;
+    updateTempo();
+    if (Number.isInteger(saved?.first) && Number.isInteger(saved.last)
+        && saved.first >= 0 && saved.first <= saved.last && saved.last < bars.length) {
+      const value = (saved.first + 1) + '-' + (saved.last + 1);
+      if (saved.custom || Array.from(loop.options).some(o => o.value === value)) {
+        setRange(saved.first, saved.last, saved.custom, false);
+        return;
+      }
+    }
+    applyPreset(false);
+  }
+
+  function toggle() {
+    finishSelection();
+    if (playRequest) pause();
+    else play();
+  }
 
   go.addEventListener('click', toggle);
-  tuning?.addEventListener('change', () => {
-    if (run) { stop(); start(); }
+  restart.addEventListener('click', () => {
+    finishSelection();
+    reset();
+    play();
   });
-  tempo.addEventListener('input', () => { tempoOut.textContent = tempo.value + ' bpm'; });
-  function applyLoopOption() {
-    const [a, b] = loop.value.split('-').map(Number);
-    setRange(a - 1, b - 1, true);
-  }
-  loop.addEventListener('change', applyLoopOption);
-  if (loop.selectedIndex > 0) {
-    const [a, b] = loop.value.split('-').map(Number);
-    setRange(a - 1, b - 1, false);
-  }
-  function followPassageLink() {
-    const anchor = location.hash.slice(1);
-    const barLink = /^bar-([1-9]\d*)$/.exec(anchor);
-    if (barLink) {
-      const i = Number(barLink[1]) - 1;
-      if (i < bars.length) setRange(i, i, true);
+
+  settingsToggle.addEventListener('click', () => {
+    const open = controls.classList.toggle('settings-open');
+    settingsToggle.setAttribute('aria-expanded', String(open));
+  });
+  tuning?.addEventListener('change', () => {
+    const wasPlaying = !!playRequest;
+    reset();
+    if (wasPlaying) play();
+    remember();
+  });
+  tempo.addEventListener('input', updateTempo);
+  for (const setting of [tempo, countIn, clickBox]) setting.addEventListener('change', remember);
+  loop.addEventListener('change', () => { applyPreset(true); remember(); });
+
+  selectBars.addEventListener('click', () => {
+    if (selecting) { finishSelection(); return; }
+    pause();
+    selecting = true;
+    practice.classList.add('picking');
+    selectBars.textContent = 'Cancel';
+    selectBars.setAttribute('aria-pressed', 'true');
+    selectionStatus.textContent = 'Tap the first bar of your loop.';
+  });
+
+  bars.forEach((bar, i) => bar.addEventListener('click', event => {
+    if (selecting && endpoint === null) {
+      endpoint = i;
+      bar.classList.add('anchor');
+      selectionStatus.textContent = 'Bar ' + (i + 1) + ' selected. Tap the other end of your loop.';
       return;
     }
-    const option = Array.from(loop.options).find(o => o.dataset.anchor === anchor);
+    if (selecting || event.shiftKey) {
+      const start = selecting ? endpoint : anchor;
+      setRange(Math.min(start, i), Math.max(start, i), true, false);
+      anchor = start;
+    } else if (first === i && last === i) {
+      setRange(0, bars.length - 1, false, false);
+    } else {
+      setRange(i, i, true, false);
+    }
+    remember();
+  }));
+
+  function followPassageLink() {
+    const hash = location.hash.slice(1);
+    const barLink = /^bar-([1-9]\d*)$/.exec(hash);
+    if (barLink) {
+      const i = Number(barLink[1]) - 1;
+      if (i < bars.length) setRange(i, i, true, true);
+      return;
+    }
+    const option = Array.from(loop.options).find(o => o.dataset.anchor === hash);
     if (option) {
       loop.value = option.value;
-      applyLoopOption();
+      applyPreset(true);
     }
   }
-  window.addEventListener('load', followPassageLink);
+
+  restore();
+  followPassageLink();
   window.addEventListener('hashchange', followPassageLink);
-  bars.forEach((bar, i) => bar.addEventListener('click', () => {
-    if (first === i && last === i) setRange(0, bars.length - 1, false);
-    else setRange(i, i, false);
-  }));
   document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && selecting) {
+      finishSelection();
+      selectBars.focus({ preventScroll: true });
+      return;
+    }
     if (event.key !== ' ' || event.repeat || event.metaKey || event.ctrlKey || event.altKey) return;
-    if (event.target.closest('button, input, select, summary, a, textarea')) return;
+    if (selecting && event.target.closest('.bar')) return;
+    if (event.target.closest('button:not(.bar), input, select, summary, a, textarea, [contenteditable]')) return;
     event.preventDefault();
     toggle();
   });
-  document.addEventListener('visibilitychange', () => { if (document.hidden && run) stop(); });
-  if (!Audio) { go.disabled = true; goText.textContent = 'Audio unavailable'; }
+  document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
+  if (!Audio) go.disabled = restart.disabled = true;
 })();

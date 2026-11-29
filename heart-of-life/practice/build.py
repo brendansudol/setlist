@@ -6,12 +6,12 @@ from html import escape
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from practice.notation import ASSETS, HALF, PLAY_ICON, QUARTER, STOP_ICON, STRINGS, WHOLE, bar_button, timeline
+from practice.notation import ASSETS, HALF, QUARTER, STRINGS, WHOLE, bar_button, practice_controls, timeline
 from score import LESSON, PASSAGES, TAB
 
 BPM = 88
 PASSAGE_NOTES = (
-    'Pinch the bass and B strings together on 1. On 2 and 4, tap the bass with your thumb while your index flicks down across the G string. Add the pinky on count 3 of bars 2 and 4.',
+    'Count “1 & 2 & 3 & 4 &” across the bar, with clicks on 1 and 3. Pinch the bass and B strings together on 1. On 2 and 4, tap the bass (x) with your thumb while your index flicks down across the G string. Add the pinky on count 3 of bars 2 and 4.',
     'Keep the thumb moving as before. In bar 10, the melody climbs from the B string onto high e. In bar 12, it starts on G and comes back to B. Aim each flick at the melody note stacked above the x.',
     'At fret 5, listen for C♯–D–E over A, then F♯–E–D over D. Let the two-bar G fill answer those phrases. On the third pass, shorten the G and move to D/F♯. Let the last D pinch ring for a full bar.',
     'Leave A and G open. Move just the fretted notes on D and B, keeping one shape for each bar. The highest pair is D-string fret 16 and B-string fret 15. Retrace the shapes and let the low A7 ring to finish.',
@@ -62,6 +62,8 @@ def page():
         assert 1 <= a <= b <= total
         drills.append(f'<option value="{a}-{b}">{name} · {a}–{b}</option>')
     score = json.dumps(dict(beat=HALF, bars=scores, ringBars=total, sustainBeats=2), separators=(",", ":"))
+    loop_options = (f'<option value="1-{total}">All four sections</option>{"".join(options)}'
+                    f'<optgroup label="Short drills">{"".join(drills)}</optgroup>')
     return f'''<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -91,14 +93,7 @@ def page():
   <label class="range tuning">Playback tuning <select id="tuning"><option value="0">Standard · lesson</option><option value="-1">Half-step down · recording</option></select></label>
 </header>
 <div class="practice" role="region" aria-label="Interactive tablature">
-  <p class="note hint">Choose a loop or tap a single bar. Play starts with four clicks. Count “1 &amp; 2 &amp; 3 &amp; 4 &amp;” across the tab. The click lands on 1 and 3, and each <strong>x</strong> marks a thumb tap on 2 or 4.</p>
-  <div class="controls" role="group" aria-label="Play the tab">
-    <button type="button" class="pbtn go" id="go" aria-pressed="false">{PLAY_ICON}{STOP_ICON}<span id="go-text">Play</span></button>
-    <label class="tempo"><span>Tempo</span><input type="range" id="tempo" min="40" max="130" step="1" value="{BPM}"><output id="tempo-out" for="tempo">{BPM} bpm</output></label>
-    <label class="range">Loop <select id="loop"><option value="1-{total}">All four sections</option>{''.join(options)}<optgroup label="Short drills">{''.join(drills)}</optgroup></select></label>
-    <label class="click"><input type="checkbox" id="click" checked>Click</label>
-    <span class="position" id="position"></span>
-  </div>
+  {practice_controls(BPM, loop_options)}
   {''.join(passages)}
 </div>
 <footer class="source">

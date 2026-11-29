@@ -211,7 +211,30 @@ def bar_button(i, bar, events, *, sixteenths=False):
 
 
 PLAY_ICON = '<svg class="ico ico-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z"/></svg>'
-STOP_ICON = '<svg class="ico ico-stop" viewBox="0 0 12 12" aria-hidden="true"><rect x="1.5" y="1.5" width="9" height="9" rx="1.5"/></svg>'
+PAUSE_ICON = '<svg class="ico ico-pause" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1h3v10H2zM7 1h3v10H7z"/></svg>'
+RESTART_ICON = '<svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2h2v12H2zM14 2v12L5 8z"/></svg>'
+
+
+def practice_controls(bpm, options):
+    return f'''<p class="note hint">Tap a bar to loop it, or choose <strong>Select bars</strong> and tap both ends of a phrase. <span class="keyboard-hint">Shift-click extends a selection. Space pauses and resumes.</span></p>
+  <div class="controls" role="group" aria-label="Practice player">
+    <div class="transport">
+      <button type="button" class="pbtn go" id="go" aria-keyshortcuts="Space">{PLAY_ICON}{PAUSE_ICON}<span id="go-text">Play</span></button>
+      <button type="button" class="pbtn restart" id="restart" aria-label="Restart loop" title="Restart loop">{RESTART_ICON}<span>Restart</span></button>
+      <span class="position" id="position"></span>
+      <button type="button" class="pbtn settings-toggle" id="settings-toggle" aria-controls="settings" aria-expanded="false"><span id="tempo-summary">{bpm} bpm</span> <span aria-hidden="true">▾</span></button>
+    </div>
+    <div class="settings" id="settings">
+      <label class="tempo"><span>Tempo</span><input type="range" id="tempo" min="40" max="130" step="1" value="{bpm}"><output id="tempo-out" for="tempo">{bpm} bpm</output></label>
+      <label class="click"><input type="checkbox" id="click" checked>Click</label>
+      <label class="click"><input type="checkbox" id="count-in" checked>Count-in</label>
+    </div>
+    <div class="loop-row">
+      <label class="range">Loop <select id="loop">{options}</select></label>
+      <button type="button" class="pbtn" id="select-bars" aria-pressed="false">Select bars</button>
+    </div>
+    <p class="selection-status" id="selection-status" role="status"></p>
+  </div>'''
 
 
 ASSETS = Path(__file__).resolve().parent
