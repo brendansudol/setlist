@@ -98,7 +98,7 @@ def page():
   <h2 id="h-read">Reading the tab</h2>
   <dl class="facts">
     <div><dt>Strings &amp; frets</dt><dd>High E is on top. Numbers are frets. Play stacked numbers together.</dd></div>
-    <div><dt>Timing</dt><dd>Longer capsules show longer notes. Dashed outlines mark rests. Count eighths below the staff and three equal notes on beat 3 of bar 38.</dd></div>
+    <div><dt>Timing</dt><dd>The blocks below the count show duration. Dashed blocks mark rests. Count eighths below the staff and three equal notes on beat 3 of bar 38.</dd></div>
     <div><dt>Picking</dt><dd>Π is a downstroke and V is an upstroke. H means hammer-on and P means pull-off.</dd></div>
     <div><dt>Expression</dt><dd>An arrow shows a slide. Vib. means vibrato. For a ½ bend, raise the pitch one semitone.</dd></div>
   </dl>

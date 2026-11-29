@@ -2,7 +2,7 @@
   color-scheme: light;
   --desk: #f3f2ea; --paper: #fffdf7; --ink: #202a24; --muted: #626858;
   --line: #c9c9b8; --staff: #bfc4b1; --green: #186851; --on-green: #fffdf7; --pencil: #e8f0e3;
-  --capsule: #8fc8b6; --capsule-ink: #18261f;
+  --rhythm: #596355;
   --body: "Avenir Next", "Segoe UI", sans-serif;
   --display: Georgia, "Times New Roman", serif;
   --mono: ui-monospace, "SFMono-Regular", Menlo, monospace;
@@ -12,7 +12,7 @@
     color-scheme: dark;
     --desk: #20221f; --paper: #282925; --ink: #f2f0e3; --muted: #babfac;
     --line: #535a4c; --staff: #636b59; --green: #a4d7b9; --on-green: #122d22; --pencil: #324638;
-    --capsule: #80b8a7;
+    --rhythm: #b9c0b2;
   }
 }
 * { box-sizing: border-box; }
@@ -95,15 +95,14 @@ h2 { font: 400 1.5rem/1.15 var(--display); letter-spacing: -.035em; }
 .bn { font-size: 11px; }
 .bar.now .bn, .bar.at-start .bn { fill: var(--green); font-weight: 700; }
 .ch { fill: var(--ink); font-size: 14px; font-weight: 650; }
-.capsule { fill: var(--capsule); }
-.fr { fill: var(--capsule-ink); font-size: 13px; font-weight: 600; text-anchor: middle; }
-.step.on .capsule { fill: var(--green); }
-.step.on .fr { fill: var(--on-green); }
-.step.on .rest-label { fill: var(--green); }
-.tech { paint-order: stroke; stroke: var(--bar-paper); stroke-width: 3px; stroke-linejoin: round; }
+.rhythm-block { fill: var(--rhythm); }
+.rhythm-block.rest { fill: none; stroke: var(--rhythm); stroke-dasharray: 3 2; }
+.fr { fill: var(--ink); font-size: 13px; font-weight: 600; text-anchor: middle; }
+.fr, .rest-label, .tech { paint-order: stroke; stroke: var(--bar-paper); stroke-width: 3px; stroke-linejoin: round; }
+.step.on .fr, .step.on .rest-label, .step.on .rhythm-block:not(.rest) { fill: var(--green); }
+.step.on .rhythm-block.rest { stroke: var(--green); }
 .pick, .slur { fill: none; stroke: var(--muted); stroke-width: 1.2px; }
 .tech, .rest-label { fill: var(--ink); font-size: 10px; text-anchor: middle; }
-.rest-tail { fill: var(--bar-paper); stroke: var(--muted); stroke-dasharray: 3 2; }
 .cnt { text-anchor: middle; }
 .cnt.hit { fill: var(--ink); font-weight: 600; }
 .cursor { stroke: var(--green); stroke-width: 7px; opacity: 0; pointer-events: none; }
@@ -145,7 +144,7 @@ main > section { display: grid; gap: 12px; }
   .restart, .controls summary { min-width: 44px; }
 }
 @media print {
-  :root { color-scheme: light; --desk: white; --paper: white; --ink: black; --muted: #444; --staff: #aaa; }
+  :root { color-scheme: light; --desk: white; --paper: white; --ink: black; --muted: #444; --staff: #aaa; --rhythm: #555; }
   main { width: 100%; padding: 0; margin: 0; border: 0; }
   .controls, .breadcrumb, .lesson, .linkrow { display: none; }
   .tab { grid-template-columns: repeat(2, minmax(0, 1fr)); }

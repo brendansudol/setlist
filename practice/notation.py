@@ -59,7 +59,7 @@ TECHNIQUES = {
 }
 
 
-W, H = 270, 139
+W, H = 270, 155
 X0 = 30
 Y0, GAP = 40, 13
 COUNT_Y = 133
@@ -126,21 +126,17 @@ def bar_svg(i, bar, events, sixteenths):
     for j, (st, e) in enumerate(zip(bar.steps, events)):
         x, end = e["x"], e["endX"]
         o.append(f'<g class="step" data-step="{j}">')
+        rest = not (st.notes or st.ties)
+        block_class = "rhythm-block rest" if rest else "rhythm-block"
+        o.append(f'<rect class="{block_class}" x="{pct(x)}" y="{COUNT_Y+8}" '
+                 f'width="{pct(end-x-3)}" height="7" rx="2"/>')
         for string, fret, *_ in (*st.notes, *st.ties):
             y = y_of(string)
-            tied = (string, fret) in st.ties
-            label = f"({fret})" if tied else str(fret)
-            # Reserve enough room for the digits even on the shortest notes.
-            inset = 14 if tied else 9
-            min_width = inset + 4 * len(label) + 1
-            o.append(f'<rect class="capsule" x="{pct(x)}" y="{y-6}" '
-                     f'style="width:max({min_width}px,{pct(end-x-3)})" '
-                     f'height="12" rx="6" transform="translate(-{inset} 0)"/>'
-                     f'<text class="fr" x="{pct(x)}" y="{y+4}">{label}</text>')
-        if not st.notes and not st.ties:
+            label = f"({fret})" if (string, fret) in st.ties else str(fret)
+            o.append(f'<text class="fr" x="{pct(x)}" y="{y+4}">{label}</text>')
+        if rest:
             label = "4-beat rest" if st.ticks == WHOLE else "rest"
-            o.append(f'<rect class="rest-tail" x="{pct(x-8)}" y="65" width="{pct(end-x-3)}" height="13" rx="6"/>'
-                     f'<text class="rest-label" x="{pct((x+end)/2-9)}" y="74.5">{label}</text>')
+            o.append(f'<text class="rest-label" x="{pct((x+end)/2)}" y="74.5">{label}</text>')
         if st.tech in ("hammer", "pull"):
             x1, x2 = events[j-1]["x"] + 1, x - 1
             mid = (x1 + x2) / 2
