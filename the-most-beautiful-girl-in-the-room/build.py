@@ -9,25 +9,43 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 from practice.chordbox import chordbox
 from practice.notation import ASSETS, QUARTER, WHOLE, bar_button, passage_heading, practice_controls, timeline
-from score import BPM, GRIPS, PASSAGES, SOURCE
+from score import BPM, GRIPS, PASSAGES, SOURCE, VIDEO_ID
 
 TITLE = "The Most Beautiful Girl (in the Room)"
 ARTIST = "Flight of the Conchords"
 STRINGS = ("E", "A", "D", "G", "B", "e")
 
 
-def lesson_link(seconds):
-    return f'<a href="{SOURCE}&amp;t={seconds}s">Lesson at {seconds // 60}:{seconds % 60:02d}</a>'
+def lesson_link(seconds, part=None, label=None):
+    attrs = f' data-t="{seconds}" data-part="{escape(part)}"' if part else ""
+    text = label or f"Lesson at {seconds // 60}:{seconds % 60:02d}"
+    return f'<a href="{SOURCE}&amp;t={seconds}s"{attrs}>{escape(text)}</a>'
 
 
-def page(kind, other, body, scripts=""):
+def lesson_dock():
+    jumps = [lesson_link(19, "Chord shapes", "Shapes"), lesson_link(96, "Hammer-ons", "Hammer-ons")]
+    jumps.extend(lesson_link(seconds, name, name) for name, seconds, _, _ in PASSAGES[1:])
+    return f'''<aside class="player" id="player" data-video="{VIDEO_ID}" aria-label="Lesson video" hidden>
+<div class="player-in"><div class="player-frame">
+<div id="player-video"></div>
+<div class="player-msg" id="player-msg" hidden><span id="player-msg-text" role="status"></span>
+<a id="player-msg-link" href="{SOURCE}">Open this part on YouTube</a></div></div>
+<div class="player-bar"><p class="player-title" id="player-title" aria-live="polite"></p>
+<nav class="player-jumps" aria-label="Jump within the lesson">{''.join(jumps)}</nav>
+<button type="button" class="pbtn" id="player-speed" aria-label="Playback speed 1×. Change speed." disabled>1×</button>
+<button type="button" class="pbtn" id="player-loop" aria-pressed="false" disabled>Loop from here</button>
+<button type="button" class="pbtn pbtn-x" id="player-close" aria-label="Close the video">×</button>
+</div></div></aside>'''
+
+
+def page(kind, other, body, scripts="", dock=""):
     other_file, other_title = other
     return f'''<!DOCTYPE html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{TITLE} · {kind}</title>
 <style>{(ASSETS / 'songbook.css').read_text()}{(HERE / 'guide.css').read_text() if kind == 'Chord guide' else ''}</style>
-</head><body>
+</head><body>{dock}
 <nav class="breadcrumb" aria-label="Song navigation"><a href="../index.html">Setlist</a><span aria-hidden="true"> / </span><a href="{other_file}">{other_title}</a></nav>
 <main><header class="top"><div><p class="artist">{ARTIST}</p><h1 style="text-wrap: balance">{TITLE}</h1></div>
 <p class="meta">{kind} · Standard tuning · No capo</p></header>
@@ -63,7 +81,8 @@ def build():
         passages.append(f'''<section class="passage" aria-labelledby="section-{first}">
 {passage_heading(first, last, name)}<div class="tab">{''.join(buttons)}</div>
 <p class="lesson">{escape(note)} {lesson_link(seconds)}</p></section>''')
-        links.append(f'<li><a href="index.html#section-{first}">{escape(name)}</a><small>Bars {first}–{last}</small></li>')
+        links.append(f'<li><a href="index.html#section-{first}">{escape(name)} · bars {first}–{last}</a>'
+                     f'{lesson_link(seconds, name)}</li>')
 
     payload = json.dumps(dict(beat=QUARTER, bars=scores, ringBars=len(scores)), separators=(",", ":"))
     scripts = f'<script id="score-data" type="application/json">{payload}</script>\n<script>{(ASSETS / "player.js").read_text()}</script>'
@@ -87,14 +106,16 @@ def build():
         cards.append(f'''<article class="grip">
 <header><h3>{escape(name)}</h3><span class="frets" aria-label="Frets from low E to high e">{frets}</span></header>
 <div class="shape-body">{chordbox(chord, STRINGS, capo=False)}<p>{escape(grip.tip)}</p></div>
-<div class="shape-links"><a href="index.html#bar-{bar}">Loop bar {bar}</a>{lesson_link(grip.seconds)}</div></article>''')
+<div class="shape-links"><a href="index.html#bar-{bar}">Loop bar {bar}</a>{lesson_link(grip.seconds, name)}</div></article>''')
     guide = f'''<section><h2>Shape by shape</h2>
 <p>Start with Dmaj7, Amaj7 and Bm11/A. Strum each one once. Listen for the bass moving from open D to open A, then keep that A ringing as your fretting hand slides down two frets. <a href="index.html#section-1">Practice the opening</a>.</p>
+<p>{lesson_link(0, "Zebechek’s lesson", "Watch the video lesson")} or choose the timestamp on a chord below.</p>
 <p class="note">Read each box from low E to high e. The finger numbers are 1 for index, 2 for middle, 3 for ring and 4 for pinky. An open circle means play the open string. Skip strings marked ×.</p>
 <div class="grips">{''.join(cards)}</div></section>
 <section><h2>Practice the changes</h2><ul class="practice-links">{''.join(links)}</ul></section>
 <footer class="source"><p>Shapes and lesson links follow <a href="{SOURCE}">Zebechek’s guitar lesson</a>. Fingerings include practice suggestions for the changes.</p></footer>'''
-    (HERE / 'chords.html').write_text(page("Chord guide", ("index.html", "Practice sheet"), guide))
+    video_script = f'<script>{(HERE / "lesson-player.js").read_text()}</script>'
+    (HERE / 'chords.html').write_text(page("Chord guide", ("index.html", "Practice sheet"), guide, video_script, lesson_dock()))
     print(f"Built {len(scores)} bars in {len(sections)} sections and {len(cards)} chord diagrams.")
 
 

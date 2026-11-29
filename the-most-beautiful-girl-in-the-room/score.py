@@ -3,7 +3,8 @@ from dataclasses import dataclass
 
 from practice.notation import Bar, EIGHTH, HALF, QUARTER, WHOLE, hit
 
-SOURCE = "https://www.youtube.com/watch?v=ubFQbLjjdoc"
+VIDEO_ID = "ubFQbLjjdoc"
+SOURCE = f"https://www.youtube.com/watch?v={VIDEO_ID}"
 BPM = 100  # A practice tempo. The 1:51 demonstration runs faster.
 
 
