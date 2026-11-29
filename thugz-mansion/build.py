@@ -6,7 +6,7 @@ from html import escape
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from practice.notation import ASSETS, QUARTER, WHOLE, bar_button, practice_controls, timeline
+from practice.notation import ASSETS, QUARTER, WHOLE, bar_button, passage_heading, practice_controls, timeline
 from chords import guide
 from score import BPM, CAPO, LESSON, PASSAGES, SOURCE
 
@@ -35,7 +35,7 @@ def validate(bar, previous):
 
 
 def page():
-    options, passages, bars = [], [], []
+    sections, passages, bars = [], [], []
     for name, seconds, measures in PASSAGES:
         first = len(bars) + 1
         header_id = f"section-{first}"
@@ -53,49 +53,35 @@ def page():
             bars.append(events)
             previous = bar.steps[-1]
         last = len(bars)
-        selected = " selected" if first == 1 else ""
-        options.append(f'<option value="{first}-{last}" data-anchor="{header_id}"{selected}>{name}</option>')
+        sections.append((first, last, name))
         links = watch(seconds, "Lesson")
         if first == 1:
             links += " · " + watch(301, "Second half")
         passages.append(f'''<section class="passage" aria-labelledby="{header_id}">
-  <div class="passage-head"><h2 id="{header_id}">{name}</h2><span>Bars {first}–{last}</span></div>
+  {passage_heading(first, last, name)}
   <div class="tab">{''.join(buttons)}</div>
   <p class="lesson">{links}</p>
 </section>''')
 
     payload = json.dumps(dict(beat=QUARTER, ringBars=len(PASSAGES[0][2]) + len(PASSAGES[1][2]), bars=bars),
                          separators=(",", ":"))
-    loop_options = f'<option value="1-{len(bars)}">All four patterns</option>' + ''.join(options)
     return f'''<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Thugz Mansion · Interactive guitar tab</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&amp;family=Bricolage+Grotesque:opsz,wght@12..96,600..800&amp;display=swap" rel="stylesheet">
-<style>{(ASSETS / "sheet.css").read_text(encoding="utf-8")}
-.tab {{ grid-template-columns: repeat(2, minmax(0, 1fr)); }}
-.passage-head span {{ white-space: nowrap; }}
-.lesson {{ margin-top: 8px; color: var(--muted); font-size: .875rem; }}
-.lesson a {{ display: inline-block; padding: 5px 2px; text-underline-offset: .2em; }}
-@media (max-width: 680px) {{ .tab {{ grid-template-columns: 1fr; }} }}
-@media print {{ .lesson {{ display: none; }} }}
-</style>
+<style>{(ASSETS / "songbook.css").read_text(encoding="utf-8")}</style>
 </head>
 <body>
+<nav class="breadcrumb" aria-label="Song navigation"><a href="../index.html">Setlist</a><span aria-hidden="true"> / </span><a href="chords.html">Chord guide</a></nav>
 <main>
 <header class="top">
-  <p class="eyebrow"><a href="../index.html">Setlist</a> &middot; Guitar practice sheet</p>
-  <h1>Thugz Mansion</h1>
-  <p class="lede">Tupac Shakur &middot; Guitar arrangement by Daniel Chavez</p>
-  <p class="meta">Standard tuning &middot; Capo {CAPO} &middot; 4/4 &middot; {BPM} bpm</p>
-  <p><a href="chords.html">Learn the chord shapes and fingerings →</a></p>
+  <div><p class="artist">Tupac Shakur</p><h1>Thugz Mansion</h1></div>
+  <p class="meta">16 bars · Standard tuning · Capo {CAPO} · 4/4</p>
 </header>
 <div class="practice" role="region" aria-label="Interactive tablature">
-  {practice_controls(BPM, loop_options)}
+  {practice_controls(BPM, sections, "All four patterns")}
   {''.join(passages)}
 </div>
 <section aria-labelledby="reading">

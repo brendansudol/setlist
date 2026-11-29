@@ -5,6 +5,7 @@
   const bars = Array.from(document.querySelectorAll('.bar'));
   const groups = bars.map(bar => bar.querySelectorAll('.step'));
   const cursors = bars.map(bar => bar.querySelector('.cursor'));
+  const widths = cursors.map(cursor => Number(cursor.ownerSVGElement.dataset.width));
   const go = document.getElementById('go');
   const goText = document.getElementById('go-text');
   const tempo = document.getElementById('tempo');
@@ -19,6 +20,9 @@
   const selectBars = document.getElementById('select-bars');
   const selectionStatus = document.getElementById('selection-status');
   const settingsToggle = document.getElementById('settings-toggle');
+  const clearLoop = document.getElementById('clear-loop');
+  const rangeNameLabel = document.getElementById('range-name');
+  const menus = Array.from(controls.querySelectorAll('details'));
   const practice = controls.closest('.practice');
   const storageKey = 'setlist.practice.v1:' + location.pathname.replace(/index\.html$/, '');
   const Audio = window.AudioContext || window.webkitAudioContext;
@@ -247,7 +251,7 @@
           if (activeBar >= 0) bars[activeBar].classList.remove('now');
           activeBar = q.bar;
           bar.classList.add('now');
-          position.textContent = 'Bar ' + (q.bar + 1) + ' / ' + bars.length;
+          position.textContent = positionLabel(q.bar);
           reveal(bar);
         }
         if (activeStep !== step) {
@@ -257,8 +261,9 @@
         }
         const x = q.x + (q.endX - q.x) * (now - q.time) / (q.end - q.time);
         const cursor = cursors[q.bar];
-        cursor.setAttribute('x1', x.toFixed(2));
-        cursor.setAttribute('x2', x.toFixed(2));
+        const percent = (100 * x / widths[q.bar]).toFixed(3) + '%';
+        cursor.setAttribute('x1', percent);
+        cursor.setAttribute('x2', percent);
       }
     }
     if (playRequest) frame = requestAnimationFrame(draw);
@@ -279,10 +284,14 @@
       count: countIn.checked ? 0 : 4, transpose: Number(tuning?.value || 0) };
   }
 
+  function positionLabel(index) {
+    return 'Bar ' + String(index + 1).padStart(2, '0') + ' / ' + bars.length;
+  }
+
   function showTransport() {
     go.classList.toggle('playing', !!playRequest);
     goText.textContent = !Audio ? 'Audio unavailable' : playRequest ? 'Pause' : run ? 'Resume' : 'Play';
-    if (!run) position.textContent = 'Bar ' + (first + 1) + ' / ' + bars.length;
+    if (!run) position.textContent = positionLabel(first);
   }
 
   async function play() {
@@ -296,6 +305,8 @@
       if (!ctx) ctx = new Audio();
       await ctx.resume();
       if (playRequest !== request) return;
+      bars[first].classList.remove('at-start');
+      reveal(bars[activeBar >= 0 ? activeBar : first]);
       if (!master) {
         master = ctx.createGain();
         master.gain.value = 0.5;
@@ -372,9 +383,10 @@
     if (endpoint !== null) bars[endpoint].classList.remove('anchor');
     endpoint = null;
     practice.classList.remove('picking');
-    selectBars.textContent = 'Select bars';
+    selectBars.textContent = 'Mark phrase';
     selectBars.setAttribute('aria-pressed', 'false');
     selectionStatus.textContent = '';
+    clearLoop.hidden = loop.selectedIndex === 0;
   }
 
   function setRange(a, b, custom, jump) {
@@ -392,11 +404,17 @@
     }
     loop.value = custom ? 'custom' : (a + 1) + '-' + (b + 1);
     const subset = custom || a > 0 || b < bars.length - 1;
+    rangeNameLabel.textContent = subset ? rangeName(a, b) : 'Whole score';
+    clearLoop.hidden = !subset;
     bars.forEach((bar, i) => {
       const inside = a <= i && i <= b;
       bar.classList.toggle('out', !inside);
+      bar.classList.toggle('at-start', i === a);
       bar.setAttribute('aria-pressed', String(subset && inside));
     });
+    const startX = (100 * score.bars[a][0].x / widths[a]).toFixed(3) + '%';
+    cursors[a].setAttribute('x1', startX);
+    cursors[a].setAttribute('x2', startX);
     if (jump) reveal(document.getElementById('section-' + (a + 1)) || bars[a], true);
     selectionStatus.textContent = 'Loop set to ' + rangeName(a, b).toLowerCase() + '.';
     if (wasPlaying) play();
@@ -452,10 +470,37 @@
     play();
   });
 
-  settingsToggle.addEventListener('click', () => {
-    const open = controls.classList.toggle('settings-open');
-    settingsToggle.setAttribute('aria-expanded', String(open));
+  for (const menu of menus) {
+    menu.addEventListener('toggle', () => {
+      if (menu.open) for (const other of menus) if (other !== menu) other.open = false;
+    });
+  }
+  document.addEventListener('pointerdown', event => {
+    for (const menu of menus) if (!menu.contains(event.target)) menu.open = false;
   });
+  function closeMenu(menu) {
+    menu.open = false;
+    menu.querySelector('summary').focus({ preventScroll: true });
+  }
+  controls.querySelector('.contents').addEventListener('click', event => {
+    const item = event.target.closest('[data-jump]');
+    if (!item) return;
+    pause();
+    closeMenu(item.closest('details'));
+    reveal(document.getElementById(item.dataset.jump), true);
+  });
+  function chooseLoop(value, jump) {
+    loop.value = value;
+    applyPreset(jump);
+    remember();
+  }
+  clearLoop.addEventListener('click', () => {
+    selectBars.focus({ preventScroll: true });
+    chooseLoop(loop.options[0].value, false);
+  });
+  for (const button of practice.querySelectorAll('.section-loop')) {
+    button.addEventListener('click', () => chooseLoop(button.dataset.loop, false));
+  }
   tuning?.addEventListener('change', () => {
     const wasPlaying = !!playRequest;
     reset();
@@ -464,16 +509,20 @@
   });
   tempo.addEventListener('input', updateTempo);
   for (const setting of [tempo, countIn, clickBox]) setting.addEventListener('change', remember);
-  loop.addEventListener('change', () => { applyPreset(true); remember(); });
+  loop.addEventListener('change', () => {
+    closeMenu(loop.closest('details'));
+    chooseLoop(loop.value, true);
+  });
 
   selectBars.addEventListener('click', () => {
     if (selecting) { finishSelection(); return; }
     pause();
     selecting = true;
+    clearLoop.hidden = true;
     practice.classList.add('picking');
     selectBars.textContent = 'Cancel';
     selectBars.setAttribute('aria-pressed', 'true');
-    selectionStatus.textContent = 'Tap the first bar of your loop.';
+    selectionStatus.textContent = 'Tap one end of the phrase.';
   });
 
   bars.forEach((bar, i) => bar.addEventListener('click', event => {
@@ -514,6 +563,11 @@
   followPassageLink();
   window.addEventListener('hashchange', followPassageLink);
   document.addEventListener('keydown', event => {
+    const menu = menus.find(item => item.open);
+    if (event.key === 'Escape' && menu) {
+      closeMenu(menu);
+      return;
+    }
     if (event.key === 'Escape' && selecting) {
       finishSelection();
       selectBars.focus({ preventScroll: true });

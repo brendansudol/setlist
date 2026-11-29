@@ -6,7 +6,7 @@ from html import escape
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from practice.notation import ASSETS, HALF, QUARTER, STRINGS, WHOLE, bar_button, practice_controls, timeline
+from practice.notation import ASSETS, HALF, QUARTER, STRINGS, WHOLE, bar_button, passage_heading, practice_controls, timeline
 from score import LESSON, PASSAGES, TAB
 
 BPM = 88
@@ -38,7 +38,7 @@ def prepare_bar(bar):
 
 
 def page():
-    scores, passages, options = [], [], []
+    scores, passages, sections = [], [], []
     for (name, bars, video, seconds, link_text), note in zip(PASSAGES, PASSAGE_NOTES, strict=True):
         first = len(scores) + 1
         buttons = []
@@ -47,57 +47,37 @@ def page():
             buttons.append(bar_button(len(scores), bar, events))
             scores.append(events)
         last = len(scores)
-        label = f"Bars {first}–{last}"
-        selected = " selected" if first == 1 else ""
-        options.append(f'<option value="{first}-{last}" data-anchor="section-{first}"{selected}>{escape(name)}</option>')
+        sections.append((first, last, name))
         timestamp = f'{seconds // 60}:{seconds % 60:02d}'
         passages.append(f'''<section class="passage" aria-labelledby="section-{first}">
-  <div class="passage-head"><h2 id="section-{first}">{escape(name)}</h2><span>{label}</span></div>
-  <p class="passage-note note">{escape(note)} <a href="https://youtu.be/{video}?t={seconds}">{link_text} ({timestamp})</a></p>
+  {passage_heading(first, last, name)}
   <div class="tab">{''.join(buttons)}</div>
+  <details class="lesson-note"><summary>Picking notes &amp; lesson</summary><p>{escape(note)} <a href="https://youtu.be/{video}?t={seconds}">{link_text} ({timestamp})</a></p></details>
 </section>''')
     total = len(scores)
-    drills = []
-    for a, b, name in DRILLS:
-        assert 1 <= a <= b <= total
-        drills.append(f'<option value="{a}-{b}">{name} · {a}–{b}</option>')
+    assert all(1 <= a <= b <= total for a, b, _ in DRILLS)
     score = json.dumps(dict(beat=HALF, bars=scores, ringBars=total, sustainBeats=2), separators=(",", ":"))
-    loop_options = (f'<option value="1-{total}">All four sections</option>{"".join(options)}'
-                    f'<optgroup label="Short drills">{"".join(drills)}</optgroup>')
     return f'''<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Heart of Life · Interactive guitar tab</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&amp;family=Bricolage+Grotesque:opsz,wght@12..96,600..800&amp;display=swap" rel="stylesheet">
-<style>{(ASSETS / "sheet.css").read_text(encoding="utf-8")}
-.tab {{ grid-template-columns: repeat(4, minmax(0, 1fr)); }}
-.passage-head span {{ white-space: nowrap; }}
-.passage-note {{ padding: 4px 2px 16px; max-width: 76ch; }}
-.range, .range select {{ min-width: 0; max-width: 100%; }}
-.top .tuning {{ grid-column: 1; justify-self: start; }}
-@media (max-width: 960px) {{ .tab {{ grid-template-columns: repeat(2, minmax(0, 1fr)); }} }}
-@media (max-width: 580px) {{ .tab {{ grid-template-columns: 1fr; }} }}
-@media print {{ .tuning {{ display: none; }} }}
-</style>
+<style>{(ASSETS / "songbook.css").read_text(encoding="utf-8")}</style>
 </head>
-<body><main>
+<body>
+<nav class="breadcrumb" aria-label="Song navigation"><a href="../../index.html">Setlist</a><span aria-hidden="true"> / </span><a href="../index.html">Chord shapes &amp; fingering</a></nav>
+<main>
 <header class="top">
-  <p class="eyebrow"><a href="../../index.html">Setlist</a> · <a href="../index.html">Chord shapes &amp; fingering</a></p>
-  <h1>The Heart of Life</h1>
-  <p class="lede">John Mayer · Fingerstyle guitar tab from the Six String Fingerpicking lessons</p>
-  <p class="meta">{total} practice bars · No capo · Cut time · Half note = {BPM}</p>
-  <label class="range tuning">Playback tuning <select id="tuning"><option value="0">Standard · lesson</option><option value="-1">Half-step down · recording</option></select></label>
+  <div><p class="artist">John Mayer</p><h1>The Heart of Life</h1></div>
+  <p class="meta">{total} bars · Fingerstyle · No capo</p>
 </header>
 <div class="practice" role="region" aria-label="Interactive tablature">
-  {practice_controls(BPM, loop_options)}
+  {practice_controls(BPM, sections, "All four sections", drills=DRILLS, tuning=True)}
   {''.join(passages)}
 </div>
 <footer class="source">
-  <p>These loops follow the instructor’s three lessons. To go from the last chorus into the outro, play G to D/F♯ one extra time, then enter on open A7. <a href="https://youtu.be/Tx6E2w73VcU?t=27">Watch the transition (0:27)</a></p>
+  <p>The lesson uses standard tuning in cut time at 88 bpm to the half note. Choose half-step-down playback under the tempo settings to match the record. To go from the last chorus into the outro, play G to D/F♯ one extra time, then enter on open A7. <a href="https://youtu.be/Tx6E2w73VcU?t=27">Watch the transition (0:27)</a></p>
   <p><a href="{LESSON}">Six String Fingerpicking lesson videos</a> · <a href="{TAB}">Instructor’s published tab</a></p>
 </footer>
 </main>

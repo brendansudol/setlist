@@ -8,7 +8,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from practice.notation import (
     ASSETS, PLAY_ICON, STRINGS, TECHNIQUES,
-    bar_button, practice_controls, note_name, sounding, timeline,
+    bar_button, passage_heading, practice_controls, note_name, sounding, timeline,
 )
 from score import BARS, PRE_INTRO, QUARTER, SECTIONS, WHOLE
 
@@ -60,13 +60,11 @@ def check():
 
 def page():
     timelines = [timeline(bar, BARS[i-1].steps[-1] if i else None) for i, bar in enumerate(BARS)]
-    passages, options = [], []
+    passages = []
     for start, end, title in SECTIONS:
         bars = "\n".join(bar_button(i, BARS[i], timelines[i]) for i in range(start-1, end))
-        passages.append(f'<section class="passage" aria-labelledby="section-{start}"><div class="passage-head">'
-                        f'<h2 id="section-{start}">{title}</h2><span>Bars {start}–{end}</span></div>'
-                        f'<div class="tab">{bars}</div></section>')
-        options.append(f'<option value="{start}-{end}" data-anchor="section-{start}">{title} · {start}–{end}</option>')
+        passages.append(f'<section class="passage" aria-labelledby="section-{start}">'
+                        f'{passage_heading(start, end, title)}<div class="tab">{bars}</div></section>')
     notes = "".join(
         f'<li><span class="n">Bar {i+1}</span><span class="c">{bar.chord}</span><span>{escape(text)}</span></li>'
         for i, (bar, text) in enumerate(zip(PRE_INTRO, BAR_NOTES)))
@@ -75,32 +73,24 @@ def page():
         for label, t in LINES)
     js = (ASSETS / "player.js").read_text(encoding="utf-8")
     payload = json.dumps(dict(beat=QUARTER, ringBars=len(PRE_INTRO), bars=timelines), separators=(",", ":"))
-    loop_options = (f'<option value="1-{len(BARS)}">All {len(BARS)} bars</option>'
-                    f'<optgroup label="Passages">{"".join(options)}</optgroup>'
-                    '<optgroup label="Pre-intro phrases"><option value="1-3">Bars 1–3</option>'
-                    '<option value="4-7">Bars 4–7</option></optgroup>')
+    drills = ((1, 3, "First three bars"), (4, 7, "Pre-intro ending"))
     return f'''<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gild the Lily · Interactive guitar tab</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&amp;family=Bricolage+Grotesque:opsz,wght@12..96,600..800&amp;display=swap" rel="stylesheet">
-<style>{(ASSETS / 'sheet.css').read_text(encoding='utf-8')}</style>
+<style>{(ASSETS / "songbook.css").read_text(encoding="utf-8")}</style>
 </head>
 <body>
+<nav class="breadcrumb" aria-label="Song navigation"><a href="../../index.html">Setlist</a><span aria-hidden="true"> / </span><a href="../index.html">Chord guide</a></nav>
 <main>
 <header class="top">
-  <p class="eyebrow"><a href="../index.html">Chord guide</a> &middot; Guitar practice sheet</p>
-  <h1>Gild the Lily</h1>
-  <p class="lede">Billy Strings &middot; <i>Intro &amp; more</i>, arranged and tabbed by B-RoM</p>
-  <p class="meta">{len(BARS)} bars &middot; Standard tuning &middot; 4/4</p>
+  <div><p class="artist">Billy Strings</p><h1>Gild the Lily</h1></div>
+  <p class="meta">69 bars · Standard tuning · 4/4</p>
 </header>
-
 <div class="practice" role="region" aria-label="Interactive tablature">
-  {practice_controls(72, loop_options)}
+  {practice_controls(72, SECTIONS, "Whole score", drills=drills)}
   {"".join(passages)}
 </div>
 
@@ -124,7 +114,7 @@ def page():
   <div class="linkrow">{links}</div>
 </section>
 <footer class="source">
-  <p>Tab from B-RoM’s five-page guitar arrangement of <i>Gild the Lily</i> by Billy Strings. The player synthesizes the written guitar part. Chord names over rests show the harmony.</p>
+  <p>Tab from B-RoM’s five-page <i>Intro &amp; more</i> arrangement of <i>Gild the Lily</i> by Billy Strings. The player synthesizes the written guitar part. Chord names over rests show the harmony.</p>
 </footer>
 </main>
 <script id="score-data" type="application/json">{payload}</script>

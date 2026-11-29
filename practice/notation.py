@@ -59,18 +59,14 @@ TECHNIQUES = {
 }
 
 
-W, H = 270, 161
+W, H = 270, 139
 X0 = 30
-Y0, GAP = 52, 15
-COUNT_Y = 155
+Y0, GAP = 40, 13
+COUNT_Y = 133
 
 
 def y_of(string):
     return Y0 + (string - 1) * GAP
-
-
-def num(v):
-    return f"{v:.2f}".rstrip("0").rstrip(".")
 
 
 def timeline(bar, previous, *, capo=0, width=W, strummed=False):
@@ -107,44 +103,46 @@ def x_at(events, tick):
 
 def bar_svg(i, bar, events, sixteenths):
     width = round(events[-1]["endX"]) + 9
-    o = [f'<svg viewBox="0 0 {width} {H}" aria-hidden="true" focusable="false">']
+    # X follows each column's share of the bar. Keep the frets and strings
+    # at reading size as the two-column score reflows onto a phone.
+    def pct(x):
+        return f"{100 * x / width:.3f}%"
+
+    o = [f'<svg width="100%" height="{H}" data-width="{width}" aria-hidden="true" focusable="false">']
     for beat in range(4):
-        x = num(x_at(events, beat * QUARTER))
-        o.append(f'<line class="guide" x1="{x}" y1="43" x2="{x}" y2="144"/>')
-    for s, (label, _, _) in STRINGS.items():
-        y = y_of(s)
-        o.append(f'<line class="sl" x1="1" y1="{y}" x2="{width - 1}" y2="{y}"/>'
-                 f'<g class="slab"><rect x="3" y="{y-5}" width="12" height="10"/>'
-                 f'<text x="9" y="{y+3}">{label}</text></g>')
-    for x in (1, width - 1):
-        o.append(f'<line class="bl" x1="{x}" y1="{Y0}" x2="{x}" y2="{y_of(6)}"/>')
-    o.append(f'<text class="bn" x="4" y="19">{i + 1:02}</text>')
+        x = pct(x_at(events, beat * QUARTER))
+        o.append(f'<line class="guide" x1="{x}" y1="33" x2="{x}" y2="120"/>')
+    for string, (label, _, _) in STRINGS.items():
+        y = y_of(string)
+        o.append(f'<line class="sl" x1="15" y1="{y}" x2="100%" y2="{y}"/>'
+                 f'<text class="slab" x="2" y="{y+3}">{label}</text>')
+    o.append(f'<text class="bn" x="99%" y="15" text-anchor="end">{i + 1:02}</text>')
     for tick, chord in ((0, bar.chord), *bar.changes):
         if chord:
-            o.append(f'<text class="ch" x="{num(x_at(events, tick))}" y="19">{escape(chord)}</text>')
+            x = pct(x_at(events, tick)) if tick else "2"
+            o.append(f'<text class="ch" x="{x}" y="15">{escape(chord.replace("#", "♯"))}</text>')
 
     for j, (st, e) in enumerate(zip(bar.steps, events)):
         x, end = e["x"], e["endX"]
         o.append(f'<g class="step" data-step="{j}">')
-        for string, fret, *_ in st.notes:
+        for string, fret, *_ in (*st.notes, *st.ties):
             y = y_of(string)
-            o.append(f'<rect class="pill" x="{num(x-8)}" y="{num(y-6.5)}" width="{num(end-x-2)}" height="13" rx="6.5"/>'
-                     f'<text class="fr" x="{num(x)}" y="{num(y+4.3)}">{fret}</text>')
-        for string, fret in st.ties:
-            y = y_of(string)
-            o.append(f'<rect class="pill" x="{num(x-10)}" y="{num(y-6.5)}" width="{num(end-x)}" height="13" rx="6.5"/>'
-                     f'<text class="fr" x="{num(x)}" y="{num(y+4.3)}">({fret})</text>')
+            label = f"({fret})" if (string, fret) in st.ties else fret
+            o.append(f'<line class="tail" x1="{pct(x)}" x2="{pct(end-3)}" y1="{y+4}" y2="{y+4}"/>'
+                     f'<text class="fr" x="{pct(x)}" y="{y+4}">{label}</text>')
         if not st.notes and not st.ties:
             label = "4-beat rest" if st.ticks == WHOLE else "rest"
-            o.append(f'<rect class="rest-tail" x="{num(x-8)}" y="83" width="{num(end-x-3)}" height="13" rx="6"/>'
-                     f'<text class="rest-label" x="{num((x+end)/2-9)}" y="92.5">{label}</text>')
+            o.append(f'<rect class="rest-tail" x="{pct(x-8)}" y="65" width="{pct(end-x-3)}" height="13" rx="6"/>'
+                     f'<text class="rest-label" x="{pct((x+end)/2-9)}" y="74.5">{label}</text>')
         if st.tech in ("hammer", "pull"):
             x1, x2 = events[j-1]["x"] + 1, x - 1
             mid = (x1 + x2) / 2
             for string, *_ in st.notes:
                 y = y_of(string) - 8
-                o.append(f'<path class="slur" d="M{num(x1)} {y} Q{num(mid)} {y-9} {num(x2)} {y}"/>'
-                         f'<text class="tech" x="{num(mid)}" y="{y-6}">{st.tech[0].upper()}</text>')
+                o.append(f'<svg x="{pct(x1)}" y="{y-10}" width="{pct(x2-x1)}" height="11" '
+                         f'viewBox="0 0 100 11" preserveAspectRatio="none"><path class="slur" '
+                         f'vector-effect="non-scaling-stroke" d="M0 10 Q50 1 100 10"/></svg>'
+                         f'<text class="tech" x="{pct(mid)}" y="{y-6}">{st.tech[0].upper()}</text>')
         elif st.tech and st.tech != "mute":
             if st.tech == "slide":
                 fret = st.notes[0][1]
@@ -152,10 +150,11 @@ def bar_svg(i, bar, events, sixteenths):
                 mark = f'{fret + e["slideOffset"]}{arrow}{fret}'
             else:
                 mark = {"slide in": "sl. ↗", "vibrato": "vib.", "bend": "½ bend"}[st.tech]
-            o.append(f'<text class="tech" x="{num(x)}" y="35">{mark}</text>')
+            o.append(f'<text class="tech" x="{pct(x)}" y="28">{mark}</text>')
         if st.pick:
             path = "M-3 3v-6h6v6" if st.pick == "down" else "M-3 -3l3 6 3-6"
-            o.append(f'<path class="pick" transform="translate({num(x)} 139)" d="{path}"/>')
+            o.append(f'<svg x="{pct(x)}" y="116" overflow="visible" width="1" height="1">'
+                     f'<path class="pick" d="{path}"/></svg>')
         o.append('</g>')
 
     hits = {e["at"] for e in events if e["notes"] or e.get("tech") == "mute"}
@@ -169,8 +168,8 @@ def bar_svg(i, bar, events, sixteenths):
             counts.extend([(at + TRIPLET, "trip"), (at + 2 * TRIPLET, "let")])
     for tick, label in sorted(counts):
         cls = "cnt hit" if tick in hits else "cnt"
-        o.append(f'<text class="{cls}" x="{num(x_at(events,tick))}" y="{COUNT_Y}">{escape(label)}</text>')
-    o.append(f'<line class="cursor" x1="{X0}" y1="42" x2="{X0}" y2="132"/></svg>')
+        o.append(f'<text class="{cls}" x="{pct(x_at(events,tick))}" y="{COUNT_Y}">{escape(label)}</text>')
+    o.append(f'<line class="cursor" x1="{pct(X0)}" y1="33" x2="{pct(X0)}" y2="111"/></svg>')
     return "".join(o)
 
 
@@ -210,28 +209,67 @@ def bar_button(i, bar, events, *, sixteenths=False):
             f'<span class="sr" id="bar-words-{i}">{escape(" ".join(parts))}</span></button>')
 
 
-PLAY_ICON = '<svg class="ico ico-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z"/></svg>'
-PAUSE_ICON = '<svg class="ico ico-pause" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1h3v10H2zM7 1h3v10H7z"/></svg>'
-RESTART_ICON = '<svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2h2v12H2zM14 2v12L5 8z"/></svg>'
+def icon(paths, cls=""):
+    return (f'<svg class="ico {cls}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'
+            f'{paths}</svg>')
 
 
-def practice_controls(bpm, options):
-    return f'''<p class="note hint">Tap a bar to loop it, or choose <strong>Select bars</strong> and tap both ends of a phrase. <span class="keyboard-hint">Shift-click extends a selection. Space pauses and resumes.</span></p>
-  <div class="controls" role="group" aria-label="Practice player">
+PLAY_ICON = icon('<path d="M6 3.5 21 12 6 20.5z"/>', "ico-play")
+PAUSE_ICON = icon('<path d="M7 4h3v16H7zM15 4h3v16h-3z"/>', "ico-pause")
+RESTART_ICON = icon('<path d="M4 4v16M20 4 7 12l13 8z"/>')
+LOOP_ICON = icon('<path d="m5 3-3 3 3 3M2 6h12a4 4 0 0 1 4 4v2m1 9 3-3-3-3m3 3H10a4 4 0 0 1-4-4v-2"/>')
+SETTINGS_ICON = icon('<path d="M3 7h3m6 0h9M3 17h9m6 0h3"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/>')
+SECTIONS_ICON = icon('<path d="M3 6h17M3 12h11M3 18h7"/>', "ico-sections")
+
+
+def section_range(first, last):
+    return f"{first:02}" if first == last else f"{first:02}–{last:02}"
+
+
+def passage_heading(first, last, name):
+    return (f'<div class="passage-head"><h2 id="section-{first}">{escape(name)}</h2>'
+            f'<button type="button" class="section-loop" data-loop="{first}-{last}" '
+            f'aria-label="Loop {escape(name)}">{LOOP_ICON}{section_range(first, last)}</button></div>')
+
+
+def practice_controls(bpm, sections, whole_label, *, drills=(), tuning=False):
+    total = sections[-1][1]
+    presets = [f'<option value="1-{total}">{escape(whole_label)}</option>']
+    jumps = []
+    for first, last, name in sections:
+        measures = section_range(first, last)
+        presets.append(f'<option value="{first}-{last}" data-anchor="section-{first}">'
+                       f'{escape(name)} · {measures}</option>')
+        jumps.append(f'<button type="button" data-jump="section-{first}"><span>{escape(name)}</span>'
+                     f'<small>{measures}</small></button>')
+    if drills:
+        options = ''.join(f'<option value="{a}-{b}">{escape(name)} · {section_range(a, b)}</option>'
+                          for a, b, name in drills)
+        presets.append(f'<optgroup label="Practice phrases">{options}</optgroup>')
+    tuning_control = ('''<label>Playback tuning <select id="tuning"><option value="0">Standard · lesson</option>
+      <option value="-1">Half-step down · recording</option></select></label>''' if tuning else "")
+    return f'''<div class="controls" role="group" aria-label="Practice player">
     <div class="transport">
-      <button type="button" class="pbtn go" id="go" aria-keyshortcuts="Space">{PLAY_ICON}{PAUSE_ICON}<span id="go-text">Play</span></button>
-      <button type="button" class="pbtn restart" id="restart" aria-label="Restart loop" title="Restart loop">{RESTART_ICON}<span>Restart</span></button>
-      <span class="position" id="position"></span>
-      <button type="button" class="pbtn settings-toggle" id="settings-toggle" aria-controls="settings" aria-expanded="false"><span id="tempo-summary">{bpm} bpm</span> <span aria-hidden="true">▾</span></button>
-    </div>
-    <div class="settings" id="settings">
-      <label class="tempo"><span>Tempo</span><input type="range" id="tempo" min="40" max="130" step="1" value="{bpm}"><output id="tempo-out" for="tempo">{bpm} bpm</output></label>
-      <label class="click"><input type="checkbox" id="click" checked>Click</label>
-      <label class="click"><input type="checkbox" id="count-in" checked>Count-in</label>
+      <button type="button" class="go" id="go" aria-keyshortcuts="Space">{PLAY_ICON}{PAUSE_ICON}<span id="go-text">Play</span></button>
+      <button type="button" class="restart" id="restart" aria-label="Restart loop" title="Restart loop">{RESTART_ICON}</button>
+      <span class="position" id="position">Bar 01 / {total}</span>
+      <details class="settings-menu"><summary id="settings-toggle" aria-label="Tempo and playback settings"><span id="tempo-summary">{bpm} bpm</span>{SETTINGS_ICON}</summary>
+        <div class="popup settings" id="settings">
+          <label class="tempo"><span>Tempo</span><output id="tempo-out" for="tempo">{bpm} bpm</output><input type="range" id="tempo" min="40" max="130" value="{bpm}"></label>
+          <label class="check"><input type="checkbox" id="click" checked> Metronome</label>
+          <label class="check"><input type="checkbox" id="count-in" checked> Four-click count-in</label>{tuning_control}
+          <label>Practice loop <select id="loop">{''.join(presets)}</select></label>
+        </div>
+      </details>
     </div>
     <div class="loop-row">
-      <label class="range">Loop <select id="loop">{options}</select></label>
-      <button type="button" class="pbtn" id="select-bars" aria-pressed="false">Select bars</button>
+      <span class="loop-badge">{LOOP_ICON}<span id="range-name">Whole score</span></span>
+      <button type="button" class="ink-link" id="select-bars" aria-pressed="false">Mark phrase</button>
+      <button type="button" class="ink-link" id="clear-loop" hidden>Clear</button>
+      <details class="sections-menu"><summary aria-label="Jump to a section"><span>Sections</span>{SECTIONS_ICON}
+        <svg class="ico chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <div class="popup contents">{''.join(jumps)}</div>
+      </details>
     </div>
     <p class="selection-status" id="selection-status" role="status"></p>
   </div>'''

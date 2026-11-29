@@ -17,9 +17,9 @@ back to the start of your loop. The tempo slider runs from
 playback. The guitar stays silent for the duration of each written rest.
 
 Choose the whole score, a passage, or either original pre-intro phrase in
-the Loop menu. Tap a bar to repeat it and tap it again to return to all 69.
-For a custom phrase, choose **Select bars** and tap its two ends in either order.
-On a phone, tap the tempo readout to change the speed, click, or count-in.
+the Practice loop menu under the tempo readout. Tap a bar to repeat it and tap it again to return to all 69.
+For a custom phrase, choose **Mark phrase** and tap its two ends in either order.
+Tap the tempo readout to change the speed, click, or count-in.
 The cursor follows the sounding part and brings each row into view.
 
 The guitar uses Woodshed’s steel-string sound. The fundamental and lower

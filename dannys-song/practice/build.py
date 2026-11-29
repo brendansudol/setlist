@@ -5,7 +5,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from practice.notation import ASSETS, QUARTER, WHOLE, bar_button, practice_controls, timeline
+from practice.notation import ASSETS, QUARTER, WHOLE, bar_button, passage_heading, practice_controls, timeline
 from score import BARS, BPM, SECTIONS, SONG_ORDER
 
 # Rests in the upper staff while the bass keeps playing. Barline releases
@@ -61,9 +61,8 @@ def prepare_score():
 
 def page():
     timelines = prepare_score()
-    passages, options = [], []
+    passages = []
     for first, last, name in SECTIONS:
-        label = f"Bar {first}" if first == last else f"Bars {first}–{last}"
         buttons = ''.join(bar_button(i, BARS[i], timelines[i], sixteenths=True)
                           for i in range(first - 1, last))
         if first == last == 1:
@@ -71,42 +70,27 @@ def page():
                         '<p>Count “1 e &amp; a”. Play D with your thumb, B with your index, '
                         'G with your thumb, then high e with your middle. Repeat on each beat.</p></aside>')
         passages.append(f'<section class="passage" aria-labelledby="section-{first}">'
-                        f'<div class="passage-head"><h2 id="section-{first}">{name}</h2>'
-                        f'<span>{label}</span></div><div class="tab">{buttons}</div></section>')
-        options.append(f'<option value="{first}-{last}" data-anchor="section-{first}">{name} · {label.lower()}</option>')
+                        f'{passage_heading(first, last, name)}<div class="tab">{buttons}</div></section>')
 
     payload = json.dumps(dict(beat=QUARTER, bars=timelines, order=[i-1 for i in SONG_ORDER],
                               sustainBeats=5), separators=(",", ":"))
-    loop_options = '<option value="1-38">Whole song · with repeats</option>' + ''.join(options)
     return f'''<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Danny’s Song · Interactive guitar tab</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&amp;family=Bricolage+Grotesque:opsz,wght@12..96,600..800&amp;display=swap" rel="stylesheet">
-<style>{(ASSETS / "sheet.css").read_text(encoding="utf-8")}
-.tab {{ grid-template-columns: repeat(2, minmax(0, 1fr)); }}
-.passage-head span {{ white-space: nowrap; }}
-.range {{ max-width: 100%; min-width: 0; }}
-.range select {{ min-width: 0; }}
-.pick-tip {{ align-self: center; padding: 12px 16px; max-width: 40ch; font-size: .95rem; }}
-.pick-tip p {{ margin-top: 4px; }}
-@media (max-width: 680px) {{ .tab {{ grid-template-columns: 1fr; }} }}
-</style>
+<style>{(ASSETS / "songbook.css").read_text(encoding="utf-8")}</style>
 </head>
 <body>
+<nav class="breadcrumb" aria-label="Song navigation"><a href="../../index.html">Setlist</a><span aria-hidden="true"> / </span><a href="../index.html">Chord guide</a></nav>
 <main>
 <header class="top">
-  <p class="eyebrow"><a href="../../index.html">Setlist</a> · <a href="../index.html">Danny’s Song chord guide</a></p>
-  <h1>Danny’s Song</h1>
-  <p class="lede">Loggins &amp; Messina · Guitar transcription by Jerry’s Guitar Bar</p>
-  <p class="meta">38 bars · Standard tuning · No capo · 4/4 · {BPM} bpm</p>
+  <div><p class="artist">Loggins &amp; Messina</p><h1>Danny’s Song</h1></div>
+  <p class="meta">38 bars · Standard tuning · No capo · 4/4</p>
 </header>
 <div class="practice" role="region" aria-label="Interactive tablature">
-  {practice_controls(BPM, loop_options)}
+  {practice_controls(BPM, SECTIONS, "Whole song · with repeats")}
   {''.join(passages)}
 </div>
 <section aria-labelledby="playing">

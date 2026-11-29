@@ -20,7 +20,7 @@ each shape appears in the video.
 
 ## Layout
 
-The interactive tab sheets share a practice player. Choose **Select bars**
+All four interactive tab sheets use the Songbook layout. The controls stay above the continuous score. Use **Sections** to jump without changing your loop. Choose **Mark phrase**
 and tap the two ends of a phrase to loop it. **Pause** holds the sounding
 note and cursor in place. **Restart** returns to the first bar of the loop.
 Each sheet remembers its loop and playback settings in the same browser.
