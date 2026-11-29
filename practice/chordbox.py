@@ -1,8 +1,8 @@
-"""Draw a capo-relative guitar chord with numbered fingertips and barres."""
+"""Draw a guitar chord with numbered fingertips and barres."""
 from html import escape
 
 
-def chordbox(ch, string_labels):
+def chordbox(ch, string_labels, *, capo=True):
     frets, fingers = ch["frets"], ch["fingers"]
     fretted = [f for f in frets if f]
     start = 1 if max(fretted) <= 4 else min(fretted)
@@ -19,7 +19,8 @@ def chordbox(ch, string_labels):
         if f is None:
             continue
         desc.append(f"string {6 - i} " + ("open" if f == 0 else f"fret {f}"))
-    label = f"{ch['name']} chord diagram, frets counted from the capo: " + ", ".join(desc)
+    origin = "capo" if capo else "nut"
+    label = f"{ch['name']} chord diagram, frets counted from the {origin}: " + ", ".join(desc)
 
     o = [f'<svg class="chordbox" viewBox="0 0 150 200" role="img" aria-label="{escape(label)}">']
     for k in range(5):
@@ -31,7 +32,7 @@ def chordbox(ch, string_labels):
         cls = "string" + (" string-off" if frets[i] is None else "")
         o.append(f'<line class="{cls}" x1="{sx(i)}" y1="44" x2="{sx(i)}" y2="172" stroke-width="{widths[i]}"/>')
     if start == 1:
-        o.append('<text class="capolab" x="26" y="47">capo</text>')
+        o.append(f'<text class="capolab" x="26" y="47">{origin}</text>')
     else:
         o.append(f'<text class="startfret" x="22" y="64.0">{start}fr</text>')
     for i, f in enumerate(frets):

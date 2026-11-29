@@ -1,0 +1,25 @@
+.top + section { margin-top: 0; border-top: 0; }
+.grips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.grip { display: flex; flex-direction: column; gap: 8px; padding: 16px; border: 1px solid var(--line); border-radius: 8px; }
+.grip header, .shape-links, .practice-links li { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 4px 10px; }
+.grip h3 { margin: 0; font: 400 1.4rem/1.2 var(--display); }
+.frets, .practice-links small { color: var(--muted); font: .78rem/1.4 var(--mono); }
+.shape-body { display: grid; grid-template-columns: minmax(110px, .8fr) 1.25fr; align-items: center; gap: 8px; flex: 1; }
+.shape-body p, .shape-links { font-size: .9rem; }
+.shape-links a, .practice-links a { color: var(--green); }
+.shape-links a { display: inline-flex; align-items: center; min-height: 36px; }
+.practice-links { padding: 0; margin: 0; list-style: none; }
+.practice-links li { padding: 8px 0; border-bottom: 1px solid var(--line); }
+.chordbox { width: 100%; max-width: 145px; justify-self: center; }
+.chordbox .string, .chordbox .nut, .chordbox .fret { stroke: var(--ink); }
+.chordbox .string-off, .chordbox .fret { opacity: .38; }
+.chordbox .nut { stroke-width: 3; }
+.chordbox .dot { fill: var(--green); }
+.chordbox .openring { fill: none; stroke: var(--green); stroke-width: 2; }
+.chordbox text { font: 12px var(--mono); text-anchor: middle; fill: var(--ink); }
+.chordbox .fn { fill: var(--on-green); font-weight: 700; }
+.chordbox .startfret, .chordbox .capolab { text-anchor: end; fill: var(--muted); font-size: 10px; }
+@media (max-width: 760px) { .grips { grid-template-columns: 1fr; } }
+@media (max-width: 390px) { .grip { padding: 10px; } }
+@media (pointer: coarse) { .shape-links a, .practice-links a { min-height: 44px; display: inline-flex; align-items: center; } }
+@media print { .grip { break-inside: avoid; } }

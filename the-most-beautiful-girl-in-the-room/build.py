@@ -1,0 +1,102 @@
+#!/usr/bin/env python3
+"""Build the lesson's rhythm-strip player and companion chord guide."""
+import json
+import sys
+from html import escape
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent))
+from practice.chordbox import chordbox
+from practice.notation import ASSETS, QUARTER, WHOLE, bar_button, passage_heading, practice_controls, timeline
+from score import BPM, GRIPS, PASSAGES, SOURCE
+
+TITLE = "The Most Beautiful Girl (in the Room)"
+ARTIST = "Flight of the Conchords"
+STRINGS = ("E", "A", "D", "G", "B", "e")
+
+
+def lesson_link(seconds):
+    return f'<a href="{SOURCE}&amp;t={seconds}s">Lesson at {seconds // 60}:{seconds % 60:02d}</a>'
+
+
+def page(kind, other, body, scripts=""):
+    other_file, other_title = other
+    return f'''<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{TITLE} · {kind}</title>
+<style>{(ASSETS / 'songbook.css').read_text()}{(HERE / 'guide.css').read_text() if kind == 'Chord guide' else ''}</style>
+</head><body>
+<nav class="breadcrumb" aria-label="Song navigation"><a href="../index.html">Setlist</a><span aria-hidden="true"> / </span><a href="{other_file}">{other_title}</a></nav>
+<main><header class="top"><div><p class="artist">{ARTIST}</p><h1 style="text-wrap: balance">{TITLE}</h1></div>
+<p class="meta">{kind} · Standard tuning · No capo</p></header>
+{body}
+</main>{scripts}
+</body></html>
+'''
+
+
+def build():
+    scores, sections, passages, links, first_use = [], [], [], [], {}
+    for name, seconds, note, measures in PASSAGES:
+        first = len(scores) + 1
+        buttons = []
+        for bar in measures:
+            number = len(scores) + 1
+            assert sum(step.ticks for step in bar.steps) == WHOLE
+            assert all(len(dict(step.notes)) == len(step.notes) for step in bar.steps)
+            assert all(1 <= s <= 6 and (f == "x" or 0 <= f <= 24)
+                       for step in bar.steps for s, f in step.notes)
+            for chord in [bar.chord, *(ch for _, ch in bar.changes)]:
+                if chord in GRIPS:
+                    first_use.setdefault(chord, number)
+            events = timeline(bar, None, strummed=True)
+            boundaries = {0, *(t for t, _ in bar.changes)}
+            for event in events:
+                if event["at"] in boundaries:
+                    event["cut"] = True
+            buttons.append(bar_button(len(scores), bar, events))
+            scores.append(events)
+        last = len(scores)
+        sections.append((first, last, name))
+        passages.append(f'''<section class="passage" aria-labelledby="section-{first}">
+{passage_heading(first, last, name)}<div class="tab">{''.join(buttons)}</div>
+<p class="lesson">{escape(note)} {lesson_link(seconds)}</p></section>''')
+        links.append(f'<li><a href="index.html#section-{first}">{escape(name)}</a><small>Bars {first}–{last}</small></li>')
+
+    payload = json.dumps(dict(beat=QUARTER, bars=scores, ringBars=len(scores)), separators=(",", ":"))
+    scripts = f'<script id="score-data" type="application/json">{payload}</script>\n<script>{(ASSETS / "player.js").read_text()}</script>'
+    practice = f'''<div class="practice" role="region" aria-label="Interactive tablature">
+{practice_controls(BPM, sections, "Whole practice sheet")}{''.join(passages)}</div>
+<section><h2>Playing the groove</h2><p>The instructor leaves the strum up to you. This sheet uses a downstroke on each beat and light upstrokes on the “&amp;” after 2 and 3. Π marks a downstroke and V an upstroke. Follow the blocks below the count to see how long each stroke lasts.</p>
+<p>For the opening fill, pick on the beat and hammer on the “&amp;”. <a href="{SOURCE}&amp;t=96s">Watch the four hammer-ons at 1:36</a>.</p></section>
+<footer class="source"><p>Practice arrangement from <a href="{SOURCE}">Zebechek’s video lesson</a>. The examples use a steady 4/4 count at {BPM} bpm. Loop a section to repeat it as long as you need. <a href="chords.html">Chord shapes and fingering</a></p></footer>'''
+    (HERE / 'index.html').write_text(page("Practice sheet", ("chords.html", "Chord guide"), practice, scripts))
+
+    cards = []
+    assert set(first_use) == set(GRIPS)
+    for name, grip in GRIPS.items():
+        assert len(grip.frets) == len(grip.fingers) == 6
+        assert all(bool(fret) == bool(finger) for fret, finger in zip(grip.frets, grip.fingers))
+        chord = dict(name=name, frets=grip.frets, fingers=grip.fingers)
+        if grip.barre:
+            chord["barre"] = grip.barre
+        frets = ' '.join('×' if f is None else str(f) for f in grip.frets)
+        bar = first_use[name]
+        cards.append(f'''<article class="grip">
+<header><h3>{escape(name)}</h3><span class="frets" aria-label="Frets from low E to high e">{frets}</span></header>
+<div class="shape-body">{chordbox(chord, STRINGS, capo=False)}<p>{escape(grip.tip)}</p></div>
+<div class="shape-links"><a href="index.html#bar-{bar}">Loop bar {bar}</a>{lesson_link(grip.seconds)}</div></article>''')
+    guide = f'''<section><h2>Shape by shape</h2>
+<p>Start with Dmaj7, Amaj7 and Bm11/A. Strum each one once. Listen for the bass moving from open D to open A, then keep that A ringing as your fretting hand slides down two frets. <a href="index.html#section-1">Practice the opening</a>.</p>
+<p class="note">Read each box from low E to high e. The finger numbers are 1 for index, 2 for middle, 3 for ring and 4 for pinky. An open circle means play the open string. Skip strings marked ×.</p>
+<div class="grips">{''.join(cards)}</div></section>
+<section><h2>Practice the changes</h2><ul class="practice-links">{''.join(links)}</ul></section>
+<footer class="source"><p>Shapes and lesson links follow <a href="{SOURCE}">Zebechek’s guitar lesson</a>. Fingerings include practice suggestions for the changes.</p></footer>'''
+    (HERE / 'chords.html').write_text(page("Chord guide", ("index.html", "Practice sheet"), guide))
+    print(f"Built {len(scores)} bars in {len(sections)} sections and {len(cards)} chord diagrams.")
+
+
+if __name__ == "__main__":
+    build()

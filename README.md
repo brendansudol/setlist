@@ -10,6 +10,7 @@ each shape appears in the video.
 
 | Song | Page | How it was made |
 |---|---|---|
+| The Most Beautiful Girl (in the Room) (Flight of the Conchords) | [Interactive tab](the-most-beautiful-girl-in-the-room/index.html) · [Chord guide](the-most-beautiful-girl-in-the-room/chords.html) | [Lesson and arrangement notes](the-most-beautiful-girl-in-the-room/README.md) |
 | The Heart of Life (John Mayer), intro, verse, chorus and outro | [Chord guide](heart-of-life/index.html) · [Interactive tab](heart-of-life/practice/index.html) | [heart-of-life/README.md](heart-of-life/README.md) |
 | Your Song (Elton John), intro and verse | [your-song/](https://brendansudol.github.io/setlist/your-song/) | [your-song/README.md](your-song/README.md) |
 | All The Small Things (Blink-182), intro to chorus | [all-the-small-things/](https://brendansudol.github.io/setlist/all-the-small-things/) | [all-the-small-things/README.md](all-the-small-things/README.md) |
@@ -20,13 +21,14 @@ each shape appears in the video.
 
 ## Layout
 
-All four interactive tab sheets use the Songbook layout. The controls stay above the continuous score. Use **Sections** to jump without changing your loop. Choose **Mark phrase**
+The interactive tab sheets use the Songbook layout. The controls stay above the continuous score. Use **Sections** to jump without changing your loop. Choose **Mark phrase**
 and tap the two ends of a phrase to loop it. **Pause** holds the sounding
 note and cursor in place. **Restart** returns to the first bar of the loop.
 Each sheet remembers its loop and playback settings in the same browser.
 
 ```
 index.html              the song list (site home page)
+the-most-beautiful-girl-in-the-room/   Zebechek’s lesson loops and chord guide
 heart-of-life/
   index.html            the explainer page, one self-contained file
   README.md             source, prompt, process and data for that page
@@ -103,7 +105,8 @@ GitHub Pages serves the `main` branch from the repository root. Pushing to
 The lessons belong to their instructors; each page links back to its source
 video. The pages contain no video frames or lyrics, and the video is played
 by YouTube's own embedded player. Diagrams are original drawings.
-The playable tab sheets cover [Six String Fingerpicking’s Heart of Life lessons](heart-of-life/README.md#interactive-practice-sheet),
+The playable tab sheets cover [Zebechek’s Flight of the Conchords lesson](the-most-beautiful-girl-in-the-room/README.md),
+[Six String Fingerpicking’s Heart of Life lessons](heart-of-life/README.md#interactive-practice-sheet),
 [B-RoM’s Gild the Lily arrangement](gild-the-lily/pre-intro/README.md),
 [Daniel Chavez’s Thugz Mansion patterns](thugz-mansion/README.md) and
 [the Jerry’s Guitar Bar arrangement of Danny’s Song](dannys-song/practice/index.html).
