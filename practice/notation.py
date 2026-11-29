@@ -122,13 +122,20 @@ def bar_svg(i, bar, events, sixteenths):
             x = pct(x_at(events, tick)) if tick else "2"
             o.append(f'<text class="ch" x="{x}" y="15">{escape(chord.replace("#", "♯"))}</text>')
 
+    o.append(f'<line class="cursor" x1="{pct(X0)}" y1="33" x2="{pct(X0)}" y2="111"/>')
     for j, (st, e) in enumerate(zip(bar.steps, events)):
         x, end = e["x"], e["endX"]
         o.append(f'<g class="step" data-step="{j}">')
         for string, fret, *_ in (*st.notes, *st.ties):
             y = y_of(string)
-            label = f"({fret})" if (string, fret) in st.ties else fret
-            o.append(f'<line class="tail" x1="{pct(x)}" x2="{pct(end-3)}" y1="{y+4}" y2="{y+4}"/>'
+            tied = (string, fret) in st.ties
+            label = f"({fret})" if tied else str(fret)
+            # Reserve enough room for the digits even on the shortest notes.
+            inset = 14 if tied else 9
+            min_width = inset + 4 * len(label) + 1
+            o.append(f'<rect class="capsule" x="{pct(x)}" y="{y-6}" '
+                     f'style="width:max({min_width}px,{pct(end-x-3)})" '
+                     f'height="12" rx="6" transform="translate(-{inset} 0)"/>'
                      f'<text class="fr" x="{pct(x)}" y="{y+4}">{label}</text>')
         if not st.notes and not st.ties:
             label = "4-beat rest" if st.ticks == WHOLE else "rest"
@@ -169,7 +176,7 @@ def bar_svg(i, bar, events, sixteenths):
     for tick, label in sorted(counts):
         cls = "cnt hit" if tick in hits else "cnt"
         o.append(f'<text class="{cls}" x="{pct(x_at(events,tick))}" y="{COUNT_Y}">{escape(label)}</text>')
-    o.append(f'<line class="cursor" x1="{pct(X0)}" y1="33" x2="{pct(X0)}" y2="111"/></svg>')
+    o.append('</svg>')
     return "".join(o)
 
 

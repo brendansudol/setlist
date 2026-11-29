@@ -2,6 +2,7 @@
   color-scheme: light;
   --desk: #f3f2ea; --paper: #fffdf7; --ink: #202a24; --muted: #626858;
   --line: #c9c9b8; --staff: #bfc4b1; --green: #186851; --on-green: #fffdf7; --pencil: #e8f0e3;
+  --capsule: #8fc8b6; --capsule-ink: #18261f;
   --body: "Avenir Next", "Segoe UI", sans-serif;
   --display: Georgia, "Times New Roman", serif;
   --mono: ui-monospace, "SFMono-Regular", Menlo, monospace;
@@ -11,6 +12,7 @@
     color-scheme: dark;
     --desk: #20221f; --paper: #282925; --ink: #f2f0e3; --muted: #babfac;
     --line: #535a4c; --staff: #636b59; --green: #a4d7b9; --on-green: #122d22; --pencil: #324638;
+    --capsule: #80b8a7;
   }
 }
 * { box-sizing: border-box; }
@@ -93,11 +95,12 @@ h2 { font: 400 1.5rem/1.15 var(--display); letter-spacing: -.035em; }
 .bn { font-size: 11px; }
 .bar.now .bn, .bar.at-start .bn { fill: var(--green); font-weight: 700; }
 .ch { fill: var(--ink); font-size: 14px; font-weight: 650; }
-.fr { fill: var(--ink); font-size: 13px; font-weight: 600; text-anchor: middle; }
-.fr, .tech { paint-order: stroke; stroke: var(--bar-paper); stroke-width: 3px; stroke-linejoin: round; }
-.tail { stroke: var(--muted); stroke-opacity: .32; }
-.step.on .fr, .step.on .rest-label { fill: var(--green); }
-.step.on .tail { stroke: var(--green); stroke-opacity: 1; }
+.capsule { fill: var(--capsule); }
+.fr { fill: var(--capsule-ink); font-size: 13px; font-weight: 600; text-anchor: middle; }
+.step.on .capsule { fill: var(--green); }
+.step.on .fr { fill: var(--on-green); }
+.step.on .rest-label { fill: var(--green); }
+.tech { paint-order: stroke; stroke: var(--bar-paper); stroke-width: 3px; stroke-linejoin: round; }
 .pick, .slur { fill: none; stroke: var(--muted); stroke-width: 1.2px; }
 .tech, .rest-label { fill: var(--ink); font-size: 10px; text-anchor: middle; }
 .rest-tail { fill: var(--bar-paper); stroke: var(--muted); stroke-dasharray: 3 2; }
