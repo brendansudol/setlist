@@ -16,6 +16,8 @@ The instructor leaves strumming to the player. The tab supplies a repeatable eig
 
 On the hosted chord guide, choose **Watch the video lesson** or any **Lesson at** timestamp to open the video beside the diagrams on a wide screen or above them on a phone. The speed button cycles through 1×, 0.75× and 0.5×. Use **Loop from here** and **Loop to here** to repeat part of the video. Tap the time range to clear it. When the guide is opened directly from disk, the timestamps open on YouTube.
 
-The sing-along uses the supplied vocal text with a short four-bar intro and the Amaj7 → A7 verse turnaround. In `singalong.py`, a bracketed chord lands on the next word or syllable, and a chord at the end of a line falls in the vocal gap. The sheet includes its own fingering diagrams and print layout.
+The sing-along follows the [2008 album recording](https://flightoftheconchords.bandcamp.com/track/the-most-beautiful-girl-in-the-room) at roughly 72 bpm. Its intro, vocal pickups, dance interlude and ending follow that performance. Timing was estimated by aligning the supplied words to the vocal and comparing them with guitar and bass attacks in the mix and separated stems. Gradual decays and changes under sustained vowels are approximate. Chord diagrams give simplified one-guitar voicings.
+
+In `singalong.py`, attach a bracketed chord to the syllable where the change lands. Put it on a separate token for a change in a gap or under a held note. The sheet renders a dash in that position. Section timestamps open the album track just before each entrance.
 
 Run `python3 -B the-most-beautiful-girl-in-the-room/build.py` from the repository root to regenerate all three standalone pages.
