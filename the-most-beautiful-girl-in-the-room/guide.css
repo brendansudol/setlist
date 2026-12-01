@@ -10,15 +10,6 @@
 .shape-links a { display: inline-flex; align-items: center; min-height: 36px; }
 .practice-links { padding: 0; margin: 0; list-style: none; }
 .practice-links li { padding: 8px 0; border-bottom: 1px solid var(--line); }
-.chordbox { width: 100%; max-width: 145px; justify-self: center; }
-.chordbox .string, .chordbox .nut, .chordbox .fret { stroke: var(--ink); }
-.chordbox .string-off, .chordbox .fret { opacity: .38; }
-.chordbox .nut { stroke-width: 3; }
-.chordbox .dot { fill: var(--green); }
-.chordbox .openring { fill: none; stroke: var(--green); stroke-width: 2; }
-.chordbox text { font: 12px var(--mono); text-anchor: middle; fill: var(--ink); }
-.chordbox .fn { fill: var(--on-green); font-weight: 700; }
-.chordbox .startfret, .chordbox .capolab { text-anchor: end; fill: var(--muted); font-size: 10px; }
 @media (max-width: 760px) { .grips { grid-template-columns: 1fr; } }
 @media (max-width: 390px) { .grip { padding: 10px; } }
 @media (pointer: coarse) { .shape-links a, .practice-links a { min-height: 44px; display: inline-flex; align-items: center; } }

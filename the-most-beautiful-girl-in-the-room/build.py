@@ -10,6 +10,7 @@ sys.path.insert(0, str(HERE.parent))
 from practice.chordbox import chordbox
 from practice.notation import ASSETS, QUARTER, WHOLE, bar_button, passage_heading, practice_controls, timeline
 from score import BPM, GRIPS, PASSAGES, SOURCE, VIDEO_ID
+from singalong import singalong_body
 
 TITLE = "The Most Beautiful Girl (in the Room)"
 ARTIST = "Flight of the Conchords"
@@ -38,15 +39,27 @@ def lesson_dock():
 </div></div></aside>'''
 
 
-def page(kind, other, body, scripts="", dock=""):
-    other_file, other_title = other
+SONG_PAGES = {"Practice sheet": "index.html", "Chord guide": "chords.html", "Sing-along": "sing-along.html"}
+
+
+def page(kind, body, scripts="", dock=""):
+    links = ['<a href="../index.html">Setlist</a>']
+    links.extend(f'<a href="{url}">{name}</a>' for name, url in SONG_PAGES.items() if name != kind)
+    crumb = '<span aria-hidden="true"> / </span>'.join(links)
+    styles = (ASSETS / 'songbook.css').read_text()
+    if kind in ("Chord guide", "Sing-along"):
+        styles += (HERE / 'diagrams.css').read_text()
+    if kind == "Chord guide":
+        styles += (HERE / 'guide.css').read_text()
+    if kind == "Sing-along":
+        styles += (HERE / 'singalong.css').read_text()
     return f'''<!DOCTYPE html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{TITLE} · {kind}</title>
-<style>{(ASSETS / 'songbook.css').read_text()}{(HERE / 'guide.css').read_text() if kind == 'Chord guide' else ''}</style>
+<style>{styles}</style>
 </head><body>{dock}
-<nav class="breadcrumb" aria-label="Song navigation"><a href="../index.html">Setlist</a><span aria-hidden="true"> / </span><a href="{other_file}">{other_title}</a></nav>
+<nav class="breadcrumb" aria-label="Song navigation">{crumb}</nav>
 <main><header class="top"><div><p class="artist">{ARTIST}</p><h1 style="text-wrap: balance">{TITLE}</h1></div>
 <p class="meta">{kind} · Standard tuning · No capo</p></header>
 {body}
@@ -91,7 +104,7 @@ def build():
 <section><h2>Playing the groove</h2><p>The instructor leaves the strum up to you. This sheet uses a downstroke on each beat and light upstrokes on the “&amp;” after 2 and 3. Π marks a downstroke and V an upstroke. Follow the blocks below the count to see how long each stroke lasts.</p>
 <p>For the opening fill, pick on the beat and hammer on the “&amp;”. <a href="{SOURCE}&amp;t=96s">Watch the four hammer-ons at 1:36</a>.</p></section>
 <footer class="source"><p>Practice arrangement from <a href="{SOURCE}">Zebechek’s video lesson</a>. The examples use a steady 4/4 count at {BPM} bpm. Loop a section to repeat it as long as you need. <a href="chords.html">Chord shapes and fingering</a></p></footer>'''
-    (HERE / 'index.html').write_text(page("Practice sheet", ("chords.html", "Chord guide"), practice, scripts))
+    (HERE / 'index.html').write_text(page("Practice sheet", practice, scripts))
 
     cards = []
     assert set(first_use) == set(GRIPS)
@@ -115,7 +128,8 @@ def build():
 <section><h2>Practice the changes</h2><ul class="practice-links">{''.join(links)}</ul></section>
 <footer class="source"><p>Shapes and lesson links follow <a href="{SOURCE}">Zebechek’s guitar lesson</a>. Fingerings include practice suggestions for the changes.</p></footer>'''
     video_script = f'<script>{(HERE / "lesson-player.js").read_text()}</script>'
-    (HERE / 'chords.html').write_text(page("Chord guide", ("index.html", "Practice sheet"), guide, video_script, lesson_dock()))
+    (HERE / 'chords.html').write_text(page("Chord guide", guide, video_script, lesson_dock()))
+    (HERE / SONG_PAGES["Sing-along"]).write_text(page("Sing-along", singalong_body(STRINGS)))
     print(f"Built {len(scores)} bars in {len(sections)} sections and {len(cards)} chord diagrams.")
 
 

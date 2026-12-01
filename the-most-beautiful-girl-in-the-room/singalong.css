@@ -1,0 +1,44 @@
+.vocal-tools { display: grid; gap: 10px; margin-block: 16px 12px; }
+.vocal-tools > p { max-width: 68ch; color: var(--muted); }
+.vocal-tools strong { color: var(--ink); }
+.vocal-tools nav { display: flex; flex-wrap: wrap; gap: 2px 16px; }
+.vocal-tools nav a, .vocal-tools summary { color: var(--green); font-size: .94rem; font-weight: 600; }
+.vocal-tools nav a { display: inline-flex; align-items: center; min-height: 32px; }
+.vocal-tools summary { width: fit-content; padding-block: 4px; }
+.vocal-tools details p, .count { color: var(--muted); font-size: .88rem; }
+.vocal-shapes { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 10px; margin-top: 12px; }
+.vocal-shapes figure { margin: 0; display: grid; justify-items: center; align-content: start; }
+.vocal-shapes figcaption { font-family: var(--mono); font-weight: 700; }
+.vocal-shapes samp { color: var(--muted); font: .85rem var(--mono); }
+.vocal-section { display: grid; grid-template-columns: minmax(92px, 15%) minmax(0, 1fr); align-items: start; gap: 10px 20px; padding-top: 21px; margin-top: 21px; scroll-margin-top: 12px; }
+.vocal-section h2 { font-size: 1.35rem; }
+.intro-bars { display: flex; flex-wrap: wrap; gap: 4px 0; }
+.intro-bars span { border-left: 2px solid var(--staff); padding: 1px 12px; color: var(--green); font: 650 .95rem/1.4 var(--mono); }
+.count { margin-top: 5px; }
+.stanza + .stanza { margin-top: 1.12rem; }
+.vocal-line { font: 400 clamp(1.08rem, 2.5vw, 1.28rem)/1.35 var(--display); }
+.vocal-line + .vocal-line { margin-top: .22rem; }
+.word { display: inline-flex; white-space: nowrap; vertical-align: bottom; }
+.syllable { display: inline-grid; grid-template-rows: 1.03rem auto; align-items: end; }
+.change { grid-row: 1; color: var(--green); font: 650 .82rem/1.05 var(--mono); }
+.stop { color: var(--muted); font-style: italic; }
+.sung { grid-row: 2; }
+/* Give a chord played in a vocal gap the same baseline as the sung words. */
+.sung:empty::after { content: "\00a0"; }
+@media (max-width: 650px) {
+  .vocal-section { grid-template-columns: minmax(0, 1fr); }
+  .vocal-tools nav { gap: 0 14px; }
+}
+@media (pointer: coarse) {
+  .vocal-tools nav a, .vocal-tools summary { min-height: 44px; align-content: center; }
+}
+@media print {
+  .vocal-tools, .source, .count { display: none; }
+  .vocal-section { display: block; margin-top: 8pt; padding-top: 6pt; break-inside: auto; }
+  .vocal-section h2 { margin-bottom: 4pt; font-size: 12pt; break-after: avoid; }
+  .stanza { break-inside: avoid; }
+  .stanza + .stanza { margin-top: 5pt; }
+  .vocal-line { font-size: 11pt; }
+  .syllable { grid-template-rows: 9pt auto; }
+  .change { font-size: 8pt; color: black; }
+}

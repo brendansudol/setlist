@@ -1,6 +1,6 @@
 # The Most Beautiful Girl (in the Room)
 
-[Practice sheet](index.html) · [Chord guide](chords.html) · [Zebechek’s guitar lesson](https://www.youtube.com/watch?v=ubFQbLjjdoc)
+[Practice sheet](index.html) · [Chord guide](chords.html) · [Sing-along](sing-along.html) · [Zebechek’s guitar lesson](https://www.youtube.com/watch?v=ubFQbLjjdoc)
 
 The 27-bar practice arrangement follows the shapes and fills in the linked lesson, in standard tuning without a capo. The frets were checked against the instructor’s descriptions, fretting hand and played pitches. The chord symbols name the sounding voicings, including the open strings.
 
@@ -16,4 +16,6 @@ The instructor leaves strumming to the player. The tab supplies a repeatable eig
 
 On the hosted chord guide, choose **Watch the video lesson** or any **Lesson at** timestamp to open the video beside the diagrams on a wide screen or above them on a phone. The speed button cycles through 1×, 0.75× and 0.5×. Use **Loop from here** and **Loop to here** to repeat part of the video. Tap the time range to clear it. When the guide is opened directly from disk, the timestamps open on YouTube.
 
-Run `python3 -B the-most-beautiful-girl-in-the-room/build.py` from the repository root to regenerate both standalone HTML pages from `score.py`. The build uses the shared Songbook player, rhythm-strip notation and chord diagrams.
+The sing-along uses the supplied vocal text with a short four-bar intro and the Amaj7 → A7 verse turnaround. In `singalong.py`, a bracketed chord lands on the next word or syllable, and a chord at the end of a line falls in the vocal gap. The sheet includes its own fingering diagrams and print layout.
+
+Run `python3 -B the-most-beautiful-girl-in-the-room/build.py` from the repository root to regenerate all three standalone pages.
