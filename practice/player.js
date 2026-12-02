@@ -25,7 +25,8 @@
   const rangeNameLabel = document.getElementById('range-name');
   const menus = Array.from(controls.querySelectorAll('details'));
   const practice = controls.closest('.practice');
-  const storageKey = 'setlist.practice.v1:' + location.pathname.replace(/index\.html$/, '');
+  const settingsPath = score.settingsPath ? new URL(score.settingsPath, location.href).pathname : location.pathname;
+  const storageKey = 'setlist.practice.v1:' + settingsPath.replace(/index\.html$/, '');
   const Audio = window.AudioContext || window.webkitAudioContext;
 
   const buffers = new Map();
@@ -264,7 +265,8 @@
         const x = q.x + (q.endX - q.x) * progress;
         if (words) {
           const tick = q.at + q.ticks * progress;
-          const word = words[q.bar].find(el => +el.dataset.vocalAt <= tick && tick < +el.dataset.vocalEnd);
+          const word = words[q.bar].find(el =>
+            +el.dataset.vocalAt <= tick && tick < +el.dataset.vocalEnd && !el.closest('[hidden]'));
           if (word !== activeWord) {
             activeWord?.classList.remove('singing');
             word?.classList.add('singing');
@@ -513,6 +515,16 @@
   });
   for (const button of practice.querySelectorAll('.section-loop')) {
     button.addEventListener('click', () => chooseLoop(button.dataset.loop, false));
+  }
+  const verse = practice.querySelector('#lyric-verse');
+  if (verse) {
+    const versions = practice.querySelectorAll('[data-verse]');
+    const showVerse = () => {
+      for (const element of versions) element.hidden = element.dataset.verse !== verse.value;
+      if (run && !playRequest) draw();
+    };
+    verse.addEventListener('change', showVerse);
+    showVerse();
   }
   tuning?.addEventListener('change', () => {
     const wasPlaying = !!playRequest;

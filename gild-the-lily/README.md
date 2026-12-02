@@ -80,10 +80,10 @@ lesson that shows tab on screen.
 
 ## The interactive practice sheet
 
-The [practice sheet](pre-intro/) started with the seven slow bars from
+The [practice sheet](practice/) started with the seven slow bars from
 B-RoM’s lesson. It now includes all 69 bars of his *Intro & more* arrangement.
 The song map links to the pre-intro and the lick section links directly to
-bar 8. The [practice sheet write-up](pre-intro/README.md) describes its
+bar 8. The [practice sheet write-up](practice/README.md) describes its
 score and player. Everything below concerns the main chord guide.
 
 ## Process

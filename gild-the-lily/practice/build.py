@@ -10,7 +10,12 @@ from practice.notation import (
     ASSETS, PLAY_ICON, STRINGS, TECHNIQUES,
     bar_button, passage_heading, practice_controls, note_name, sounding, timeline,
 )
+from practice.vocals import lyric_underlay, place_syllable
+from lyrics import BRIDGE, CHORUS, VERSE_1, VERSE_2, VERSE_3
 from score import BARS, PRE_INTRO, QUARTER, SECTIONS, WHOLE
+
+LYRIC_VIDEO = "https://www.youtube.com/watch?v=xBkRCd2UCLI"
+VERSES = ((VERSE_1, 36), (VERSE_2, 108), (VERSE_3, 208))
 
 def yt(t):
     return f"https://www.youtube.com/watch?v=U9BqvaBOR8Y&t={t}s"
@@ -58,13 +63,60 @@ def check():
             before = frets
 
 
+def vocal_beats(lines, first, last):
+    beats = [[] for _ in range(4 * len(BARS))]
+    previous_end = (first - 1) * WHOLE
+    for bar, line, spans in lines:
+        words = line.split()
+        assert first <= bar <= last and len(words) == len(spans), line
+        for word, (start, end) in zip(words, spans):
+            start += (bar - 1) * WHOLE
+            end += (bar - 1) * WHOLE
+            assert previous_end <= start < end <= last * WHOLE, (bar, word)
+            place_syllable(beats, start, end, word)
+            previous_end = end
+    return beats
+
+
+def recording_link(seconds, label):
+    return f'<a href="{LYRIC_VIDEO}&amp;t={seconds}s">{label} · {mmss(seconds)} ↗</a>'
+
+
+def verse_picker():
+    options = []
+    recordings = []
+    for number, (_, seconds) in enumerate(VERSES, 1):
+        options.append(f'<option value="{number}">Verse {number}</option>')
+        hidden = '' if number == 1 else ' hidden'
+        link = recording_link(seconds, f'Listen to verse {number}')
+        recordings.append(f'<span data-verse="{number}"{hidden}>{link}</span>')
+    return (f'<div class="verse-picker"><label for="lyric-verse">Lyrics</label>'
+            f'<select id="lyric-verse">{"".join(options)}</select>{"".join(recordings)}</div>')
+
+
 def page():
     timelines = [timeline(bar, BARS[i-1].steps[-1] if i else None) for i, bar in enumerate(BARS)]
+    lyrics = [""] * len(BARS)
+    verses = [vocal_beats(lines, 24, 39) for lines, _ in VERSES]
+    for i in range(23, 39):
+        rows = "".join(lyric_underlay(i, beats[4*i:4*i+4], verse=n)
+                       for n, beats in enumerate(verses, 1))
+        if rows:
+            lyrics[i] = f'<span class="verse-lyrics" id="bar-lyrics-{i}">{rows}</span>'
+    chorus = vocal_beats(CHORUS, 40, 61)
+    for i in range(39, 61):
+        lyrics[i] = lyric_underlay(i, chorus[4*i:4*i+4])
     passages = []
     for start, end, title in SECTIONS:
-        bars = "\n".join(bar_button(i, BARS[i], timelines[i]) for i in range(start-1, end))
+        bars = "\n".join(bar_button(i, BARS[i], timelines[i], lyrics=lyrics[i])
+                         for i in range(start-1, end))
+        listen = ""
+        if start == 24:
+            listen = verse_picker()
+        elif start == 40:
+            listen = f'<p class="recording">{recording_link(61, "Listen to the chorus")}</p>'
         passages.append(f'<section class="passage" aria-labelledby="section-{start}">'
-                        f'{passage_heading(start, end, title)}<div class="tab">{bars}</div></section>')
+                        f'{passage_heading(start, end, title)}{listen}<div class="tab">{bars}</div></section>')
     notes = "".join(
         f'<li><span class="n">Bar {i+1}</span><span class="c">{bar.chord}</span><span>{escape(text)}</span></li>'
         for i, (bar, text) in enumerate(zip(PRE_INTRO, BAR_NOTES)))
@@ -72,15 +124,26 @@ def page():
         f'<a class="watch" href="{yt(t).replace("&", "&amp;")}">{PLAY_ICON}<span>{label} at <b>{mmss(t)}</b></span></a>'
         for label, t in LINES)
     js = (ASSETS / "player.js").read_text(encoding="utf-8")
-    payload = json.dumps(dict(beat=QUARTER, ringBars=len(PRE_INTRO), bars=timelines), separators=(",", ":"))
+    payload = json.dumps(dict(beat=QUARTER, ringBars=len(PRE_INTRO), bars=timelines,
+                              hasLyrics=True, settingsPath="../pre-intro/"), separators=(",", ":"))
     drills = ((1, 3, "First three bars"), (4, 7, "Pre-intro ending"))
+    bridge_lyrics = "<br>".join(escape(line) for line in BRIDGE)
     return f'''<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gild the Lily · Interactive guitar tab</title>
-<style>{(ASSETS / "songbook.css").read_text(encoding="utf-8")}</style>
+<style>{(ASSETS / "songbook.css").read_text(encoding="utf-8")}
+{(ASSETS / "vocals.css").read_text(encoding="utf-8")}
+.reading-key, .recording, .verse-picker {{ color: var(--muted); font-size: .94rem; margin-block: .65rem; }}
+.verse-picker {{ display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }}
+.verse-picker select {{ padding: .35rem; background: var(--paper); border: 1px solid var(--line); border-radius: 5px; }}
+.verse-lyrics {{ width: 100%; }}
+.bridge-lyrics {{ font: 1.12rem/1.6 var(--display); }}
+.vocal-score {{ --vocal-beats: 4; }}
+@media print {{ .recording, .verse-picker a {{ display: none; }} }}
+</style>
 </head>
 <body>
 <nav class="breadcrumb" aria-label="Song navigation"><a href="../../index.html">Setlist</a><span aria-hidden="true"> / </span><a href="../index.html">Chord guide</a></nav>
@@ -89,10 +152,17 @@ def page():
   <div><p class="artist">Billy Strings</p><h1>Gild the Lily</h1></div>
   <p class="meta">69 bars · Standard tuning · 4/4</p>
 </header>
-<div class="practice" role="region" aria-label="Interactive tablature">
+<p class="reading-key">Choose a verse at <a href="#section-24">bar 24</a>. Sing the words as they light up under the tab. A dash carries the last word across a beat.</p>
+<div class="practice vocal-score" role="region" aria-label="Interactive tablature with vocal cues">
   {practice_controls(72, SECTIONS, "Whole score", drills=drills)}
   {"".join(passages)}
 </div>
+
+<section aria-labelledby="h-bridge">
+  <h2 id="h-bridge">Bridge</h2>
+  <p class="note">After the second chorus, sing these lines over the <a href="../index.html#bridge-chords">bridge chords</a>. {recording_link(166, "Listen to the bridge")}</p>
+  <p class="bridge-lyrics">{bridge_lyrics}</p>
+</section>
 
 <section aria-labelledby="h-read">
   <h2 id="h-read">Reading the tab</h2>
@@ -115,6 +185,7 @@ def page():
 </section>
 <footer class="source">
   <p>Tab from B-RoM’s five-page <i>Intro &amp; more</i> arrangement of <i>Gild the Lily</i> by Billy Strings. The player synthesizes the written guitar part. Chord names over rests show the harmony.</p>
+  <p><a href="https://www.e-chords.com/chords/billy-strings/gild-the-lily">Chord-and-lyric chart</a></p>
 </footer>
 </main>
 <script id="score-data" type="application/json">{payload}</script>

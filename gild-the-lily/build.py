@@ -152,7 +152,7 @@ SECTIONS = [("verse", VERSE), ("chorus", CHORUS), ("bridge", BRIDGE)]
 
 # The seven slow bars before the intro lick, from a different lesson (B-RoM's).
 # Only the chord of each bar is here; the notes are on the practice sheet in
-# pre-intro/, which has its own generator. Kept out of SECTIONS so the chord
+# practice/, which has its own generator. Kept out of SECTIONS so the chord
 # cards go on listing only the sections this page's own lesson teaches.
 PRE_INTRO = [("d", 4), ("am", 4), ("g", 4), ("d", 4), ("d", 4), ("am", 4), ("d", 4)]
 
@@ -319,7 +319,7 @@ def check():
 def sheet_link(label, first_bar=None):
     """Open the full tab or select a passage by its starting bar."""
     fragment = f"#section-{first_bar}" if first_bar is not None else ""
-    return f'<a class="watch" href="pre-intro/index.html{fragment}"><span>{escape(label)} <b>&rarr;</b></span></a>'
+    return f'<a class="watch" href="practice/index.html{fragment}"><span>{escape(label)} <b>&rarr;</b></span></a>'
 
 
 def used_in(cid):
@@ -1112,7 +1112,7 @@ def page():
     <p class="note">After the first two chords it is one move four times: D and A for two beats each, then a third chord. That chord is Bm twice, then G twice. The last G is cut to two beats so the bass can walk down the low E string, fret 3 to fret 2 to open, and land on Em. The second lesson and the chord chart give the same order and call the walk-down beat a D chord, which with that bass note is D over F#. The lesson counts everything from the first D out loud. It does not count the Bm and F#7 at the start, which are drawn here as a bar each.</p>
   </div>
   <div class="part">
-    <div class="part-head"><h3>Bridge</h3>{from_part("Bridge")}</div>
+    <div class="part-head"><h3 id="bridge-chords">Bridge</h3><div class="linkrow">{from_part("Bridge")} <a class="watch" href="practice/index.html#h-bridge">Bridge lyrics &rarr;</a></div></div>
     {chips(BRIDGE)}
     <p class="note">Heard once, after the second chorus. The instructor calls it the key change. This is the least certain section on the page. This lesson plays F#m, C, D and then F#7, C, D. The second lesson and the chord chart both have Am in place of the first C and F#m in place of the F#7. The first D runs on across the bar line, six beats in all, and after the last D there is a rest, then the intro lick. Some of the beat counts are read from the video rather than counted aloud.</p>
   </div>
@@ -1147,7 +1147,7 @@ def page():
   </figure>
   {lick_passes()}
   <p class="readme"><b>If you want the notes written out,</b> other people publish them. Ultimate Guitar has an <a href="https://tabs.ultimate-guitar.com/tab/billy-strings/gild-the-lily-official-5461431">official tab</a> and a <a href="https://tabs.ultimate-guitar.com/tab/billy-strings/gild-the-lily-tabs-5451279">free tab of the intro</a>. <a href="https://youtu.be/T_WD_2jUtdg">Quinn Tuff's lesson</a> comes with a <a href="https://www.soundslice.com/slices/Q3mqc/">tab on Soundslice</a>, and <a href="https://www.youtube.com/watch?v=U9BqvaBOR8Y&amp;t=192s">B-RoM's lesson</a> shows tab on screen from 3:12. They are their authors' transcriptions and were not checked against this lesson.</p>
-  <p class="readme"><b>Play the lick here.</b> B-RoM’s <a href="pre-intro/index.html#section-8">interactive tab</a> follows the intro lick from bar 8. Choose a passage or tap a single bar to loop it at practice speed.</p>
+  <p class="readme"><b>Play the lick here.</b> B-RoM’s <a href="practice/index.html#section-8">interactive tab</a> follows the intro lick from bar 8. Choose a passage or tap a single bar to loop it at practice speed.</p>
   <ul class="points">
     <li>Where two notes in a row sit at the same fret on neighbouring strings, he rolls one fingertip across them instead of lifting it.</li>
     <li>In the low turn he uses the ring finger at fret 7 and the index at fret 5, so the hand stays in one position.</li>
@@ -1163,7 +1163,7 @@ def page():
   <ol class="steps">
     <li>Intro lick, four passes.</li>
     <li>Verse.</li>
-    <li>Chorus. It ends on Em, and a short piece of the intro lick leads back to the top. <a href="pre-intro/index.html#section-62">Practice the return to the lick in bars 62–69.</a></li>
+    <li>Chorus. It ends on Em, and a short piece of the intro lick leads back to the top. <a href="practice/index.html#section-62">Practice the return to the lick in bars 62–69.</a></li>
     <li>Intro, verse and chorus again.</li>
     <li>Bridge, then a rest.</li>
     <li>Intro lick twice: once straight through, once stopping early.</li>

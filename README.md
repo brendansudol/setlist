@@ -45,7 +45,7 @@ gild-the-lily/
   index.html            the explainer page, generated
   build.py              the data and the generator for that page
   README.md             source, prompt, process and data for that page
-  pre-intro/            the 69-bar B-RoM guitar arrangement and practice player
+  practice/            the 69-bar B-RoM guitar arrangement and practice player
     index.html          the tab and its player, generated
     build.py            validates the score and generates the standalone sheet
     score.py            the transcribed measures and practice passages
@@ -108,6 +108,6 @@ Conchords sing-along pairs the supplied lyrics with a simplified guitar part.
 Diagrams are original drawings.
 The playable tab sheets cover [Zebechek’s Flight of the Conchords lesson](the-most-beautiful-girl-in-the-room/README.md),
 [Six String Fingerpicking’s Heart of Life lessons](heart-of-life/README.md#interactive-practice-sheet),
-[B-RoM’s Gild the Lily arrangement](gild-the-lily/pre-intro/README.md),
+[B-RoM’s Gild the Lily arrangement](gild-the-lily/practice/README.md),
 [Daniel Chavez’s Thugz Mansion patterns](thugz-mansion/README.md) and
 [the Jerry’s Guitar Bar arrangement of Danny’s Song](dannys-song/practice/index.html).

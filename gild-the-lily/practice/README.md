@@ -8,6 +8,16 @@ The first seven bars also appear in [B-RoM’s video lesson](https://www.youtube
 Their chord labels are inferred. Later chord changes follow the PDF,
 including the change on beat 3 of bar 59.
 
+At bar 24, choose verse 1, 2 or 3 to sing its words over the same 16 bars of guitar.
+Bars 40–61 carry the common chorus, including the backing response. The bridge
+lyrics follow the score, with links to the recording and the bridge chords.
+[lyrics.py](lyrics.py) holds the supplied lines and estimated word timings from the
+[official lyric video](https://www.youtube.com/watch?v=xBkRCd2UCLI). Each verse
+uses its own recorded take. The chorus uses the first take. Highlights follow
+the player’s tempo, with dashes for words held across beats and barlines.
+The old `pre-intro/` address forwards bookmarks, including selected-bar and section links,
+and the player continues to read its existing saved tempo and loop.
+
 ## Practicing
 
 Play or Space starts playback. The optional count-in gives four clicks.
@@ -29,7 +39,7 @@ hammer-ons, pull-offs and slides a softer attack. [Original voice in Woodshed](h
 ## Rebuilding
 
 ```sh
-python3 -B gild-the-lily/pre-intro/build.py
+python3 -B gild-the-lily/practice/build.py
 ```
 
 [score.py](score.py) holds the strings, frets, written pitches, picking and
