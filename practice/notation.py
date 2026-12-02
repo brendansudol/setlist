@@ -72,7 +72,8 @@ def y_of(string):
 def timeline(bar, previous, *, capo=0, width=W, strummed=False):
     # Guarantee space for two-digit frets even in the thirty-second-note slide.
     span = width - 9 - X0
-    widths = [max(20, st.ticks * span / WHOLE) for st in bar.steps]
+    duration = sum(st.ticks for st in bar.steps)
+    widths = [max(20, st.ticks * span / duration) for st in bar.steps]
     scale = span / sum(widths)
     events, at, x = [], 0, X0
     for st, step_width in zip(bar.steps, widths):
@@ -109,8 +110,9 @@ def bar_svg(i, bar, events, sixteenths):
         return f"{100 * x / width:.3f}%"
 
     o = [f'<svg width="100%" height="{H}" data-width="{width}" aria-hidden="true" focusable="false">']
-    for beat in range(4):
-        x = pct(x_at(events, beat * QUARTER))
+    duration = events[-1]["at"] + events[-1]["dur"]
+    for tick in range(0, duration, QUARTER):
+        x = pct(x_at(events, tick))
         o.append(f'<line class="guide" x1="{x}" y1="33" x2="{x}" y2="120"/>')
     for string, (label, _, _) in STRINGS.items():
         y = y_of(string)
@@ -161,9 +163,9 @@ def bar_svg(i, bar, events, sixteenths):
         o.append('</g>')
 
     hits = {e["at"] for e in events if e["notes"] or e.get("tech") == "mute"}
-    counts = [(k * EIGHTH, label) for k, label in enumerate(COUNT)]
+    counts = [(k * EIGHTH, label) for k, label in enumerate(COUNT) if k * EIGHTH < duration]
     if sixteenths:
-        counts.extend((at, "e" if at % QUARTER == 6 else "a") for at in range(6, WHOLE, EIGHTH))
+        counts.extend((at, "e" if at % QUARTER == 6 else "a") for at in range(6, duration, EIGHTH))
     for st, e in zip(bar.steps, events):
         if st.ticks == TRIPLET and e["at"] % QUARTER == 0:
             at = e["at"]
@@ -193,7 +195,7 @@ def describe_fret(fret):
     return "open" if fret == 0 else f"fret {fret}"
 
 
-def bar_button(i, bar, events, *, sixteenths=False):
+def bar_button(i, bar, events, *, sixteenths=False, lyrics=""):
     parts = [f"Bar {i+1}. " + (bar.chord + "." if bar.chord else "")]
     for tick, chord in bar.changes:
         parts.append(f"{chord} on {count_spoken(tick)}.")
@@ -207,8 +209,9 @@ def bar_button(i, bar, events, *, sixteenths=False):
             markings.append("hold " + " and ".join(f"{STRINGS[s][1]} string {describe_fret(f)}" for s, f in st.ties))
         actions = ([notes] if notes else []) + markings
         parts.append(", ".join([count_spoken(e["at"]).capitalize(), *(actions or ["rest"])]) + ".")
+    descriptions = f"bar-words-{i}" + (f" bar-lyrics-{i}" if lyrics else "")
     return (f'<button type="button" class="bar" data-bar="{i}" aria-pressed="false" '
-            f'aria-label="Loop bar {i+1}" aria-describedby="bar-words-{i}">{bar_svg(i, bar, events, sixteenths)}'
+            f'aria-label="Loop bar {i+1}" aria-describedby="{descriptions}">{bar_svg(i, bar, events, sixteenths)}{lyrics}'
             f'<span class="sr" id="bar-words-{i}">{escape(" ".join(parts))}</span></button>')
 
 

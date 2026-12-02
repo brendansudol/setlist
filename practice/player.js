@@ -4,6 +4,7 @@
   const score = JSON.parse(document.getElementById('score-data').textContent);
   const bars = Array.from(document.querySelectorAll('.bar'));
   const groups = bars.map(bar => bar.querySelectorAll('.step'));
+  const words = score.hasLyrics ? bars.map(bar => Array.from(bar.querySelectorAll('[data-vocal-at]'))) : null;
   const cursors = bars.map(bar => bar.querySelector('.cursor'));
   const widths = cursors.map(cursor => Number(cursor.ownerSVGElement.dataset.width));
   const go = document.getElementById('go');
@@ -32,7 +33,7 @@
   let ctx, master, run, timer, frame, muteBuffer, playRequest;
   let selecting = false, endpoint = null, anchor = 0;
   let first = 0, last = bars.length - 1;
-  let queue = [], activeBar = -1, activeStep = null;
+  let queue = [], activeBar = -1, activeStep = null, activeWord = null;
 
   // Steel-string voice from Woodshed's js/audio.js (b7265be).
   function fundamentalDecay(midi) {
@@ -217,7 +218,7 @@
       const dx = (event.endX - event.x) / event.dur;
       const x = event.x + (run.at - event.at) * dx;
       run.time += ticks * beatSeconds / score.beat;
-      queue.push({ time, end: run.time, bar: run.bar, step: run.step, x, endX: x + dx * ticks });
+      queue.push({ time, end: run.time, bar: run.bar, step: run.step, at: run.at, ticks, x, endX: x + dx * ticks });
       run.at += ticks;
       if (run.at === event.at + event.dur) run.step++;
       if (run.step === steps.length) {
@@ -259,7 +260,17 @@
           activeStep = step;
           step.classList.add('on');
         }
-        const x = q.x + (q.endX - q.x) * (now - q.time) / (q.end - q.time);
+        const progress = (now - q.time) / (q.end - q.time);
+        const x = q.x + (q.endX - q.x) * progress;
+        if (words) {
+          const tick = q.at + q.ticks * progress;
+          const word = words[q.bar].find(el => +el.dataset.vocalAt <= tick && tick < +el.dataset.vocalEnd);
+          if (word !== activeWord) {
+            activeWord?.classList.remove('singing');
+            word?.classList.add('singing');
+            activeWord = word;
+          }
+        }
         const cursor = cursors[q.bar];
         const percent = (100 * x / widths[q.bar]).toFixed(3) + '%';
         cursor.setAttribute('x1', percent);
@@ -368,6 +379,8 @@
     queue = [];
     if (activeBar >= 0) bars[activeBar].classList.remove('now');
     if (activeStep) activeStep.classList.remove('on');
+    activeWord?.classList.remove('singing');
+    activeWord = null;
     activeBar = -1;
     activeStep = null;
     showTransport();

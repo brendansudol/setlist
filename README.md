@@ -10,7 +10,7 @@ each shape appears in the video.
 
 | Song | Page | How it was made |
 |---|---|---|
-| The Most Beautiful Girl (in the Room) (Flight of the Conchords) | [Interactive tab](the-most-beautiful-girl-in-the-room/index.html) · [Chord guide](the-most-beautiful-girl-in-the-room/chords.html) · [Sing-along](the-most-beautiful-girl-in-the-room/sing-along.html) | [Lesson and arrangement notes](the-most-beautiful-girl-in-the-room/README.md) |
+| The Most Beautiful Girl (in the Room) (Flight of the Conchords) | [Full-song tab with lyrics](the-most-beautiful-girl-in-the-room/album-tab.html) · [Lesson tab](the-most-beautiful-girl-in-the-room/index.html) · [Chord guide](the-most-beautiful-girl-in-the-room/chords.html) · [Sing-along](the-most-beautiful-girl-in-the-room/sing-along.html) | [Lesson and arrangement notes](the-most-beautiful-girl-in-the-room/README.md) |
 | The Heart of Life (John Mayer), intro, verse, chorus and outro | [Chord guide](heart-of-life/index.html) · [Interactive tab](heart-of-life/practice/index.html) | [heart-of-life/README.md](heart-of-life/README.md) |
 | Your Song (Elton John), intro and verse | [your-song/](https://brendansudol.github.io/setlist/your-song/) | [your-song/README.md](your-song/README.md) |
 | All The Small Things (Blink-182), intro to chorus | [all-the-small-things/](https://brendansudol.github.io/setlist/all-the-small-things/) | [all-the-small-things/README.md](all-the-small-things/README.md) |

@@ -9,8 +9,9 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 from practice.chordbox import chordbox
 from practice.notation import ASSETS, QUARTER, WHOLE, bar_button, passage_heading, practice_controls, timeline
+import album
 from score import BPM, GRIPS, PASSAGES, SOURCE, VIDEO_ID
-from singalong import singalong_body
+from singalong import ALBUM, RECORDING, singalong_body
 
 TITLE = "The Most Beautiful Girl (in the Room)"
 ARTIST = "Flight of the Conchords"
@@ -39,7 +40,8 @@ def lesson_dock():
 </div></div></aside>'''
 
 
-SONG_PAGES = {"Practice sheet": "index.html", "Chord guide": "chords.html", "Sing-along": "sing-along.html"}
+SONG_PAGES = {"Practice sheet": "index.html", "Full-song tab + lyrics": "album-tab.html",
+              "Chord guide": "chords.html", "Sing-along": "sing-along.html"}
 
 
 def page(kind, body, scripts="", dock=""):
@@ -53,6 +55,8 @@ def page(kind, body, scripts="", dock=""):
         styles += (HERE / 'guide.css').read_text()
     if kind == "Sing-along":
         styles += (HERE / 'singalong.css').read_text()
+    if kind == "Full-song tab + lyrics":
+        styles += (HERE / 'album.css').read_text()
     return f'''<!DOCTYPE html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -66,6 +70,49 @@ def page(kind, body, scripts="", dock=""):
 </main>{scripts}
 </body></html>
 '''
+
+
+def player_script(scores, **options):
+    payload = json.dumps(dict(beat=QUARTER, bars=scores, ringBars=len(scores), **options), separators=(",", ":"))
+    return f'<script id="score-data" type="application/json">{payload}</script>\n<script>{(ASSETS / "player.js").read_text()}</script>'
+
+
+def build_album():
+    total = sum(len(bars) for _, bars in album.PASSAGES)
+    vocals = album.vocal_beats(total)
+    scores, passages, sections = [], [], []
+    for title, bars in album.PASSAGES:
+        first = len(scores) + 1
+        buttons = []
+        for bar in bars:
+            i = len(scores)
+            assert sum(s.ticks for s in bar.steps) == album.BAR_TICKS
+            events = timeline(bar, None, strummed=True)
+            changes = {0, *(tick for tick, _ in bar.changes)}
+            for step, event in zip(bar.steps, events):
+                if step.ties:
+                    event["release"] = []
+                elif event["at"] in changes:
+                    event["cut"] = True
+            words = album.lyric_underlay(i, vocals[2*i:2*i+2])
+            buttons.append(bar_button(i, bar, events, sixteenths=True, lyrics=words))
+            scores.append(events)
+        last = len(scores)
+        sections.append((first, last, title))
+        seconds = int((first - 1) * 120 / album.BPM + .32)
+        passages.append(f'<section class="passage" aria-labelledby="section-{first}">'
+                        f'{passage_heading(first, last, title)}'
+                        f'<a class="album-time" href="{RECORDING}&amp;t={seconds}s" '
+                        f'aria-label="Hear {escape(title)} on the album at {seconds//60}:{seconds%60:02}">'
+                        f'{seconds//60}:{seconds%60:02} on the album ↗</a>'
+                        f'<div class="tab">{"".join(buttons)}</div></section>')
+    body = f'''<p class="reading-key">Count two slow beats per bar. Sing the words under each beat as they light up. A dash holds the last syllable.</p>
+<div class="practice album-score" role="region" aria-label="Interactive guitar tab and lyrics">
+{practice_controls(album.BPM, sections, "Whole song")}{''.join(passages)}</div>
+<footer class="source"><p>One-guitar practice arrangement of the <a href="{ALBUM}">2008 studio recording</a>. The player sounds the guitar part and leaves the vocal to you. The strums are simplified. <a href="sing-along.html">Lyrics and chord diagrams</a></p></footer>'''
+    kind = "Full-song tab + lyrics"
+    (HERE / SONG_PAGES[kind]).write_text(page(kind, body, player_script(scores, hasLyrics=True, sustainBeats=6)))
+    return total
 
 
 def build():
@@ -97,8 +144,7 @@ def build():
         links.append(f'<li><a href="index.html#section-{first}">{escape(name)} · bars {first}–{last}</a>'
                      f'{lesson_link(seconds, name)}</li>')
 
-    payload = json.dumps(dict(beat=QUARTER, bars=scores, ringBars=len(scores)), separators=(",", ":"))
-    scripts = f'<script id="score-data" type="application/json">{payload}</script>\n<script>{(ASSETS / "player.js").read_text()}</script>'
+    scripts = player_script(scores)
     practice = f'''<div class="practice" role="region" aria-label="Interactive tablature">
 {practice_controls(BPM, sections, "Whole practice sheet")}{''.join(passages)}</div>
 <section><h2>Playing the groove</h2><p>The instructor leaves the strum up to you. This sheet uses a downstroke on each beat and light upstrokes on the “&amp;” after 2 and 3. Π marks a downstroke and V an upstroke. Follow the blocks below the count to see how long each stroke lasts.</p>
@@ -130,7 +176,8 @@ def build():
     video_script = f'<script>{(HERE / "lesson-player.js").read_text()}</script>'
     (HERE / 'chords.html').write_text(page("Chord guide", guide, video_script, lesson_dock()))
     (HERE / SONG_PAGES["Sing-along"]).write_text(page("Sing-along", singalong_body(STRINGS)))
-    print(f"Built {len(scores)} bars in {len(sections)} sections and {len(cards)} chord diagrams.")
+    album_bars = build_album()
+    print(f"Built {len(scores)} lesson bars, {len(cards)} chord diagrams, the sing-along and {album_bars} album bars.")
 
 
 if __name__ == "__main__":

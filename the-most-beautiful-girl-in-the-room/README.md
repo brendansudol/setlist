@@ -1,6 +1,6 @@
 # The Most Beautiful Girl (in the Room)
 
-[Practice sheet](index.html) · [Chord guide](chords.html) · [Sing-along](sing-along.html) · [Zebechek’s guitar lesson](https://www.youtube.com/watch?v=ubFQbLjjdoc)
+[Full-song tab with lyrics](album-tab.html) · [Lesson practice sheet](index.html) · [Chord guide](chords.html) · [Sing-along](sing-along.html) · [Zebechek’s guitar lesson](https://www.youtube.com/watch?v=ubFQbLjjdoc)
 
 The 27-bar practice arrangement follows the shapes and fills in the linked lesson, in standard tuning without a capo. The frets were checked against the instructor’s descriptions, fretting hand and played pitches. The chord symbols name the sounding voicings, including the open strings.
 
@@ -20,4 +20,6 @@ The sing-along follows the [2008 album recording](https://flightoftheconchords.b
 
 In `singalong.py`, attach a bracketed chord to the syllable where the change lands. Put it on a separate token for a change in a gap or under a held note. The sheet renders a dash in that position. Section timestamps open the album track just before each entrance.
 
-Run `python3 -B the-most-beautiful-girl-in-the-room/build.py` from the repository root to regenerate all three standalone pages.
+The full-song tab lays out the album from the opening lick to the last ringing Amaj7 in 145 two-beat practice bars. The displayed guitar part and synthesized playback share the same score. Words come from the sing-along. In `album-vocal-ticks.txt`, each word has a start and end in ticks from the first pickup (24 ticks per beat). A slash separates the parts of a word that straddles a marked change. These cues follow the playback tempo and the selected loop.
+
+Run `python3 -B the-most-beautiful-girl-in-the-room/build.py` from the repository root to regenerate all four standalone pages.

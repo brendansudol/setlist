@@ -1,7 +1,7 @@
 """Voicings and countable practice loops from Zebechek's guitar lesson."""
 from dataclasses import dataclass
 
-from practice.notation import Bar, EIGHTH, HALF, QUARTER, WHOLE, hit
+from practice.notation import Bar, EIGHTH, QUARTER, WHOLE, hit
 
 VIDEO_ID = "ubFQbLjjdoc"
 SOURCE = f"https://www.youtube.com/watch?v={VIDEO_ID}"
@@ -39,25 +39,30 @@ GRIPS = {
 }
 
 
-def stroke(chord, ticks, direction):
-    notes = [(6-i, fret) for i, fret in enumerate(GRIPS[chord].frets)
+def stroke_frets(frets, ticks, direction):
+    notes = [(6-i, fret) for i, fret in enumerate(frets)
              if fret is not None and (direction == "down" or i >= 3)]
     return hit(ticks, *notes, pick=direction)
 
 
-def groove(chord, second=None):
+def stroke(chord, ticks, direction):
+    return stroke_frets(GRIPS[chord].frets, ticks, direction)
+
+
+def groove(chord, second=None, *, beat=QUARTER, play_stroke=stroke):
     # Down on each numbered beat; brush up after beats 2 and 3.
     ending = second or chord
-    return Bar(chord, (stroke(chord, QUARTER, "down"), stroke(chord, EIGHTH, "down"),
-                       stroke(chord, EIGHTH, "up"), stroke(ending, EIGHTH, "down"),
-                       stroke(ending, EIGHTH, "up"), stroke(ending, QUARTER, "down")),
-               changes=((HALF, second),) if second else ())
+    half = beat // 2
+    return Bar(chord, (play_stroke(chord, beat, "down"), play_stroke(chord, half, "down"),
+                       play_stroke(chord, half, "up"), play_stroke(ending, half, "down"),
+                       play_stroke(ending, half, "up"), play_stroke(ending, beat, "down")),
+               changes=((2 * beat, second),) if second else ())
 
 
-def opening_fill():
+def opening_fill(note_length=EIGHTH):
     steps = []
     for string, low, high in ((1, 9, 10), (1, 7, 9), (1, 5, 7), (2, 5, 7)):
-        steps.extend((hit(EIGHTH, (string, low)), hit(EIGHTH, (string, high), tech="hammer")))
+        steps.extend((hit(note_length, (string, low)), hit(note_length, (string, high), tech="hammer")))
     return Bar("", tuple(steps))
 
 
