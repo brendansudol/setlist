@@ -8,39 +8,39 @@ from score import GRIPS
 
 SECTIONS = (
     ("verse-1", "Verse 1", """[Dmaj7] Looking 'round the [Amaj7]room I can tell that [Bm7]you
-Are the most [Amaj7]beautiful [A7]girl in the... [Dmaj7]room [Amaj7]
-[Bm7] (In the whole wide [Amaj7]room) [A7]
+Are the most [A6]beautiful [Em/A]girl in the... [Dmaj7]room [Amaj7]
+[Bm7] (In the whole wide [A6]room) [Em/A]
 
 [Dmaj7] And when you're on the [Amaj7]street
 Depending on the [Bm7]street
 I bet you are [Amaj7]defi[Stop]nitely in the top three [Lick]
 [Dmaj7]Good looking girls on the [Amaj7]street
-[Bm7] Depending on the [Amaj7]street [A7]
+[Bm7] Depending on the [A6]street [Em/A]
 
 [Dmaj7] And when I saw you at my [Amaj7]mate's place
 I thought, "[A6]What. is. she. doin' [Stop]
 At my [Dmaj7]mate's place?"
-[Amaj7]How did Dave get a [Bm7]hottie like that to a [Amaj7]party like [A7]this?
+[Amaj7]How did Dave get a [Bm7]hottie like that to a [A6]party like [Em/A]this?
 Good one [Dmaj7]Dave [Amaj7]
-(You're a [Bm7]legend Dave) [Amaj7] [A7]
+(You're a [Bm7]legend Dave) [A6] [Em/A]
 
 [Dmaj7] I ask Dave if he's [Amaj7]gonna make a move on you
-[Bm7] He's not sure I said "[Amaj7]Dave do you [A7]mind if [Dmaj7]I do?"
+[Bm7] He's not sure I said "[A6]Dave do you [Em/A]mind if [Dmaj7]I do?"
 He [Amaj7]says he doesn't mind
 But I can [Bm7]tell he kinda minds
-But I'm [Amaj7]gonna do it [A7]anyway
+But I'm [A6]gonna do it [Em/A]anyway
 
 [Dmaj7] I see you standing all a[Amaj7]lone by the stereo
-[Bm7] I dim the lights down to [Amaj7]very low [A7]here we go"""),
+[Bm7] I dim the lights down to [A6]very low [Em/A]here we go"""),
     ("chorus", "Chorus", """[Dmaj7] You're so [Amaj7]beautiful (beautiful)
-[Bm7] You could be a [Amaj7]wait[A7]ress
+[Bm7] You could be a [A6]wait[Em/A]ress
 [Dmaj7] You're so [Amaj7]beautiful (beautiful)
-[Bm7] You could be an [Amaj7]air ho[A7]stess in the six[Dmaj7]ties
+[Bm7] You could be an [A6]air ho[Em/A]stess in the six[Dmaj7]ties
 You're so [Amaj7]beautiful
-[Bm7] You could be a [Amaj7]part [A7]time [Dmaj7]model [Amaj7]"""),
+[Bm7] You could be a [A6]part [Em/A]time [Dmaj7]model [Amaj7]"""),
     ("post-chorus", "Post-chorus", """And then I [Bm7]seal the deal
-I do my [Amaj7]moves
-I do my [A7]dance moves [Amaj7]
+I do my [A6]moves
+I do my [Em/A]dance moves [Amaj7]
 Both of my [Dm]dance moves
 
 [Amaj7] [Dm]"""),
@@ -53,12 +53,12 @@ Let's get out of here
 [Dm] Let's get in a cab
 I'll buy you a kebab"""),
     ("verse-2", "Verse 2", """[Dmaj7] And I can't be[Amaj7]lieve
-That I'm [Bm7]sharing a kebab with the most [Amaj7]beautiful [A7]girl
-I have [Dmaj7]ever seen... with a ke[Amaj7]bab [Bm7] [Amaj7] [A7]
+That I'm [Bm7]sharing a kebab with the most [A6]beautiful [Em/A]girl
+I have [Dmaj7]ever seen... with a ke[Amaj7]bab [Bm7] [A6] [Em/A]
 
 [Dmaj7] Why don't we [Amaj7]leave?
-Let's [Bm7]go to my house and we can [Amaj7]feel each other [A7]up on the [Dmaj7]couch
-Oh no, I [Amaj7]don't mind taking it [Bm7]slow [Amaj7] [A7]"""),
+Let's [Bm7]go to my house and we can [A6]feel each other [Em/A]up on the [Dmaj7]couch
+Oh no, I [Amaj7]don't mind taking it [Bm7]slow [A6] [Em/A]"""),
     ("final-chorus", "Final chorus", """[Dmaj7] Because you're so beautiful
 Like a, tree
 Or a high class prostitute
@@ -71,10 +71,10 @@ Spending [Dmaj7]part of your time modelling
 And part of your time next to me [Dmaj7]"""),
     ("outro", "Outro", """[Amaj7] [Bm7] [Lick] [Dmaj7]
 
-[Amaj7] And the [Bm7]rest of your time doing your [Amaj7]normal job [A7] [Dmaj7] [Amaj7]
-[Bm7] My place is [Amaj7]usually ti[A7]dier than this [Dmaj7]
+[Amaj7] And the [Bm7]rest of your time doing your [A6]normal job [Em/A] [Dmaj7] [Amaj7]
+[Bm7] My place is [A6]usually ti[Em/A]dier than this [Dmaj7]
 
-[Amaj7] [Bm7] [Amaj7] [A7]
+[Amaj7] [Bm7] [A6] [Em/A]
 [Dmaj7] [Amaj7] [Bm7] [Amaj7]"""),
 )
 
@@ -88,10 +88,11 @@ SHAPES = {
     chord["name"]: chord for chord in (
         familiar("Dmaj7"), familiar("Amaj7"),
         dict(name="Bm7", frets=(None, 2, 4, 2, 3, 2), fingers=(0, 1, 3, 1, 2, 1), barre=(1, 1, 5, 2)),
-        dict(name="A7", frets=(None, 0, 5, 0, 5, 0), fingers=(0, 0, 1, 0, 3, 0)),
-        dict(name="Dm", frets=(None, None, 0, 2, 3, 1), fingers=(0, 0, 0, 2, 3, 1)),
         familiar("A6"),
+        dict(name="Em/A", frets=(None, 0, 5, 4, 5, 0), fingers=(0, 0, 2, 1, 3, 0)),
+        dict(name="Dm", frets=(None, None, 0, 2, 3, 1), fingers=(0, 0, 0, 2, 3, 1)),
         dict(name="A13", frets=(None, 0, 7, 0, 7, None), fingers=(0, 0, 1, 0, 3, 0)),
+        dict(name="A7", frets=(None, 0, 5, 0, 5, 0), fingers=(0, 0, 1, 0, 3, 0)),
     )
 }
 
@@ -106,7 +107,7 @@ SECTION_CUES = {
     "bridge": (135, "Keep the four-beat changes going through the vocal pickups."),
     "verse-2": (148, "Keep counting through the gaps after the kebab line and the last held note."),
     "final-chorus": (175, "Hit Dmaj7 and let it ring. Leave room for the bass and voice until the strummed Bm7 on “model”. Near the end, let “time” hang. Come back in on the held “me”."),
-    "outro": (206, "Count two slow beats per chord through the opening fill. In the last two lines of chords, split the first turnaround Amaj7 → A7 one beat each. Let the final Amaj7 ring."),
+    "outro": (206, "Count two slow beats per chord through the opening fill. In the last two lines of chords, play A6 and Em/A for one beat each. Let the final Amaj7 ring."),
 }
 
 
@@ -158,7 +159,7 @@ def singalong_body(strings):
 <p>Play each chord on the syllable beneath it. A dash (–) marks a change between words or while a note is held. <strong>Stop</strong> means mute the strings. <strong>Lick</strong> means play the opening guitar fill.</p>
 <p>Follow the <a href="{ALBUM}">2008 album recording</a> at about <strong>72 bpm</strong>. Tap a section time to hear its entrance.</p>
 <nav aria-label="Jump to a song section">{' '.join(jumps)}</nav>
-<details><summary>Chord shapes</summary><p>1 index · 2 middle · 3 ring · 4 pinky. ○ open · × skip.</p><div class="vocal-shapes">{''.join(diagrams)}</div></details>
+<details><summary>Chord shapes</summary><p>1 index · 2 middle · 3 ring · 4 pinky. ○ open · × skip.</p><p>For A6 → Em/A, slide the three fretted notes two frets toward the nut. Keep the open A and high e ringing.</p><div class="vocal-shapes">{''.join(diagrams)}</div></details>
 </div>
 <section class="vocal-section pickup" aria-labelledby="intro-title">{album_heading("intro", "Intro", 0)}
 <div><p class="section-cue">Start with the <a href="index.html#bar-4">opening lick</a>. Then play these three shapes three times, giving each shape two slow beats.</p>

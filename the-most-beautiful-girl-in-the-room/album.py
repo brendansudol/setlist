@@ -21,7 +21,7 @@ def strum(chord, second=None):
 
 
 Dmaj7, Amaj7, Bm7, Dm, A6 = (strum(c) for c in ("Dmaj7", "Amaj7", "Bm7", "Dm", "A6"))
-turn = strum("Amaj7", "A7")
+turn = strum("A6", "Em/A")
 cycle = (Dmaj7, Amaj7, Bm7, turn)
 dance = (Amaj7, Amaj7, Dm, Dm)
 lick = replace(opening_fill(EIGHTH // 2), chord="Lick")
