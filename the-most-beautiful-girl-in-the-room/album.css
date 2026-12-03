@@ -1,17 +1,6 @@
 .reading-key { max-width: 66ch; margin: .8rem 0 .55rem; color: var(--muted); font-size: .94rem; }
 .album-score .passage-head { margin-bottom: 0; }
 .album-time { display: inline-block; margin-bottom: .65rem; color: var(--muted); font: .8rem/1.65 var(--mono); }
-.album-score .bar { display: flex; flex-direction: column; text-align: left; }
-.album-score .bar.now { --bar-paper: var(--pencil); border-top-color: var(--green); }
-.bar-lyrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%;
-  padding: .27rem var(--right) .4rem var(--left); font: 1.12rem/1.35 var(--display); }
-.lyric-beat { min-width: 0; padding-right: .4rem; overflow-wrap: anywhere; }
-.lyric-beat .held { color: var(--muted); }
-.lyric-beat .singing { color: var(--green); text-decoration: underline; text-decoration-thickness: 2px;
-  text-underline-offset: .17em; }
 @media print {
   .album-time, .section-loop { display: none; }
-  .bar-lyrics { font-size: 10pt; }
-  .album-score .bar.now { --bar-paper: white; border-top-color: transparent; }
-  .lyric-beat .singing { text-decoration: none; color: inherit; }
 }

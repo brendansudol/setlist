@@ -160,18 +160,20 @@ main > section { display: grid; gap: 12px; }
 .reading-key { max-width: 66ch; margin: .8rem 0 .55rem; color: var(--muted); font-size: .94rem; }
 .album-score .passage-head { margin-bottom: 0; }
 .album-time { display: inline-block; margin-bottom: .65rem; color: var(--muted); font: .8rem/1.65 var(--mono); }
-.album-score .bar { display: flex; flex-direction: column; text-align: left; }
-.album-score .bar.now { --bar-paper: var(--pencil); border-top-color: var(--green); }
-.bar-lyrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%;
+@media print {
+  .album-time, .section-loop { display: none; }
+}
+.vocal-score .bar { display: flex; flex-direction: column; text-align: left; }
+.vocal-score .bar.now { --bar-paper: var(--pencil); border-top-color: var(--green); }
+.bar-lyrics { display: grid; grid-template-columns: repeat(var(--vocal-beats, 2), minmax(0, 1fr)); width: 100%;
   padding: .27rem var(--right) .4rem var(--left); font: 1.12rem/1.35 var(--display); }
 .lyric-beat { min-width: 0; padding-right: .4rem; overflow-wrap: anywhere; }
 .lyric-beat .held { color: var(--muted); }
 .lyric-beat .singing { color: var(--green); text-decoration: underline; text-decoration-thickness: 2px;
   text-underline-offset: .17em; }
 @media print {
-  .album-time, .section-loop { display: none; }
   .bar-lyrics { font-size: 10pt; }
-  .album-score .bar.now { --bar-paper: white; border-top-color: transparent; }
+  .vocal-score .bar.now { --bar-paper: white; border-top-color: transparent; }
   .lyric-beat .singing { text-decoration: none; color: inherit; }
 }
 </style>
@@ -180,7 +182,7 @@ main > section { display: grid; gap: 12px; }
 <main><header class="top"><div><p class="artist">Flight of the Conchords</p><h1 style="text-wrap: balance">The Most Beautiful Girl (in the Room)</h1></div>
 <p class="meta">Full-song tab + lyrics · Standard tuning · No capo</p></header>
 <p class="reading-key">Count two slow beats per bar. Sing the words under each beat as they light up. A dash holds the last syllable.</p>
-<div class="practice album-score" role="region" aria-label="Interactive guitar tab and lyrics">
+<div class="practice album-score vocal-score" role="region" aria-label="Interactive guitar tab and lyrics">
 <div class="controls" role="group" aria-label="Practice player">
     <div class="transport">
       <button type="button" class="go" id="go" aria-keyshortcuts="Space"><svg class="ico ico-play" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3.5 21 12 6 20.5z"/></svg><svg class="ico ico-pause" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 4h3v16H7zM15 4h3v16h-3z"/></svg><span id="go-text">Play</span></button>
@@ -235,7 +237,8 @@ main > section { display: grid; gap: 12px; }
   const rangeNameLabel = document.getElementById('range-name');
   const menus = Array.from(controls.querySelectorAll('details'));
   const practice = controls.closest('.practice');
-  const storageKey = 'setlist.practice.v1:' + location.pathname.replace(/index\.html$/, '');
+  const settingsPath = score.settingsPath ? new URL(score.settingsPath, location.href).pathname : location.pathname;
+  const storageKey = 'setlist.practice.v1:' + settingsPath.replace(/index\.html$/, '');
   const Audio = window.AudioContext || window.webkitAudioContext;
 
   const buffers = new Map();
@@ -474,7 +477,8 @@ main > section { display: grid; gap: 12px; }
         const x = q.x + (q.endX - q.x) * progress;
         if (words) {
           const tick = q.at + q.ticks * progress;
-          const word = words[q.bar].find(el => +el.dataset.vocalAt <= tick && tick < +el.dataset.vocalEnd);
+          const word = words[q.bar].find(el =>
+            +el.dataset.vocalAt <= tick && tick < +el.dataset.vocalEnd && !el.closest('[hidden]'));
           if (word !== activeWord) {
             activeWord?.classList.remove('singing');
             word?.classList.add('singing');
@@ -723,6 +727,16 @@ main > section { display: grid; gap: 12px; }
   });
   for (const button of practice.querySelectorAll('.section-loop')) {
     button.addEventListener('click', () => chooseLoop(button.dataset.loop, false));
+  }
+  const verse = practice.querySelector('#lyric-verse');
+  if (verse) {
+    const versions = practice.querySelectorAll('[data-verse]');
+    const showVerse = () => {
+      for (const element of versions) element.hidden = element.dataset.verse !== verse.value;
+      if (run && !playRequest) draw();
+    };
+    verse.addEventListener('change', showVerse);
+    showVerse();
   }
   tuning?.addEventListener('change', () => {
     const wasPlaying = !!playRequest;

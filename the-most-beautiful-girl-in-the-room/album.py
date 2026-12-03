@@ -1,10 +1,10 @@
 """The studio arrangement, with two beats of guitar and vocal underlay per practice bar."""
 import re
 from dataclasses import replace
-from html import escape
 from pathlib import Path
 
-from practice.notation import Bar, EIGHTH, HALF, QUARTER, Step, W, X0, hit
+from practice.notation import Bar, EIGHTH, HALF, QUARTER, Step, hit
+from practice.vocals import place_syllable
 from score import groove, opening_fill, stroke_frets
 from singalong import SECTIONS, SHAPES
 
@@ -83,30 +83,7 @@ def vocal_beats(total_bars):
                 joined = previous_piece is not None and previous_piece["at"] // QUARTER == beat
                 if previous_piece is not None and not joined:
                     previous_piece["text"] += "‐"
-                piece = dict(at=start, end=min(end, (beat+1)*QUARTER), text=part, joined=joined)
-                beats[beat].append(piece)
-                for held in range(beat + 1, (end - 1) // QUARTER + 1):
-                    if end - held * QUARTER >= 3:
-                        beats[held].append(dict(at=held*QUARTER, end=min(end, (held+1)*QUARTER),
-                                                text="—", joined=False))
+                piece = place_syllable(beats, start, end, part, joined=joined)
                 previous_end = end
                 previous_piece = piece
     return beats
-
-
-def lyric_underlay(i, beats):
-    if not any(beats):
-        return ""
-    columns = []
-    for cues in beats:
-        pieces = []
-        for cue in cues:
-            start, end = cue["at"] - i * BAR_TICKS, cue["end"] - i * BAR_TICKS
-            if pieces and not cue["joined"]:
-                pieces.append(" ")
-            hold = ' aria-label="Hold" class="held"' if cue["text"] == "—" else ""
-            pieces.append(f'<span data-vocal-at="{start}" data-vocal-end="{end}"{hold}>'
-                          f'{escape(cue["text"])}</span>')
-        columns.append('<span class="lyric-beat">' + ''.join(pieces) + '</span>')
-    return (f'<span class="bar-lyrics" id="bar-lyrics-{i}" '
-            f'style="--left:{100*X0/W:.3f}%;--right:{100*9/W:.3f}%">' + ' '.join(columns) + '</span>')

@@ -9,6 +9,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 from practice.chordbox import chordbox
 from practice.notation import ASSETS, QUARTER, WHOLE, bar_button, passage_heading, practice_controls, timeline
+from practice.vocals import lyric_underlay
 import album
 from score import BPM, GRIPS, PASSAGES, SOURCE, VIDEO_ID
 from singalong import ALBUM, RECORDING, singalong_body
@@ -56,7 +57,7 @@ def page(kind, body, scripts="", dock=""):
     if kind == "Sing-along":
         styles += (HERE / 'singalong.css').read_text()
     if kind == "Full-song tab + lyrics":
-        styles += (HERE / 'album.css').read_text()
+        styles += (HERE / 'album.css').read_text() + (ASSETS / 'vocals.css').read_text()
     return f'''<!DOCTYPE html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -94,7 +95,7 @@ def build_album():
                     event["release"] = []
                 elif event["at"] in changes:
                     event["cut"] = True
-            words = album.lyric_underlay(i, vocals[2*i:2*i+2])
+            words = lyric_underlay(i, vocals[2*i:2*i+2])
             buttons.append(bar_button(i, bar, events, sixteenths=True, lyrics=words))
             scores.append(events)
         last = len(scores)
@@ -107,7 +108,7 @@ def build_album():
                         f'{seconds//60}:{seconds%60:02} on the album ↗</a>'
                         f'<div class="tab">{"".join(buttons)}</div></section>')
     body = f'''<p class="reading-key">Count two slow beats per bar. Sing the words under each beat as they light up. A dash holds the last syllable.</p>
-<div class="practice album-score" role="region" aria-label="Interactive guitar tab and lyrics">
+<div class="practice album-score vocal-score" role="region" aria-label="Interactive guitar tab and lyrics">
 {practice_controls(album.BPM, sections, "Whole song")}{''.join(passages)}</div>
 <footer class="source"><p>One-guitar practice arrangement of the <a href="{ALBUM}">2008 studio recording</a>. The player sounds the guitar part and leaves the vocal to you. The strums are simplified. <a href="sing-along.html">Lyrics and chord diagrams</a></p></footer>'''
     kind = "Full-song tab + lyrics"
