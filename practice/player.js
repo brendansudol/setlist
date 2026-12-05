@@ -314,6 +314,7 @@
 
   async function play() {
     if (!Audio || playRequest) return;
+    document.dispatchEvent(new Event('setlist:practice-play'));
     if (!run) run = initialSession();
     // A new click can pause, resume or replace a session while Web Audio wakes.
     const request = playRequest = {};
@@ -484,6 +485,7 @@
   }
 
   go.addEventListener('click', toggle);
+  document.addEventListener('setlist:lesson-play', pause);
   restart.addEventListener('click', () => {
     finishSelection();
     reset();

@@ -8,6 +8,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 from practice.chordbox import chordbox
+from practice.lesson import video_dock
 from practice.notation import ASSETS, QUARTER, WHOLE, bar_button, passage_heading, practice_controls, timeline
 from practice.vocals import lyric_underlay
 import album
@@ -28,17 +29,7 @@ def lesson_link(seconds, part=None, label=None):
 def lesson_dock():
     jumps = [lesson_link(19, "Chord shapes", "Shapes"), lesson_link(96, "Hammer-ons", "Hammer-ons")]
     jumps.extend(lesson_link(seconds, name, name) for name, seconds, _, _ in PASSAGES[1:])
-    return f'''<aside class="player" id="player" data-video="{VIDEO_ID}" aria-label="Lesson video" hidden>
-<div class="player-in"><div class="player-frame">
-<div id="player-video"></div>
-<div class="player-msg" id="player-msg" hidden><span id="player-msg-text" role="status"></span>
-<a id="player-msg-link" href="{SOURCE}">Open this part on YouTube</a></div></div>
-<div class="player-bar"><p class="player-title" id="player-title" aria-live="polite"></p>
-<nav class="player-jumps" aria-label="Jump within the lesson">{''.join(jumps)}</nav>
-<button type="button" class="pbtn" id="player-speed" aria-label="Playback speed 1×. Change speed." disabled>1×</button>
-<button type="button" class="pbtn" id="player-loop" aria-pressed="false" disabled>Loop from here</button>
-<button type="button" class="pbtn pbtn-x" id="player-close" aria-label="Close the video">×</button>
-</div></div></aside>'''
+    return video_dock(VIDEO_ID, "Zebechek’s guitar lesson", jumps)
 
 
 SONG_PAGES = {"Practice sheet": "index.html", "Full-song tab + lyrics": "album-tab.html",
@@ -53,7 +44,7 @@ def page(kind, body, scripts="", dock=""):
     if kind in ("Chord guide", "Sing-along"):
         styles += (HERE / 'diagrams.css').read_text()
     if kind == "Chord guide":
-        styles += (HERE / 'guide.css').read_text()
+        styles += (HERE / 'guide.css').read_text() + (ASSETS / 'lesson-player.css').read_text()
     if kind == "Sing-along":
         styles += (HERE / 'singalong.css').read_text()
     if kind == "Full-song tab + lyrics":
@@ -174,7 +165,7 @@ def build():
 <div class="grips">{''.join(cards)}</div></section>
 <section><h2>Practice the changes</h2><ul class="practice-links">{''.join(links)}</ul></section>
 <footer class="source"><p>Shapes and lesson links follow <a href="{SOURCE}">Zebechek’s guitar lesson</a>. Fingerings include practice suggestions for the changes.</p></footer>'''
-    video_script = f'<script>{(HERE / "lesson-player.js").read_text()}</script>'
+    video_script = f'<script>{(ASSETS / "lesson-player.js").read_text()}</script>'
     (HERE / 'chords.html').write_text(page("Chord guide", guide, video_script, lesson_dock()))
     (HERE / SONG_PAGES["Sing-along"]).write_text(page("Sing-along", singalong_body(STRINGS)))
     album_bars = build_album()

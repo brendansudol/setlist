@@ -106,7 +106,7 @@ def x_at(events, tick):
     return events[-1]["endX"]
 
 
-def bar_svg(i, bar, events, sixteenths, meter=""):
+def bar_svg(i, bar, events, sixteenths, meter="", triplet_grid=False):
     width = round(events[-1]["endX"]) + 9
     # X follows each column's share of the bar. Keep the frets and strings
     # at reading size as the two-column score reflows onto a phone.
@@ -171,10 +171,13 @@ def bar_svg(i, bar, events, sixteenths, meter=""):
 
     hits = {e["at"] for e in events if e["notes"] or e.get("tech") == "mute"}
     counts = [(k * EIGHTH, label) for k, label in enumerate(COUNT) if k * EIGHTH < duration]
+    if triplet_grid:
+        counts = [(tick, (str(tick // QUARTER + 1), "trip", "let")[tick % QUARTER // TRIPLET])
+                  for tick in range(0, duration, TRIPLET)]
     if sixteenths:
         counts.extend((at, "e" if at % QUARTER == 6 else "a") for at in range(6, duration, EIGHTH))
     for st, e in zip(bar.steps, events):
-        if st.ticks == TRIPLET and e["at"] % QUARTER == 0:
+        if not triplet_grid and st.ticks == TRIPLET and e["at"] % QUARTER == 0:
             at = e["at"]
             counts.remove((at + EIGHTH, "&"))
             counts.extend([(at + TRIPLET, "trip"), (at + 2 * TRIPLET, "let")])
@@ -204,7 +207,7 @@ def describe_fret(fret):
     return "open" if fret == 0 else f"fret {fret}"
 
 
-def bar_button(i, bar, events, *, sixteenths=False, lyrics="", meter=""):
+def bar_button(i, bar, events, *, sixteenths=False, lyrics="", meter="", triplet_grid=False):
     parts = [f"Bar {i+1}. " + (bar.chord + "." if bar.chord else "")]
     if meter:
         parts.append(f"{meter} time.")
@@ -222,7 +225,7 @@ def bar_button(i, bar, events, *, sixteenths=False, lyrics="", meter=""):
         parts.append(", ".join([count_spoken(e["at"]).capitalize(), *(actions or ["rest"])]) + ".")
     descriptions = f"bar-words-{i}" + (f" bar-lyrics-{i}" if lyrics else "")
     return (f'<button type="button" class="bar" data-bar="{i}" aria-pressed="false" '
-            f'aria-label="Loop bar {i+1}" aria-describedby="{descriptions}">{bar_svg(i, bar, events, sixteenths, meter)}{lyrics}'
+            f'aria-label="Loop bar {i+1}" aria-describedby="{descriptions}">{bar_svg(i, bar, events, sixteenths, meter, triplet_grid)}{lyrics}'
             f'<span class="sr" id="bar-words-{i}">{escape(" ".join(parts))}</span></button>')
 
 

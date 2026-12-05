@@ -78,7 +78,7 @@
           clearTimeout(timeout);
           ready = true;
           message.hidden = true;
-          player.getIframe().title = 'Zebechek’s guitar lesson';
+          player.getIframe().title = dock.getAttribute('aria-label');
           speed.disabled = practiceRates().length < 2;
           loop.disabled = false;
           if (!dock.hidden) playRequested();
@@ -112,6 +112,7 @@
     const link = event.target.closest('a[data-t]');
     if (!link) return;
     event.preventDefault();
+    document.dispatchEvent(new Event('setlist:lesson-play'));
     if (!dock.contains(link)) opener = link;
     const anchor = link.closest('.grip') || link;
     if (dock.hidden) setOpen(true, anchor);
@@ -161,16 +162,19 @@
     }, 200);
   });
 
-  function closeDock() {
+  function closeDock(restoreFocus = true) {
     clearLoop();
     if (ready) player.pauseVideo();
     // Keep the diagram the reader is looking at steady when the dock disappears.
     const x = page.getBoundingClientRect().left + 36;
     const visible = document.elementFromPoint(x, bandHeight() + 12);
     setOpen(false, visible && page.contains(visible) ? visible : opener);
-    opener.focus({preventScroll: true});
+    if (restoreFocus) opener.focus({preventScroll: true});
   }
-  close.addEventListener('click', closeDock);
+  close.addEventListener('click', () => closeDock());
+  document.addEventListener('setlist:practice-play', () => {
+    if (!dock.hidden) closeDock(false);
+  });
   document.addEventListener('keydown', event => {
     if (event.key === 'Escape' && !dock.hidden) closeDock();
   });

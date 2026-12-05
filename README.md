@@ -10,6 +10,7 @@ each shape appears in the video.
 
 | Song | Page | How it was made |
 |---|---|---|
+| To Build a Home (The Cinematic Orchestra), Acoustic Academy lesson | [Interactive tab with lesson timestamps](to-build-a-home/index.html) · [Original tab (PDF)](to-build-a-home/tab.pdf) | [Transcription notes](to-build-a-home/README.md) |
 | Shallow (Lady Gaga & Bradley Cooper), the whole song | [Tab, chorded lyrics and strum patterns](shallow/index.html) · [Original chart (PDF)](shallow/tab.pdf) | [Transcription notes](shallow/README.md) |
 | Blackbird (The Beatles), the whole song | [Interactive tab with lyrics](blackbird/index.html) · [Original tab (PDF)](blackbird/tab.pdf) | [Transcription notes](blackbird/README.md) |
 | The Most Beautiful Girl (in the Room) (Flight of the Conchords) | [Full-song tab with lyrics](the-most-beautiful-girl-in-the-room/album-tab.html) · [Lesson tab](the-most-beautiful-girl-in-the-room/index.html) · [Chord guide](the-most-beautiful-girl-in-the-room/chords.html) · [Sing-along](the-most-beautiful-girl-in-the-room/sing-along.html) | [Lesson and arrangement notes](the-most-beautiful-girl-in-the-room/README.md) |
@@ -30,6 +31,7 @@ Each sheet remembers its loop and playback settings in the same browser.
 
 ```
 index.html              the song list (site home page)
+to-build-a-home/        Acoustic Academy’s fingerstyle passages and lesson timestamps
 shallow/                mixed tab and lyric chart, playable examples and chord shapes
 blackbird/              the 59-bar fingerpicking tab, printable source and generator
 the-most-beautiful-girl-in-the-room/   Zebechek’s lesson loops and chord guide
