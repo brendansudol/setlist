@@ -10,6 +10,7 @@ each shape appears in the video.
 
 | Song | Page | How it was made |
 |---|---|---|
+| Blackbird (The Beatles), the whole song | [Interactive tab with lyrics](blackbird/index.html) · [Original tab (PDF)](blackbird/tab.pdf) | [Transcription notes](blackbird/README.md) |
 | The Most Beautiful Girl (in the Room) (Flight of the Conchords) | [Full-song tab with lyrics](the-most-beautiful-girl-in-the-room/album-tab.html) · [Lesson tab](the-most-beautiful-girl-in-the-room/index.html) · [Chord guide](the-most-beautiful-girl-in-the-room/chords.html) · [Sing-along](the-most-beautiful-girl-in-the-room/sing-along.html) | [Lesson and arrangement notes](the-most-beautiful-girl-in-the-room/README.md) |
 | The Heart of Life (John Mayer), intro, verse, chorus and outro | [Chord guide](heart-of-life/index.html) · [Interactive tab](heart-of-life/practice/index.html) | [heart-of-life/README.md](heart-of-life/README.md) |
 | Your Song (Elton John), intro and verse | [your-song/](https://brendansudol.github.io/setlist/your-song/) | [your-song/README.md](your-song/README.md) |
@@ -28,6 +29,7 @@ Each sheet remembers its loop and playback settings in the same browser.
 
 ```
 index.html              the song list (site home page)
+blackbird/              the 59-bar fingerpicking tab, printable source and generator
 the-most-beautiful-girl-in-the-room/   Zebechek’s lesson loops and chord guide
 heart-of-life/
   index.html            the explainer page, one self-contained file

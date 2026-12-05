@@ -14,6 +14,7 @@ class Step:
     tech: str = ""
     pick: str = ""
     ties: tuple = ()  # Frets still sounding from the preceding bar.
+    ghosts: tuple = ()  # Strings brushed lightly on this attack.
 
 
 def hit(ticks, *notes, tech="", pick=""):
@@ -55,6 +56,7 @@ def sounding(string, fret):
 TECHNIQUES = {
     "hammer": "hammer on", "pull": "pull off", "bend": "bend up a half step",
     "slide": "slide from the previous fret", "slide in": "slide in from below",
+    "slide up": "slide up to the next shape", "slide out": "slide down and off",
     "vibrato": "vibrato", "mute": "muted stroke",
 }
 
@@ -83,7 +85,9 @@ def timeline(bar, previous, *, capo=0, width=W, strummed=False):
         if st.tech:
             event["tech"] = st.tech
         if st.ties:
-            event["ties"] = [[s, sounding(s, f) + capo] for s, f in st.ties]
+            event["ties"] = [[s, sounding(s, f) + capo] for s, f in st.ties if f != "x"]
+        if st.ghosts:
+            event["ghosts"] = st.ghosts
         if st.tech == "slide":
             string, fret, *_ = st.notes[0]
             event["slideOffset"] = next(f - fret for s, f, *_ in previous.notes if s == string)
@@ -102,7 +106,7 @@ def x_at(events, tick):
     return events[-1]["endX"]
 
 
-def bar_svg(i, bar, events, sixteenths):
+def bar_svg(i, bar, events, sixteenths, meter=""):
     width = round(events[-1]["endX"]) + 9
     # X follows each column's share of the bar. Keep the frets and strings
     # at reading size as the two-column score reflows onto a phone.
@@ -118,7 +122,9 @@ def bar_svg(i, bar, events, sixteenths):
         y = y_of(string)
         o.append(f'<line class="sl" x1="15" y1="{y}" x2="100%" y2="{y}"/>'
                  f'<text class="slab" x="2" y="{y+3}">{label}</text>')
-    o.append(f'<text class="bn" x="99%" y="15" text-anchor="end">{i + 1:02}</text>')
+    if meter:
+        o.append(f'<text class="slab" x="2" y="28">{escape(meter)}</text>')
+    o.append(f'<text class="bn" x="99%" y="{28 if meter else 15}" text-anchor="end">{i + 1:02}</text>')
     for tick, chord in ((0, bar.chord), *bar.changes):
         if chord:
             x = pct(x_at(events, tick)) if tick else "2"
@@ -134,7 +140,7 @@ def bar_svg(i, bar, events, sixteenths):
                  f'width="{pct(end-x-3)}" height="7" rx="2"/>')
         for string, fret, *_ in (*st.notes, *st.ties):
             y = y_of(string)
-            label = f"({fret})" if (string, fret) in st.ties else str(fret)
+            label = f"({fret})" if (string, fret) in st.ties or string in st.ghosts else str(fret)
             o.append(f'<text class="fr" x="{pct(x)}" y="{y+4}">{label}</text>')
         if rest:
             label = "4-beat rest" if st.ticks == WHOLE else "rest"
@@ -154,7 +160,8 @@ def bar_svg(i, bar, events, sixteenths):
                 arrow = "↗" if e["slideOffset"] < 0 else "↘"
                 mark = f'{fret + e["slideOffset"]}{arrow}{fret}'
             else:
-                mark = {"slide in": "sl. ↗", "vibrato": "vib.", "bend": "½ bend"}[st.tech]
+                mark = {"slide in": "sl. ↗", "slide up": "sl. ↗", "slide out": "sl. ↘",
+                        "vibrato": "vib.", "bend": "½ bend"}[st.tech]
             o.append(f'<text class="tech" x="{pct(x)}" y="28">{mark}</text>')
         if st.pick:
             path = "M-3 3v-6h6v6" if st.pick == "down" else "M-3 -3l3 6 3-6"
@@ -195,12 +202,14 @@ def describe_fret(fret):
     return "open" if fret == 0 else f"fret {fret}"
 
 
-def bar_button(i, bar, events, *, sixteenths=False, lyrics=""):
+def bar_button(i, bar, events, *, sixteenths=False, lyrics="", meter=""):
     parts = [f"Bar {i+1}. " + (bar.chord + "." if bar.chord else "")]
+    if meter:
+        parts.append(f"{meter} time.")
     for tick, chord in bar.changes:
         parts.append(f"{chord} on {count_spoken(tick)}.")
     for st, e in zip(bar.steps, events):
-        notes = " with ".join(f"{STRINGS[s][1]} string {describe_fret(f)}"
+        notes = " with ".join(f"{STRINGS[s][1]} string {describe_fret(f)}" + (" lightly" if s in st.ghosts else "")
                               for s, f, *_ in st.notes)
         markings = [TECHNIQUES[st.tech]] if st.tech else []
         if st.pick:
@@ -211,7 +220,7 @@ def bar_button(i, bar, events, *, sixteenths=False, lyrics=""):
         parts.append(", ".join([count_spoken(e["at"]).capitalize(), *(actions or ["rest"])]) + ".")
     descriptions = f"bar-words-{i}" + (f" bar-lyrics-{i}" if lyrics else "")
     return (f'<button type="button" class="bar" data-bar="{i}" aria-pressed="false" '
-            f'aria-label="Loop bar {i+1}" aria-describedby="{descriptions}">{bar_svg(i, bar, events, sixteenths)}{lyrics}'
+            f'aria-label="Loop bar {i+1}" aria-describedby="{descriptions}">{bar_svg(i, bar, events, sixteenths, meter)}{lyrics}'
             f'<span class="sr" id="bar-words-{i}">{escape(" ".join(parts))}</span></button>')
 
 

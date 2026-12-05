@@ -15,11 +15,12 @@ def place_syllable(beats, start, end, text, *, joined=False):
     return piece
 
 
-def lyric_underlay(i, beats, *, verse=None):
+def lyric_underlay(i, beats, *, verse=None, bar_start=None, width=W):
     if not any(beats):
         return ""
     columns = []
-    bar_start = i * len(beats) * QUARTER
+    if bar_start is None:
+        bar_start = i * len(beats) * QUARTER
     for cues in beats:
         pieces = []
         for cue in cues:
@@ -34,4 +35,5 @@ def lyric_underlay(i, beats, *, verse=None):
     if verse is not None and verse != 1:
         attributes += ' hidden'
     return (f'<span class="bar-lyrics" {attributes} '
-            f'style="--left:{100*X0/W:.3f}%;--right:{100*9/W:.3f}%">' + ' '.join(columns) + '</span>')
+            f'style="--vocal-beats:{len(beats)};--left:{100*X0/width:.3f}%;--right:{100*9/width:.3f}%">' +
+            ' '.join(columns) + '</span>')

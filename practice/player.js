@@ -112,7 +112,7 @@
     const gain = ctx.createGain();
     const filter = ctx.createBiquadFilter();
     const soft = ['hammer', 'pull', 'slide'].includes(event.tech);
-    const velocity = soft ? 0.55 : 0.85;
+    const velocity = event.ghosts?.includes(string) ? 0.35 : soft ? 0.55 : 0.85;
     source.buffer = stringBuffer(midi + run.transpose);
     filter.type = 'lowpass';
     filter.frequency.value = 1800 + velocity * 5200;
@@ -127,6 +127,10 @@
       // The approach mark before fret 10 gives direction only.
       source.detune.setValueAtTime(100 * (event.slideOffset ?? -2), time);
       source.detune.linearRampToValueAtTime(0, time + Math.min(0.10, duration * 0.45));
+    } else if (event.slideBy?.[string]) {
+      const end = time + duration;
+      source.detune.setValueAtTime(0, end - Math.min(0.12, duration / 2));
+      source.detune.linearRampToValueAtTime(100 * event.slideBy[string], end);
     } else if (event.tech === 'bend') {
       source.detune.setValueAtTime(0, time);
       source.detune.linearRampToValueAtTime(100, time + duration * 0.85);
@@ -188,7 +192,8 @@
   // as notes, including the full-bar rests and the two half rests in bar 59.
   function pump() {
     while (run && run.time < ctx.currentTime + 0.15) {
-      const beatSeconds = 60 / Number(tempo.value);
+      const tempoRatio = score.tempos ? score.tempos[run.bar] / Number(tempo.defaultValue) : 1;
+      const beatSeconds = 60 / (Number(tempo.value) * tempoRatio);
       const time = run.time;
       if (run.count < 4) {
         tick(time, run.count === 0);
