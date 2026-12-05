@@ -112,7 +112,7 @@
     const gain = ctx.createGain();
     const filter = ctx.createBiquadFilter();
     const soft = ['hammer', 'pull', 'slide'].includes(event.tech);
-    const velocity = event.ghosts?.includes(string) ? 0.35 : soft ? 0.55 : 0.85;
+    const velocity = event.velocity ?? (event.ghosts?.includes(string) ? 0.35 : soft ? 0.55 : 0.85);
     source.buffer = stringBuffer(midi + run.transpose);
     filter.type = 'lowpass';
     filter.frequency.value = 1800 + velocity * 5200;
@@ -424,7 +424,7 @@
     }
     loop.value = custom ? 'custom' : (a + 1) + '-' + (b + 1);
     const subset = custom || a > 0 || b < bars.length - 1;
-    rangeNameLabel.textContent = subset ? rangeName(a, b) : 'Whole score';
+    rangeNameLabel.textContent = subset ? rangeName(a, b) : (score.allLabel || 'Whole score');
     clearLoop.hidden = !subset;
     bars.forEach((bar, i) => {
       const inside = a <= i && i <= b;

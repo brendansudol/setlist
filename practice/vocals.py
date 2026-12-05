@@ -1,4 +1,5 @@
 """Beat-aligned lyric text and sustained syllables for the practice player."""
+import re
 from html import escape
 
 from .notation import QUARTER, W, X0
@@ -37,3 +38,22 @@ def lyric_underlay(i, beats, *, verse=None, bar_start=None, width=W):
     return (f'<span class="bar-lyrics" {attributes} '
             f'style="--vocal-beats:{len(beats)};--left:{100*X0/width:.3f}%;--right:{100*9/width:.3f}%">' +
             ' '.join(columns) + '</span>')
+
+
+def vocal_line(line, chords, *, cues=()):
+    words = []
+    for word in line.split():
+        # A word can change chord mid-syllable group. Keep the whole word together on wrap.
+        pieces = []
+        for match in re.finditer(r"(?:\[([^\]]+)\])?([^\[\]]*)", word):
+            chord, lyric = match.groups()
+            if not (chord or lyric):
+                continue
+            label = ""
+            if chord:
+                assert chord in chords or chord in cues, chord
+                cls = "change cue" if chord in cues else "change"
+                label = f'<b class="{cls}">{escape(chord)}</b>'
+            pieces.append(f'<span class="syllable">{label}<span class="sung">{escape(lyric)}</span></span>')
+        words.append('<span class="word">' + ''.join(pieces) + '</span>')
+    return '<p class="vocal-line">' + ' '.join(words) + '</p>'

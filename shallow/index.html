@@ -1,0 +1,965 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shallow · Guitar song sheet</title>
+<meta name="description" content="A guitar chart for Shallow with playable fingerpicking, lyrics with chords, nine chord shapes and counted strumming patterns.">
+<style>:root {
+  color-scheme: light;
+  --desk: #f3f2ea; --paper: #fffdf7; --ink: #202a24; --muted: #626858;
+  --line: #c9c9b8; --staff: #bfc4b1; --green: #186851; --on-green: #fffdf7; --pencil: #e8f0e3;
+  --rhythm: #596355;
+  --body: "Avenir Next", "Segoe UI", sans-serif;
+  --display: Georgia, "Times New Roman", serif;
+  --mono: ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --desk: #20221f; --paper: #282925; --ink: #f2f0e3; --muted: #babfac;
+    --line: #535a4c; --staff: #636b59; --green: #a4d7b9; --on-green: #122d22; --pencil: #324638;
+    --rhythm: #b9c0b2;
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--desk); color: var(--ink); font: 16px/1.45 var(--body); }
+main, .breadcrumb { width: min(100% - 32px, 880px); margin-inline: auto; }
+main { padding: 22px clamp(16px, 3vw, 28px) 28px; margin-bottom: 32px; background: var(--paper); border: 1px solid var(--line); border-radius: 13px; }
+h1, h2, p, dl, dd { margin: 0; }
+a { color: inherit; text-underline-offset: .18em; }
+button, summary, select, input { font: inherit; color: inherit; }
+button, summary, select { cursor: pointer; }
+button { appearance: none; background: transparent; border: 0; padding: 0; }
+:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+[hidden] { display: none !important; }
+.sr, .practice:not(.picking) .selection-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.breadcrumb { padding: 12px 2px; color: var(--muted); font-size: .8rem; }
+.breadcrumb span { margin-inline: 5px; }
+.top { display: flex; gap: 10px; justify-content: space-between; align-items: end; padding-bottom: 13px; border-bottom: 1px solid var(--ink); }
+.artist { font: 600 .75rem/1.4 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+h1 { margin-top: 4px; font: 400 clamp(2rem, 6vw, 3.1rem)/1.06 var(--display); letter-spacing: -.055em; }
+.meta, .source, .note { color: var(--muted); }
+.meta { font-size: .82rem; text-align: right; }
+
+.controls { position: sticky; top: 0; z-index: 5; background: var(--paper); border-bottom: 1px solid var(--line); }
+.transport, .loop-row { display: flex; align-items: center; gap: 9px; }
+.transport { padding: 9px 0 3px; }
+.go, .restart, .controls summary, .loop-badge, .section-loop, .watch { display: inline-flex; align-items: center; justify-content: center; gap: 7px; }
+.go, .restart { min-height: 40px; border-radius: 7px; }
+.go { min-width: 90px; padding: 0 12px; background: var(--green); color: var(--on-green); font-weight: 650; }
+.go:disabled, .restart:disabled { opacity: .6; }
+.restart { width: 40px; border: 1px solid var(--line); }
+.ico { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.go .ico-pause, .go.playing .ico-play { display: none; }
+.go.playing .ico-pause { display: inline; }
+.position { color: var(--muted); font: .85rem/1.3 var(--mono); white-space: nowrap; }
+.controls details { position: relative; margin-left: auto; }
+.controls summary { list-style: none; min-height: 40px; font-size: .91rem; font-weight: 600; }
+.controls summary::-webkit-details-marker { display: none; }
+.controls .settings-menu summary { font-family: var(--mono); white-space: nowrap; }
+.controls details[open] { z-index: 2; }
+.loop-row { min-height: 40px; gap: 13px; }
+.loop-badge { color: var(--green); font-size: .92rem; font-weight: 650; white-space: nowrap; }
+.ink-link { min-height: 38px; font-size: .95rem; font-weight: 600; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+#select-bars { min-width: 7ch; text-align: left; }
+.ico-sections { display: none; }
+.chevron { width: 13px; }
+.popup { position: absolute; top: 100%; right: 0; z-index: 2; width: min(245px, calc(100vw - 40px)); max-height: 58vh; overflow-y: auto; padding: 12px; background: var(--paper); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 5px 16px #171d1726; }
+.settings { display: grid; gap: 9px; font-size: .9rem; }
+.settings label { display: grid; gap: 4px; }
+.settings .tempo { grid-template-columns: 1fr auto; }
+.tempo input { grid-column: 1/-1; width: 100%; }
+.tempo output { font-family: var(--mono); }
+.settings input { accent-color: var(--green); }
+.settings .check { display: flex; align-items: center; min-height: 32px; gap: 8px; }
+.check input { width: 17px; height: 17px; margin: 0; }
+.settings select { width: 100%; min-height: 38px; font-size: 1rem; background: var(--paper); border: 1px solid var(--line); border-radius: 5px; }
+.contents { padding: 5px; }
+.contents button { width: 100%; min-height: 38px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px; text-align: left; }
+.contents small, .section-loop { color: var(--muted); font: .75rem/1.3 var(--mono); white-space: nowrap; }
+.contents button:hover, .section-loop:hover { background: var(--pencil); }
+.picking .selection-status { padding: 0 0 7px; font-size: .85rem; color: var(--green); }
+
+.passage { padding: 14px 0; }
+.passage + .passage { border-top: 1px solid var(--line); }
+.passage-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 6px; }
+h2 { font: 400 1.5rem/1.15 var(--display); letter-spacing: -.035em; }
+.section-loop { min-height: 32px; padding: 3px 5px; border-radius: 4px; }
+.section-loop .ico { width: 14px; }
+.tab { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px 5px; }
+.bar { --bar-paper: var(--paper); width: 100%; min-width: 0; padding: 5px 7px 6px; border-top: 2px solid transparent; background: var(--bar-paper); scroll-margin-block: 115px 12px; -webkit-tap-highlight-color: transparent; }
+.bar > svg { display: block; overflow: visible; }
+.bar[aria-pressed="true"] { --bar-paper: var(--pencil); border-top-color: var(--green); }
+.bar.anchor { outline: 2px dashed var(--green); outline-offset: -2px; }
+.bar:focus-visible { outline-offset: -2px; }
+@media (hover: hover) { .bar:hover { --bar-paper: var(--pencil); } }
+.bar svg text { font-family: var(--mono); }
+.sl { stroke: var(--staff); }
+.guide { stroke: var(--line); opacity: .2; }
+.bn, .slab, .cnt { fill: var(--muted); font-size: 10px; }
+.bn { font-size: 11px; }
+.bar.now .bn, .bar.at-start .bn { fill: var(--green); font-weight: 700; }
+.ch { fill: var(--ink); font-size: 14px; font-weight: 650; }
+.rhythm-block { fill: var(--rhythm); }
+.rhythm-block.rest { fill: none; stroke: var(--rhythm); stroke-dasharray: 3 2; }
+.fr { fill: var(--ink); font-size: 13px; font-weight: 600; text-anchor: middle; }
+.fr, .rest-label, .tech { paint-order: stroke; stroke: var(--bar-paper); stroke-width: 3px; stroke-linejoin: round; }
+.step.on .fr, .step.on .rest-label, .step.on .rhythm-block:not(.rest) { fill: var(--green); }
+.step.on .rhythm-block.rest { stroke: var(--green); }
+.pick, .slur { fill: none; stroke: var(--muted); stroke-width: 1.2px; }
+.tech, .rest-label { fill: var(--ink); font-size: 10px; text-anchor: middle; }
+.cnt { text-anchor: middle; }
+.cnt.hit { fill: var(--ink); font-weight: 600; }
+.cursor { stroke: var(--green); stroke-width: 7px; opacity: 0; pointer-events: none; }
+.bar.now .cursor, .bar.at-start .cursor { opacity: .28; }
+
+main > section, .source { padding: 18px 0 0; border-top: 1px solid var(--line); margin-top: 14px; }
+main > section { display: grid; gap: 12px; }
+.source, .lesson, .lesson-note, .pick-tip, .note { font-size: .9rem; }
+.source p, .lesson-note p, .note { max-width: 76ch; }
+.source p + p, .lesson-note p, .lesson, .lesson-note { margin-top: 8px; }
+.pick-tip { align-self: center; padding: 8px 12px; }
+.facts { display: grid; grid-template-columns: repeat(auto-fit,minmax(155px,1fr)); gap: 12px; }
+.facts dt { font-weight: 650; }
+.bars { padding-inline-start: 1.4rem; }
+.bars li { margin-block: 6px; }
+.bars .n, .bars .c { font-weight: 600; margin-right: .5em; }
+.linkrow { display: flex; flex-wrap: wrap; gap: 8px 18px; }
+.watch { min-height: 40px; }
+@media (max-width: 650px) {
+  main, .breadcrumb { width: min(100% - 16px, 880px); }
+  main { padding: 14px 11px 20px; }
+  .tab { grid-template-columns: 1fr; }
+  .top { flex-wrap: wrap; gap: 6px; }
+  .meta { text-align: left; }
+  .position { font-size: .76rem; }
+  .loop-row { gap: 8px; }
+}
+@media (max-width: 390px) {
+  .go { min-width: 75px; }
+  .transport { gap: 6px; }
+  .loop-row { flex-wrap: wrap; }
+}
+@media (max-width: 380px) {
+  .settings-menu > summary > .ico, .sections-menu > summary > span { display: none; }
+  .ico-sections { display: inline; }
+}
+@media (pointer: coarse) {
+  .go, .restart, .controls button, .controls summary, .settings label, .section-loop { min-height: 44px; }
+  .restart, .controls summary { min-width: 44px; }
+}
+@media print {
+  :root { color-scheme: light; --desk: white; --paper: white; --ink: black; --muted: #444; --staff: #aaa; --rhythm: #555; }
+  main { width: 100%; padding: 0; margin: 0; border: 0; }
+  .controls, .breadcrumb, .lesson, .linkrow { display: none; }
+  .tab { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .bar { break-inside: avoid; }
+  .bar[aria-pressed="true"] { --bar-paper: white; border-color: transparent; }
+  .bar .cursor { visibility: hidden; }
+  .passage-head { break-after: avoid; }
+}
+
+:root {
+  --desk: #f1f0e9; --paper: #fffef8; --ink: #192f30; --muted: #546765;
+  --green: #126663; --on-green: #fff; --line: #c8d1c9; --staff: #aebcb4;
+  --pencil: #e0efea; --rhythm: #577c76; --wash: #f0f4ed; --rule: #264f4e;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --desk: #192121; --paper: #202a2a; --ink: #edf1e7; --muted: #b1c2bc;
+    --green: #96d6c6; --on-green: #152c27; --line: #435a55; --staff: #637b74;
+    --pencil: #2c443d; --rhythm: #a2bdb3; --wash: #263431; --rule: #88aaa1;
+  }
+}
+.shell { width: min(1160px, 100% - 40px); margin: auto; }
+.toplinks, footer { display: flex; align-items: baseline; justify-content: space-between; gap: 10px 20px; }
+.toplinks { padding: 14px 2px; font-size: .85rem; }
+.toplinks a, footer a { color: var(--green); font-weight: 600; }
+.skip-link { position: absolute; top: -100px; background: var(--paper); padding: .5rem; z-index: 9; }
+.skip-link:focus { top: 0; }
+main { width: 100%; margin: 0 0 2rem; padding: 0 clamp(18px, 3.8vw, 54px); border-radius: 4px; border-top: 5px solid var(--rule); }
+.mast { padding: clamp(24px, 4vw, 48px) 0 23px; border-bottom: 1px solid var(--rule); display: flex; align-items: end; justify-content: space-between; flex-wrap: wrap; gap: 20px; }
+.artist { color: var(--green); font-size: .77rem; letter-spacing: .12em; }
+h1 { font-size: clamp(3.6rem, 8vw, 6.3rem); line-height: .98; margin: 8px 0 0; letter-spacing: -.064em; }
+.setup { display: flex; flex-wrap: wrap; gap: 8px 16px; padding-bottom: 3px; }
+.setup div + div { border-left: 1px solid var(--line); padding-left: 16px; }
+.setup dt { font: .65rem/1.4 var(--mono); letter-spacing: .075em; text-transform: uppercase; color: var(--muted); }
+.setup dd { margin-top: 3px; font-weight: 650; }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(230px, 26%); grid-template-areas: "chart rail"; column-gap: clamp(24px, 3.5vw, 48px); align-items: start; }
+aside { grid-area: rail; align-self: stretch; border-left: 1px solid var(--line); padding: 22px 0 0 clamp(14px, 1.8vw, 25px); }
+.rail { display: grid; gap: 18px; }
+@media (min-width: 851px) and (min-height: 760px) {
+  .rail { position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow: auto; }
+}
+.reference { border-bottom: 1px solid var(--line); padding-bottom: 15px; }
+.reference summary { font: 600 1.13rem/1.35 var(--display); cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; }
+.reference summary::-webkit-details-marker { display: none; }
+.reference summary::after { content: "+"; font: 1rem var(--mono); color: var(--green); }
+.reference[open] summary::after { content: "−"; }
+.reference p, .player-note, .direction, footer { font-size: .86rem; line-height: 1.45; color: var(--muted); }
+.grips { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 14px 4px; margin: 16px 0; }
+.grips figure { margin: 0; text-align: center; }
+.grips figcaption { color: var(--green); font: 700 .91rem/1.1 var(--mono); }
+.grips samp { display: block; color: var(--muted); font: .68rem var(--mono); letter-spacing: .03em; }
+.chordbox { width: min(100%,78px); height: auto; display: block; margin: 0 auto -3px; }
+.chordbox .fret, .chordbox .string { stroke: var(--muted); }
+.chordbox .nut { stroke: var(--ink); stroke-width: 4px; }
+.chordbox .dot { fill: var(--green); }
+.chordbox .mk, .chordbox .startfret { fill: var(--ink); text-anchor: middle; font-size: 16px; }
+.chordbox .openring { fill: none; stroke: var(--ink); stroke-width: 2; }
+.chordbox .capolab { display: none; }
+.form-links { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 8px; margin-top: 10px; }
+.form-links a { text-decoration: none; padding: 4px 0; font-size: .85rem; color: var(--green); }
+.form-links a:hover { text-decoration: underline; }
+.practice { grid-area: chart; min-width: 0; }
+.player-note { padding: 20px 0 2px; }
+.controls { padding-bottom: 2px; }
+.passage { scroll-margin-top: 106px; padding: 22px 0 24px; }
+h2 { font-size: clamp(1.65rem, 3.2vw, 2.2rem); }
+.passage-head { margin-bottom: 8px; }
+.section-loop { border: 1px solid var(--line); border-radius: 20px; padding: 2px 8px; min-height: 28px; }
+.direction { max-width: 72ch; margin: 0 0 12px; }
+.direction a { color: var(--green); }
+.tab { gap: 4px 0; }
+.bar { padding: 5px 6px; border-radius: 2px; }
+.bar:nth-child(even) { border-left: 1px solid var(--line); }
+.bar .bn { font-size: 9px; }
+.bar .ch { color: var(--green); fill: var(--green); }
+.stanza { margin-top: 15px; }
+.stanza + .stanza { border-left: 2px solid var(--line); padding-left: 13px; }
+.vocal-line { font: 400 clamp(1.06rem, 1.8vw, 1.24rem)/1.34 var(--display); margin: 0 0 .43rem; }
+.word { display: inline-flex; white-space: nowrap; vertical-align: bottom; }
+.syllable { display: inline-grid; grid-template-rows: 1rem auto; align-items: end; }
+.change { grid-row: 1; color: var(--green); font: 700 .78rem/1.12 var(--mono); }
+.sung { grid-row: 2; }
+.sung:empty::after { content: "\00a0"; }
+.progression { display: flex; margin: 10px 0; }
+.progression + .progression { margin-top: -5px; }
+.progression span { padding: 2px 12px; min-width: 3.5em; text-align: center; border-inline-start: 1px solid var(--staff); font: 600 1rem/1.35 var(--mono); color: var(--green); }
+.progression span:last-child { border-inline-end: 1px solid var(--staff); }
+.strum-bar { background: var(--wash); padding: 8px; text-align: left; }
+.strum-bar[aria-pressed="true"], .strum-bar.now { background: var(--pencil); }
+.strum-name { display: block; color: var(--ink); font-weight: 650; font-size: .89rem; }
+.bar > .rhythm { display: block; width: 100%; height: auto; margin-top: 3px; }
+.rhythm text { text-anchor: middle; fill: var(--ink); }
+.rhythm .shape-label, .rhythm .accent { fill: var(--green); font-weight: 750; }
+.rhythm .shape-label { font-size: 15px; }
+.rhythm .stroke, .rhythm .skip { font: 29px var(--body); }
+.rhythm .skip, .rhythm .subdivision { fill: var(--muted); }
+.rhythm .subdivision { font-size: 14px; }
+.rhythm .division { stroke: var(--line); }
+.rhythm .step.on .stroke { fill: var(--green); font-weight: bold; }
+.rhythm .marked .stroke { fill: var(--green); font-weight: bold; }
+footer { border-top: 1px solid var(--rule); padding: 16px 0 23px; }
+footer p { max-width: 65ch; }
+footer a { flex-shrink: 0; }
+@media (max-width: 850px) {
+  .shell { width: min(100% - 16px, 760px); }
+  .layout { grid-template-columns: minmax(0, 1fr); grid-template-areas: "rail" "chart"; }
+  aside { padding: 0; border: 0; }
+  .rail { gap: 0; }
+  .reference { padding: 0; }
+  .reference summary { padding: 12px 0; }
+  .reference[open] { padding-bottom: 12px; }
+  .grips { grid-template-columns: repeat(auto-fit, minmax(75px,1fr)); margin: 7px 0 13px; }
+  .player-note { padding-top: 12px; }
+}
+@media (max-width: 650px) {
+  main { padding: 0 13px; }
+  .mast { padding: 23px 0 17px; gap: 16px; }
+  .setup { gap: 7px 10px; }
+  .setup div + div { padding-left: 10px; }
+  .setup dd { font-size: .88rem; }
+  .tab { grid-template-columns: 1fr; }
+  .bar:nth-child(even) { border-left: 0; }
+  .section-loop { min-height: 36px; }
+  .passage { padding: 17px 0; }
+  .strum-bar { max-width: 440px; }
+  footer { flex-wrap: wrap; }
+}
+@media print {
+  :root { --desk: white; --paper: white; --green: #154744; --ink: black; --line: #aaa; --wash: white; }
+  .shell, main { width: 100%; margin: 0; padding: 0; border: 0; }
+  .toplinks, .skip-link, .player-note, .controls, #song-form, .section-loop, footer a, .reference summary::after { display: none; }
+  .mast { padding: 0 0 8pt; }
+  h1 { font-size: 38pt; }
+  .layout { display: block; }
+  aside { padding: 0; border: 0; }
+  .rail { display: block; position: static; max-height: none; overflow: visible; }
+  #shapes::details-content { content-visibility: visible; display: block; }
+  .reference { padding: 7pt 0; }
+  .reference .grips { display: grid; grid-template-columns: repeat(9,1fr); margin: 5pt 0; }
+  .chordbox { width: 45pt; }
+  .passage { padding: 5pt 0; }
+  #verse-1, #pre-chorus, #bridge { break-before: page; }
+  .passage-head { break-after: avoid; margin-bottom: 3pt; }
+  h2 { font-size: 16pt; }
+  .tab { grid-template-columns: repeat(2,minmax(0,1fr)); zoom: .8; }
+  #verse-1 .tab, #pre-chorus .tab { grid-template-columns: repeat(4,minmax(0,1fr)); }
+  .stanza { break-inside: avoid; margin-top: 6pt; }
+  .vocal-line { font-size: 11pt; margin-bottom: 2pt; }
+  .syllable { grid-template-rows: 9pt auto; }
+  .change { font-size: 8pt; }
+  footer, .direction { font-size: 9pt; }
+}
+</style></head>
+<body><a class="skip-link" href="#intro">Skip to song</a>
+<div class="shell">
+<nav class="toplinks" aria-label="Sheet navigation"><a href="../index.html">← Setlist</a><a href="tab.pdf">Original PDF ↗</a></nav>
+<main>
+<header class="mast"><div><p class="artist">Lady Gaga &amp; Bradley Cooper</p><h1>Shallow</h1></div>
+<dl class="setup"><div><dt>Key</dt><dd>E minor</dd></div><div><dt>Time</dt><dd>4/4</dd></div>
+<div><dt>Tempo</dt><dd>97 bpm</dd></div><div><dt>Tuning</dt><dd>Standard</dd></div><div><dt>Capo</dt><dd>None</dd></div></dl></header>
+<div class="layout">
+<aside aria-label="Guitar reference"><div class="rail"><details id="shapes" class="reference" open><summary>Chord shapes</summary><div class="grips"><figure><figcaption>Em7</figcaption><svg class="chordbox" viewBox="0 0 150 200" role="img" aria-label="Em7 chord diagram, frets counted from the nut: string 6 open, string 5 fret 2, string 4 fret 2, string 3 open, string 2 fret 3"><line class="nut" x1="34" y1="44" x2="134" y2="44"/><line class="fret" x1="34" y1="76" x2="134" y2="76"/><line class="fret" x1="34" y1="108" x2="134" y2="108"/><line class="fret" x1="34" y1="140" x2="134" y2="140"/><line class="fret" x1="34" y1="172" x2="134" y2="172"/><line class="string" x1="34" y1="44" x2="34" y2="172" stroke-width="2.2"/><line class="string" x1="54" y1="44" x2="54" y2="172" stroke-width="1.9"/><line class="string" x1="74" y1="44" x2="74" y2="172" stroke-width="1.6"/><line class="string" x1="94" y1="44" x2="94" y2="172" stroke-width="1.3"/><line class="string" x1="114" y1="44" x2="114" y2="172" stroke-width="1.1"/><line class="string string-off" x1="134" y1="44" x2="134" y2="172" stroke-width="1.0"/><text class="capolab" x="26" y="47">nut</text><circle class="openring" cx="34" cy="30" r="4.5"/><circle class="openring" cx="94" cy="30" r="4.5"/><text class="mk" x="134" y="35">×</text><circle class="dot" cx="54" cy="92" r="8.5"/><text class="fn" x="54" y="95.8"></text><circle class="dot" cx="74" cy="92" r="8.5"/><text class="fn" x="74" y="95.8"></text><circle class="dot" cx="114" cy="124" r="8.5"/><text class="fn" x="114" y="127.8"></text></svg><samp>02203x</samp></figure><figure><figcaption>D/F♯</figcaption><svg class="chordbox" viewBox="0 0 150 200" role="img" aria-label="D/F# chord diagram, frets counted from the nut: string 6 fret 2, string 5 open, string 4 open, string 3 fret 2, string 2 fret 3"><line class="nut" x1="34" y1="44" x2="134" y2="44"/><line class="fret" x1="34" y1="76" x2="134" y2="76"/><line class="fret" x1="34" y1="108" x2="134" y2="108"/><line class="fret" x1="34" y1="140" x2="134" y2="140"/><line class="fret" x1="34" y1="172" x2="134" y2="172"/><line class="string" x1="34" y1="44" x2="34" y2="172" stroke-width="2.2"/><line class="string" x1="54" y1="44" x2="54" y2="172" stroke-width="1.9"/><line class="string" x1="74" y1="44" x2="74" y2="172" stroke-width="1.6"/><line class="string" x1="94" y1="44" x2="94" y2="172" stroke-width="1.3"/><line class="string" x1="114" y1="44" x2="114" y2="172" stroke-width="1.1"/><line class="string string-off" x1="134" y1="44" x2="134" y2="172" stroke-width="1.0"/><text class="capolab" x="26" y="47">nut</text><circle class="openring" cx="54" cy="30" r="4.5"/><circle class="openring" cx="74" cy="30" r="4.5"/><text class="mk" x="134" y="35">×</text><circle class="dot" cx="34" cy="92" r="8.5"/><text class="fn" x="34" y="95.8"></text><circle class="dot" cx="94" cy="92" r="8.5"/><text class="fn" x="94" y="95.8"></text><circle class="dot" cx="114" cy="124" r="8.5"/><text class="fn" x="114" y="127.8"></text></svg><samp>20023x</samp></figure><figure><figcaption>G</figcaption><svg class="chordbox" viewBox="0 0 150 200" role="img" aria-label="G chord diagram, frets counted from the nut: string 6 fret 3, string 5 fret 2, string 4 open, string 3 open, string 2 fret 3, string 1 fret 3"><line class="nut" x1="34" y1="44" x2="134" y2="44"/><line class="fret" x1="34" y1="76" x2="134" y2="76"/><line class="fret" x1="34" y1="108" x2="134" y2="108"/><line class="fret" x1="34" y1="140" x2="134" y2="140"/><line class="fret" x1="34" y1="172" x2="134" y2="172"/><line class="string" x1="34" y1="44" x2="34" y2="172" stroke-width="2.2"/><line class="string" x1="54" y1="44" x2="54" y2="172" stroke-width="1.9"/><line class="string" x1="74" y1="44" x2="74" y2="172" stroke-width="1.6"/><line class="string" x1="94" y1="44" x2="94" y2="172" stroke-width="1.3"/><line class="string" x1="114" y1="44" x2="114" y2="172" stroke-width="1.1"/><line class="string" x1="134" y1="44" x2="134" y2="172" stroke-width="1.0"/><text class="capolab" x="26" y="47">nut</text><circle class="openring" cx="74" cy="30" r="4.5"/><circle class="openring" cx="94" cy="30" r="4.5"/><circle class="dot" cx="34" cy="124" r="8.5"/><text class="fn" x="34" y="127.8"></text><circle class="dot" cx="54" cy="92" r="8.5"/><text class="fn" x="54" y="95.8"></text><circle class="dot" cx="114" cy="124" r="8.5"/><text class="fn" x="114" y="127.8"></text><circle class="dot" cx="134" cy="124" r="8.5"/><text class="fn" x="134" y="127.8"></text></svg><samp>320033</samp></figure><figure><figcaption>D</figcaption><svg class="chordbox" viewBox="0 0 150 200" role="img" aria-label="D chord diagram, frets counted from the nut: string 4 open, string 3 fret 2, string 2 fret 3, string 1 fret 2"><line class="nut" x1="34" y1="44" x2="134" y2="44"/><line class="fret" x1="34" y1="76" x2="134" y2="76"/><line class="fret" x1="34" y1="108" x2="134" y2="108"/><line class="fret" x1="34" y1="140" x2="134" y2="140"/><line class="fret" x1="34" y1="172" x2="134" y2="172"/><line class="string string-off" x1="34" y1="44" x2="34" y2="172" stroke-width="2.2"/><line class="string string-off" x1="54" y1="44" x2="54" y2="172" stroke-width="1.9"/><line class="string" x1="74" y1="44" x2="74" y2="172" stroke-width="1.6"/><line class="string" x1="94" y1="44" x2="94" y2="172" stroke-width="1.3"/><line class="string" x1="114" y1="44" x2="114" y2="172" stroke-width="1.1"/><line class="string" x1="134" y1="44" x2="134" y2="172" stroke-width="1.0"/><text class="capolab" x="26" y="47">nut</text><text class="mk" x="34" y="35">×</text><text class="mk" x="54" y="35">×</text><circle class="openring" cx="74" cy="30" r="4.5"/><circle class="dot" cx="94" cy="92" r="8.5"/><text class="fn" x="94" y="95.8"></text><circle class="dot" cx="114" cy="124" r="8.5"/><text class="fn" x="114" y="127.8"></text><circle class="dot" cx="134" cy="92" r="8.5"/><text class="fn" x="134" y="95.8"></text></svg><samp>xx0232</samp></figure><figure><figcaption>C</figcaption><svg class="chordbox" viewBox="0 0 150 200" role="img" aria-label="C chord diagram, frets counted from the nut: string 5 fret 3, string 4 fret 2, string 3 open, string 2 fret 1, string 1 open"><line class="nut" x1="34" y1="44" x2="134" y2="44"/><line class="fret" x1="34" y1="76" x2="134" y2="76"/><line class="fret" x1="34" y1="108" x2="134" y2="108"/><line class="fret" x1="34" y1="140" x2="134" y2="140"/><line class="fret" x1="34" y1="172" x2="134" y2="172"/><line class="string string-off" x1="34" y1="44" x2="34" y2="172" stroke-width="2.2"/><line class="string" x1="54" y1="44" x2="54" y2="172" stroke-width="1.9"/><line class="string" x1="74" y1="44" x2="74" y2="172" stroke-width="1.6"/><line class="string" x1="94" y1="44" x2="94" y2="172" stroke-width="1.3"/><line class="string" x1="114" y1="44" x2="114" y2="172" stroke-width="1.1"/><line class="string" x1="134" y1="44" x2="134" y2="172" stroke-width="1.0"/><text class="capolab" x="26" y="47">nut</text><text class="mk" x="34" y="35">×</text><circle class="openring" cx="94" cy="30" r="4.5"/><circle class="openring" cx="134" cy="30" r="4.5"/><circle class="dot" cx="54" cy="124" r="8.5"/><text class="fn" x="54" y="127.8"></text><circle class="dot" cx="74" cy="92" r="8.5"/><text class="fn" x="74" y="95.8"></text><circle class="dot" cx="114" cy="60" r="8.5"/><text class="fn" x="114" y="63.8"></text></svg><samp>x32010</samp></figure><figure><figcaption>Am</figcaption><svg class="chordbox" viewBox="0 0 150 200" role="img" aria-label="Am chord diagram, frets counted from the nut: string 5 open, string 4 fret 2, string 3 fret 2, string 2 fret 1, string 1 open"><line class="nut" x1="34" y1="44" x2="134" y2="44"/><line class="fret" x1="34" y1="76" x2="134" y2="76"/><line class="fret" x1="34" y1="108" x2="134" y2="108"/><line class="fret" x1="34" y1="140" x2="134" y2="140"/><line class="fret" x1="34" y1="172" x2="134" y2="172"/><line class="string string-off" x1="34" y1="44" x2="34" y2="172" stroke-width="2.2"/><line class="string" x1="54" y1="44" x2="54" y2="172" stroke-width="1.9"/><line class="string" x1="74" y1="44" x2="74" y2="172" stroke-width="1.6"/><line class="string" x1="94" y1="44" x2="94" y2="172" stroke-width="1.3"/><line class="string" x1="114" y1="44" x2="114" y2="172" stroke-width="1.1"/><line class="string" x1="134" y1="44" x2="134" y2="172" stroke-width="1.0"/><text class="capolab" x="26" y="47">nut</text><text class="mk" x="34" y="35">×</text><circle class="openring" cx="54" cy="30" r="4.5"/><circle class="openring" cx="134" cy="30" r="4.5"/><circle class="dot" cx="74" cy="92" r="8.5"/><text class="fn" x="74" y="95.8"></text><circle class="dot" cx="94" cy="92" r="8.5"/><text class="fn" x="94" y="95.8"></text><circle class="dot" cx="114" cy="60" r="8.5"/><text class="fn" x="114" y="63.8"></text></svg><samp>x02210</samp></figure><figure><figcaption>Em</figcaption><svg class="chordbox" viewBox="0 0 150 200" role="img" aria-label="Em chord diagram, frets counted from the nut: string 6 open, string 5 fret 2, string 4 fret 2, string 3 open, string 2 open, string 1 open"><line class="nut" x1="34" y1="44" x2="134" y2="44"/><line class="fret" x1="34" y1="76" x2="134" y2="76"/><line class="fret" x1="34" y1="108" x2="134" y2="108"/><line class="fret" x1="34" y1="140" x2="134" y2="140"/><line class="fret" x1="34" y1="172" x2="134" y2="172"/><line class="string" x1="34" y1="44" x2="34" y2="172" stroke-width="2.2"/><line class="string" x1="54" y1="44" x2="54" y2="172" stroke-width="1.9"/><line class="string" x1="74" y1="44" x2="74" y2="172" stroke-width="1.6"/><line class="string" x1="94" y1="44" x2="94" y2="172" stroke-width="1.3"/><line class="string" x1="114" y1="44" x2="114" y2="172" stroke-width="1.1"/><line class="string" x1="134" y1="44" x2="134" y2="172" stroke-width="1.0"/><text class="capolab" x="26" y="47">nut</text><circle class="openring" cx="34" cy="30" r="4.5"/><circle class="openring" cx="94" cy="30" r="4.5"/><circle class="openring" cx="114" cy="30" r="4.5"/><circle class="openring" cx="134" cy="30" r="4.5"/><circle class="dot" cx="54" cy="92" r="8.5"/><text class="fn" x="54" y="95.8"></text><circle class="dot" cx="74" cy="92" r="8.5"/><text class="fn" x="74" y="95.8"></text></svg><samp>022000</samp></figure><figure><figcaption>A</figcaption><svg class="chordbox" viewBox="0 0 150 200" role="img" aria-label="A chord diagram, frets counted from the nut: string 5 open, string 4 fret 2, string 3 fret 2, string 2 fret 2, string 1 open"><line class="nut" x1="34" y1="44" x2="134" y2="44"/><line class="fret" x1="34" y1="76" x2="134" y2="76"/><line class="fret" x1="34" y1="108" x2="134" y2="108"/><line class="fret" x1="34" y1="140" x2="134" y2="140"/><line class="fret" x1="34" y1="172" x2="134" y2="172"/><line class="string string-off" x1="34" y1="44" x2="34" y2="172" stroke-width="2.2"/><line class="string" x1="54" y1="44" x2="54" y2="172" stroke-width="1.9"/><line class="string" x1="74" y1="44" x2="74" y2="172" stroke-width="1.6"/><line class="string" x1="94" y1="44" x2="94" y2="172" stroke-width="1.3"/><line class="string" x1="114" y1="44" x2="114" y2="172" stroke-width="1.1"/><line class="string" x1="134" y1="44" x2="134" y2="172" stroke-width="1.0"/><text class="capolab" x="26" y="47">nut</text><text class="mk" x="34" y="35">×</text><circle class="openring" cx="54" cy="30" r="4.5"/><circle class="openring" cx="134" cy="30" r="4.5"/><circle class="dot" cx="74" cy="92" r="8.5"/><text class="fn" x="74" y="95.8"></text><circle class="dot" cx="94" cy="92" r="8.5"/><text class="fn" x="94" y="95.8"></text><circle class="dot" cx="114" cy="92" r="8.5"/><text class="fn" x="114" y="95.8"></text></svg><samp>x02220</samp></figure><figure><figcaption>Bm</figcaption><svg class="chordbox" viewBox="0 0 150 200" role="img" aria-label="Bm chord diagram, frets counted from the nut: string 5 fret 2, string 4 fret 4, string 3 fret 4, string 2 fret 3, string 1 fret 2"><line class="nut" x1="34" y1="44" x2="134" y2="44"/><line class="fret" x1="34" y1="76" x2="134" y2="76"/><line class="fret" x1="34" y1="108" x2="134" y2="108"/><line class="fret" x1="34" y1="140" x2="134" y2="140"/><line class="fret" x1="34" y1="172" x2="134" y2="172"/><line class="string string-off" x1="34" y1="44" x2="34" y2="172" stroke-width="2.2"/><line class="string" x1="54" y1="44" x2="54" y2="172" stroke-width="1.9"/><line class="string" x1="74" y1="44" x2="74" y2="172" stroke-width="1.6"/><line class="string" x1="94" y1="44" x2="94" y2="172" stroke-width="1.3"/><line class="string" x1="114" y1="44" x2="114" y2="172" stroke-width="1.1"/><line class="string" x1="134" y1="44" x2="134" y2="172" stroke-width="1.0"/><text class="capolab" x="26" y="47">nut</text><text class="mk" x="34" y="35">×</text><rect class="dot" x="45.5" y="83.5" width="97" height="17" rx="8.5"/><text class="fn" x="94.0" y="95.8"></text><circle class="dot" cx="74" cy="156" r="8.5"/><text class="fn" x="74" y="159.8"></text><circle class="dot" cx="94" cy="156" r="8.5"/><text class="fn" x="94" y="159.8"></text><circle class="dot" cx="114" cy="124" r="8.5"/><text class="fn" x="114" y="127.8"></text></svg><samp>x24432</samp></figure></div><p>Read from low E to high e. ○ is open, × is muted, and the bar on Bm holds fret 2.</p></details>
+<details class="reference" id="song-form" open><summary>Song sections</summary><nav class="form-links" aria-label="Song sections"><a href="#intro">Intro</a><a href="#verse-1">Verse 1</a><a href="#break">Break</a><a href="#verse-2">Verse 2</a><a href="#pre-chorus">Pre-chorus</a><a href="#chorus">Chorus</a><a href="#post-chorus">Post-chorus</a><a href="#bridge">Bridge</a><a href="#final-chorus">Final chorus</a><a href="#final-post">Final post-chorus</a></nav></details>
+</div></aside>
+<div class="practice" role="region" aria-label="Song chart and practice examples">
+<p class="player-note">Play the picking and strumming examples, or tap a bar to loop it.</p>
+<div class="controls" role="group" aria-label="Practice player">
+    <div class="transport">
+      <button type="button" class="go" id="go" aria-keyshortcuts="Space"><svg class="ico ico-play" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3.5 21 12 6 20.5z"/></svg><svg class="ico ico-pause" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 4h3v16H7zM15 4h3v16h-3z"/></svg><span id="go-text">Play</span></button>
+      <button type="button" class="restart" id="restart" aria-label="Restart loop" title="Restart loop"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 4v16M20 4 7 12l13 8z"/></svg></button>
+      <span class="position" id="position">Bar 01 / 19</span>
+      <details class="settings-menu"><summary id="settings-toggle" aria-label="Tempo and playback settings"><span id="tempo-summary">97 bpm</span><svg class="ico " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 7h3m6 0h9M3 17h9m6 0h3"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></svg></summary>
+        <div class="popup settings" id="settings">
+          <label class="tempo"><span>Tempo</span><output id="tempo-out" for="tempo">97 bpm</output><input type="range" id="tempo" min="40" max="130" value="97"></label>
+          <label class="check"><input type="checkbox" id="click" checked> Metronome</label>
+          <label class="check"><input type="checkbox" id="count-in" checked> Four-click count-in</label>
+          <label>Practice loop <select id="loop"><option value="1-19">All written examples</option><option value="1-6" data-anchor="section-1">Intro · 01–06</option><option value="7-10" data-anchor="section-7">Verse 1 · 07–10</option><option value="11-12" data-anchor="section-11">Break · 11–12</option><option value="13-16" data-anchor="section-13">Pre-chorus · 13–16</option><option value="17-18" data-anchor="section-17">Chorus · 17–18</option><option value="19-19" data-anchor="section-19">Bridge · 19</option></select></label>
+        </div>
+      </details>
+    </div>
+    <div class="loop-row">
+      <span class="loop-badge"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 3-3 3 3 3M2 6h12a4 4 0 0 1 4 4v2m1 9 3-3-3-3m3 3H10a4 4 0 0 1-4-4v-2"/></svg><span id="range-name">Whole score</span></span>
+      <button type="button" class="ink-link" id="select-bars" aria-pressed="false">Mark phrase</button>
+      <button type="button" class="ink-link" id="clear-loop" hidden>Clear</button>
+      <details class="sections-menu"><summary aria-label="Jump to a section"><span>Sections</span><svg class="ico ico-sections" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 6h17M3 12h11M3 18h7"/></svg>
+        <svg class="ico chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <div class="popup contents"><button type="button" data-jump="section-1"><span>Intro</span><small>01–06</small></button><button type="button" data-jump="section-7"><span>Verse 1</span><small>07–10</small></button><button type="button" data-jump="section-11"><span>Break</span><small>11–12</small></button><button type="button" data-jump="section-13"><span>Pre-chorus</span><small>13–16</small></button><button type="button" data-jump="section-17"><span>Chorus</span><small>17–18</small></button><button type="button" data-jump="section-19"><span>Bridge</span><small>19</small></button></div>
+      </details>
+    </div>
+    <p class="selection-status" id="selection-status" role="status"></p>
+  </div>
+<section class="passage" id="intro" aria-label="Intro"><div class="passage-head"><h2 id="section-1">Intro</h2><button type="button" class="section-loop" data-loop="1-6" aria-label="Loop Intro"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 3-3 3 3 3M2 6h12a4 4 0 0 1 4 4v2m1 9 3-3-3-3m3 3H10a4 4 0 0 1-4-4v-2"/></svg>01–06</button></div><p class="direction">Let the last G of the opening figure ring through the next bar. In bar 4, hammer on to fret 2 and pull off to the open high e.</p><div class="tab"><button type="button" class="bar" data-bar="0" aria-pressed="false" aria-label="Loop bar 1" aria-describedby="bar-words-0"><svg width="100%" height="155" data-width="384" aria-hidden="true" focusable="false"><line class="guide" x1="7.812%" y1="33" x2="7.812%" y2="120"/><line class="guide" x1="30.273%" y1="33" x2="30.273%" y2="120"/><line class="guide" x1="52.734%" y1="33" x2="52.734%" y2="120"/><line class="guide" x1="75.195%" y1="33" x2="75.195%" y2="120"/><line class="sl" x1="15" y1="40" x2="100%" y2="40"/><text class="slab" x="2" y="43">e</text><line class="sl" x1="15" y1="53" x2="100%" y2="53"/><text class="slab" x="2" y="56">B</text><line class="sl" x1="15" y1="66" x2="100%" y2="66"/><text class="slab" x="2" y="69">G</text><line class="sl" x1="15" y1="79" x2="100%" y2="79"/><text class="slab" x="2" y="82">D</text><line class="sl" x1="15" y1="92" x2="100%" y2="92"/><text class="slab" x="2" y="95">A</text><line class="sl" x1="15" y1="105" x2="100%" y2="105"/><text class="slab" x="2" y="108">E</text><text class="bn" x="99%" y="15" text-anchor="end">01</text><text class="ch" x="2" y="15">Em7</text><text class="ch" x="52.734%" y="15">D/F♯</text><text class="ch" x="86.427%" y="15">G</text><line class="cursor" x1="7.812%" y1="33" x2="7.812%" y2="111"/><g class="step" data-step="0"><rect class="rhythm-block" x="7.812%" y="141" width="10.448%" height="7" rx="2"/><text class="fr" x="7.812%" y="109">0</text></g><g class="step" data-step="1"><rect class="rhythm-block" x="19.042%" y="141" width="10.451%" height="7" rx="2"/><text class="fr" x="19.042%" y="83">2</text></g><g class="step" data-step="2"><rect class="rhythm-block" x="30.273%" y="141" width="10.451%" height="7" rx="2"/><text class="fr" x="30.273%" y="57">3</text></g><g class="step" data-step="3"><rect class="rhythm-block" x="41.505%" y="141" width="10.448%" height="7" rx="2"/><text class="fr" x="41.505%" y="70">0</text></g><g class="step" data-step="4"><rect class="rhythm-block" x="52.734%" y="141" width="10.448%" height="7" rx="2"/><text class="fr" x="52.734%" y="109">2</text></g><g class="step" data-step="5"><rect class="rhythm-block" x="63.964%" y="141" width="21.682%" height="7" rx="2"/><text class="fr" x="63.964%" y="70">2</text><text class="fr" x="63.964%" y="57">3</text></g><g class="step" data-step="6"><rect class="rhythm-block" x="86.427%" y="141" width="10.448%" height="7" rx="2"/><text class="fr" x="86.427%" y="109">3</text><text class="fr" x="86.427%" y="70">0</text><text class="fr" x="86.427%" y="57">3</text></g><text class="cnt hit" x="7.812%" y="133">1</text><text class="cnt hit" x="19.042%" y="133">&amp;</text><text class="cnt hit" x="30.273%" y="133">2</text><text class="cnt hit" x="41.505%" y="133">&amp;</text><text class="cnt hit" x="52.734%" y="133">3</text><text class="cnt hit" x="63.964%" y="133">&amp;</text><text class="cnt" x="75.195%" y="133">4</text><text class="cnt hit" x="86.427%" y="133">&amp;</text></svg><span class="sr" id="bar-words-0">Bar 1. Em7. D/F# on beat 3. G on the and of 4. Beat 1, low E string open. The and of 1, D string fret 2. Beat 2, B string fret 3. The and of 2, G string open. Beat 3, low E string fret 2. The and of 3, G string fret 2 with B string fret 3. The and of 4, low E string fret 3 with G string open with B string fret 3.</span></button><button type="button" class="bar" data-bar="1" aria-pressed="false" aria-label="Loop bar 2" aria-describedby="bar-words-1"><svg width="100%" height="155" data-width="384" aria-hidden="true" focusable="false"><line class="guide" x1="7.812%" y1="33" x2="7.812%" y2="120"/><line class="guide" x1="30.273%" y1="33" x2="30.273%" y2="120"/><line class="guide" x1="52.734%" y1="33" x2="52.734%" y2="120"/><line class="guide" x1="75.195%" y1="33" x2="75.195%" y2="120"/><line class="sl" x1="15" y1="40" x2="100%" y2="40"/><text class="slab" x="2" y="43">e</text><line class="sl" x1="15" y1="53" x2="100%" y2="53"/><text class="slab" x="2" y="56">B</text><line class="sl" x1="15" y1="66" x2="100%" y2="66"/><text class="slab" x="2" y="69">G</text><line class="sl" x1="15" y1="79" x2="100%" y2="79"/><text class="slab" x="2" y="82">D</text><line class="sl" x1="15" y1="92" x2="100%" y2="92"/><text class="slab" x="2" y="95">A</text><line class="sl" x1="15" y1="105" x2="100%" y2="105"/><text class="slab" x="2" y="108">E</text><text class="bn" x="99%" y="15" text-anchor="end">02</text><text class="ch" x="2" y="15">G</text><line class="cursor" x1="7.812%" y1="33" x2="7.812%" y2="111"/><g class="step" data-step="0"><rect class="rhythm-block" x="7.812%" y="141" width="89.062%" height="7" rx="2"/><text class="fr" x="7.812%" y="109">(3)</text><text class="fr" x="7.812%" y="70">(0)</text><text class="fr" x="7.812%" y="57">(3)</text></g><text class="cnt" x="7.812%" y="133">1</text><text class="cnt" x="19.043%" y="133">&amp;</text><text class="cnt" x="30.273%" y="133">2</text><text class="cnt" x="41.504%" y="133">&amp;</text><text class="cnt" x="52.734%" y="133">3</text><text class="cnt" x="63.965%" y="133">&amp;</text><text class="cnt" x="75.195%" y="133">4</text><text class="cnt" x="86.426%" y="133">&amp;</text></svg><span class="sr" id="bar-words-1">Bar 2. G. Beat 1, hold low E string fret 3 and G string open and B string fret 3.</span></button><button type="button" class="bar" data-bar="2" aria-pressed="false" aria-label="Loop bar 3" aria-describedby="bar-words-2"><svg width="100%" height="155" data-width="384" aria-hidden="true" focusable="false"><line class="guide" x1="7.812%" y1="33" x2="7.812%" y2="120"/><line class="guide" x1="30.273%" y1="33" x2="30.273%" y2="120"/><line class="guide" x1="52.734%" y1="33" x2="52.734%" y2="120"/><line class="guide" x1="75.195%" y1="33" x2="75.195%" y2="120"/><line class="sl" x1="15" y1="40" x2="100%" y2="40"/><text class="slab" x="2" y="43">e</text><line class="sl" x1="15" y1="53" x2="100%" y2="53"/><text class="slab" x="2" y="56">B</text><line class="sl" x1="15" y1="66" x2="100%" y2="66"/><text class="slab" x="2" y="69">G</text><line class="sl" x1="15" y1="79" x2="100%" y2="79"/><text class="slab" x="2" y="82">D</text><line class="sl" x1="15" y1="92" x2="100%" y2="92"/><text class="slab" x="2" y="95">A</text><line class="sl" x1="15" y1="105" x2="100%" y2="105"/><text class="slab" x="2" y="108">E</text><text class="bn" x="99%" y="15" text-anchor="end">03</text><text class="ch" x="2" y="15">C</text><line class="cursor" x1="7.812%" y1="33" x2="7.812%" y2="111"/><g class="step" data-step="0"><rect class="rhythm-block" x="7.812%" y="141" width="10.448%" height="7" rx="2"/><text class="fr" x="7.812%" y="96">3</text></g><g class="step" data-step="1"><rect class="rhythm-block" x="19.042%" y="141" width="10.451%" height="7" rx="2"/><text class="fr" x="19.042%" y="83">2</text></g><g class="step" data-step="2"><rect class="rhythm-block" x="30.273%" y="141" width="10.451%" height="7" rx="2"/><text class="fr" x="30.273%" y="57">1</text></g><g class="step" data-step="3"><rect class="rhythm-block" x="41.505%" y="141" width="10.448%" height="7" rx="2"/><text class="fr" x="41.505%" y="57">3</text></g><g class="step" data-step="4"><rect class="rhythm-block" x="52.734%" y="141" width="10.448%" height="7" rx="2"/><text class="fr" x="52.734%" y="70">0</text></g><g class="step" data-step="5"><rect class="rhythm-block" x="63.964%" y="141" width="10.451%" height="7" rx="2"/><text class="fr" x="63.964%" y="96">3</text></g><g class="step" data-step="6"><rect class="rhythm-block" x="75.195%" y="141" width="10.451%" height="7" rx="2"/><text class="fr" x="75.195%" y="44">0</text></g><g class="step" data-step="7"><rect class="rhythm-block" x="86.427%" y="141" width="10.448%" height="7" rx="2"/><text class="fr" x="86.427%" y="57">3</text></g><text class="cnt hit" x="7.812%" y="133">1</text><text class="cnt hit" x="19.042%" y="133">&amp;</text><text class="cnt hit" x="30.273%" y="133">2</text><text class="cnt hit" x="41.505%" y="133">&amp;</text><text class="cnt hit" x="52.734%" y="133">3</text><text class="cnt hit" x="63.964%" y="133">&amp;</text><text class="cnt hit" x="75.195%" y="133">4</text><text class="cnt hit" x="86.427%" y="133">&amp;</text></svg><span class="sr" id="bar-words-2">Bar 3. C. Beat 1, A string fret 3. The and of 1, D string fret 2. Beat 2, B string fret 1. The and of 2, B string fret 3. Beat 3, G string open. The and of 3, A string fret 3. Beat 4, high E string open. The and of 4, B string fret 3.</span></button><button type="button" class="bar" data-bar="3" aria-pressed="false" aria-label="Loop bar 4" aria-describedby="bar-words-3"><svg width="100%" height="155" data-width="384" aria-hidden="true" focusable="false"><line class="guide" x1="7.812%" y1="33" x2="7.812%" y2="120"/><line class="guide" x1="29.134%" y1="33" x2="29.134%" y2="120"/><line class="guide" x1="50.456%" y1="33" x2="50.456%" y2="120"/><line class="guide" x1="76.336%" y1="33" x2="76.336%" y2="120"/><line class="sl" x1="15" y1="40" x2="100%" y2="40"/><text class="slab" x="2" y="43">e</text><line class="sl" x1="15" y1="53" x2="100%" y2="53"/><text class="slab" x="2" y="56">B</text><line class="sl" x1="15" y1="66" x2="100%" y2="66"/><text class="slab" x="2" y="69">G</text><line class="sl" x1="15" y1="79" x2="100%" y2="79"/><text class="slab" x="2" y="82">D</text><line class="sl" x1="15" y1="92" x2="100%" y2="92"/><text class="slab" x="2" y="95">A</text><line class="sl" x1="15" y1="105" x2="100%" y2="105"/><text class="slab" x="2" y="108">E</text><text class="bn" x="99%" y="15" text-anchor="end">04</text><text class="ch" x="2" y="15">G</text><text class="ch" x="39.794%" y="15">D</text><line class="cursor" x1="7.812%" y1="33" x2="7.812%" y2="111"/><g class="step" data-step="0"><rect class="rhythm-block" x="7.812%" y="141" width="9.880%" height="7" rx="2"/><text class="fr" x="7.812%" y="109">3</text></g><g class="step" data-step="1"><rect class="rhythm-block" x="18.474%" y="141" width="20.539%" height="7" rx="2"/><text class="fr" x="18.474%" y="70">0</text><text class="fr" x="18.474%" y="57">3</text></g><g class="step" data-step="2"><rect class="rhythm-block" x="39.794%" y="141" width="20.542%" height="7" rx="2"/><text class="fr" x="39.794%" y="83">0</text><text class="fr" x="39.794%" y="70">2</text><text class="fr" x="39.794%" y="57">3</text></g><g class="step" data-step="3"><rect class="rhythm-block" x="61.117%" y="141" width="4.547%" height="7" rx="2"/><text class="fr" x="61.117%" y="44">0</text></g><g class="step" data-step="4"><rect class="rhythm-block" x="66.445%" y="141" width="4.164%" height="7" rx="2"/><text class="fr" x="66.445%" y="44">2</text><svg x="61.378%" y="22" width="4.807%" height="11" viewBox="0 0 100 11" preserveAspectRatio="none"><path class="slur" vector-effect="non-scaling-stroke" d="M0 10 Q50 1 100 10"/></svg><text class="tech" x="63.781%" y="26">H</text></g><g class="step" data-step="5"><rect class="rhythm-block" x="71.391%" y="141" width="4.164%" height="7" rx="2"/><text class="fr" x="71.391%" y="44">0</text><svg x="66.706%" y="22" width="4.424%" height="11" viewBox="0 0 100 11" preserveAspectRatio="none"><path class="slur" vector-effect="non-scaling-stroke" d="M0 10 Q50 1 100 10"/></svg><text class="tech" x="68.918%" y="26">P</text></g><g class="step" data-step="6"><rect class="rhythm-block" x="76.336%" y="141" width="9.878%" height="7" rx="2"/><text class="fr" x="76.336%" y="57">3</text></g><g class="step" data-step="7"><rect class="rhythm-block" x="86.995%" y="141" width="9.880%" height="7" rx="2"/><text class="fr" x="86.995%" y="70">2</text></g><text class="cnt hit" x="7.812%" y="133">1</text><text class="cnt hit" x="18.474%" y="133">&amp;</text><text class="cnt" x="29.134%" y="133">2</text><text class="cnt hit" x="39.794%" y="133">&amp;</text><text class="cnt" x="50.456%" y="133">3</text><text class="cnt hit" x="61.117%" y="133">&amp;</text><text class="cnt hit" x="76.336%" y="133">4</text><text class="cnt hit" x="86.995%" y="133">&amp;</text></svg><span class="sr" id="bar-words-3">Bar 4. G. D on the and of 2. Beat 1, low E string fret 3. The and of 1, G string open with B string fret 3. The and of 2, D string open with G string fret 2 with B string fret 3. The and of 3, high E string open. The a of beat 3, high E string fret 2, hammer on. The last thirty-second of beat 3, high E string open, pull off. Beat 4, B string fret 3. The and of 4, G string fret 2.</span></button><button type="button" class="bar" data-bar="4" aria-pressed="false" aria-label="Loop bar 5" aria-describedby="bar-words-4"><svg width="100%" height="155" data-width="384" aria-hidden="true" focusable="false"><line class="guide" x1="7.812%" y1="33" x2="7.812%" y2="120"/><line class="guide" x1="30.273%" y1="33" x2="30.273%" y2="120"/><line class="guide" x1="52.734%" y1="33" x2="52.734%" y2="120"/><line class="guide" x1="75.195%" y1="33" x2="75.195%" y2="120"/><line class="sl" x1="15" y1="40" x2="100%" y2="40"/><text class="slab" x="2" y="43">e</text><line class="sl" x1="15" y1="53" x2="100%" y2="53"/><text class="slab" x="2" y="56">B</text><line class="sl" x1="15" y1="66" x2="100%" y2="66"/><text class="slab" x="2" y="69">G</text><line class="sl" x1="15" y1="79" x2="100%" y2="79"/><text class="slab" x="2" y="82">D</text><line class="sl" x1="15" y1="92" x2="100%" y2="92"/><text class="slab" x="2" y="95">A</text><line class="sl" x1="15" y1="105" x2="100%" y2="105"/><text class="slab" x="2" y="108">E</text><text class="bn" x="99%" y="15" text-anchor="end">05</text><text class="ch" x="2" y="15">Em7</text><text class="ch" x="52.734%" y="15">D/F♯</text><text class="ch" x="86.427%" y="15">G</text><line class="cursor" x1="7.812%" y1="33" x2="7.812%" y2="111"/><g class="step" data-step="0"><rect class="rhythm-block" x="7.812%" y="141" width="10.448%" height="7" rx="2"/><text class="fr" x="7.812%" y="109">0</text></g><g class="step" data-step="1"><rect class="rhythm-block" x="19.042%" y="141" width="10.451%" height="7" rx="2"/><text class="fr" x="19.042%" y="83">2</text></g><g class="step" data-step="2"><rect class="rhythm-block" x="30.273%" y="141" width="10.451%" height="7" rx="2"/><text class="fr" x="30.273%" y="57">3</text></g><g class="step" data-step="3"><rect class="rhythm-block" x="41.505%" y="141" width="10.448%" height="7" rx="2"/><text class="fr" x="41.505%" y="70">0</text></g><g class="step" data-step="4"><rect class="rhythm-block" x="52.734%" y="141" width="10.448%" height="7" rx="2"/><text class="fr" x="52.734%" y="109">2</text></g><g class="step" data-step="5"><rect class="rhythm-block" x="63.964%" y="141" width="21.682%" height="7" rx="2"/><text class="fr" x="63.964%" y="70">2</text><text class="fr" x="63.964%" y="57">3</text></g><g class="step" data-step="6"><rect class="rhythm-block" x="86.427%" y="141" width="10.448%" height="7" rx="2"/><text class="fr" x="86.427%" y="109">3</text><text class="fr" x="86.427%" y="70">0</text><text class="fr" x="86.427%" y="57">3</text></g><text class="cnt hit" x="7.812%" y="133">1</text><text class="cnt hit" x="19.042%" y="133">&amp;</text><text class="cnt hit" x="30.273%" y="133">2</text><text class="cnt hit" x="41.505%" y="133">&amp;</text><text class="cnt hit" x="52.734%" y="133">3</text><text class="cnt hit" x="63.964%" y="133">&amp;</text><text class="cnt" x="75.195%" y="133">4</text><text class="cnt hit" x="86.427%" y="133">&amp;</text></svg><span class="sr" id="bar-words-4">Bar 5. Em7. D/F# on beat 3. G on the and of 4. Beat 1, low E string open. The and of 1, D string fret 2. Beat 2, B string fret 3. The and of 2, G string open. Beat 3, low E string fret 2. The and of 3, G string fret 2 with B string fret 3. The and of 4, low E string fret 3 with G string open with B string fret 3.</span></button><button type="button" class="bar" data-bar="5" aria-pressed="false" aria-label="Loop bar 6" aria-describedby="bar-words-5"><svg width="100%" height="155" data-width="384" aria-hidden="true" focusable="false"><line class="guide" x1="7.812%" y1="33" x2="7.812%" y2="120"/><line class="guide" x1="30.273%" y1="33" x2="30.273%" y2="120"/><line class="guide" x1="52.734%" y1="33" x2="52.734%" y2="120"/><line class="guide" x1="75.195%" y1="33" x2="75.195%" y2="120"/><line class="sl" x1="15" y1="40" x2="100%" y2="40"/><text class="slab" x="2" y="43">e</text><line class="sl" x1="15" y1="53" x2="100%" y2="53"/><text class="slab" x="2" y="56">B</text><line class="sl" x1="15" y1="66" x2="100%" y2="66"/><text class="slab" x="2" y="69">G</text><line class="sl" x1="15" y1="79" x2="100%" y2="79"/><text class="slab" x="2" y="82">D</text><line class="sl" x1="15" y1="92" x2="100%" y2="92"/><text class="slab" x="2" y="95">A</text><line class="sl" x1="15" y1="105" x2="100%" y2="105"/><text class="slab" x="2" y="108">E</text><text class="bn" x="99%" y="15" text-anchor="end">06</text><text class="ch" x="2" y="15">G</text><line class="cursor" x1="7.812%" y1="33" x2="7.812%" y2="111"/><g class="step" data-step="0"><rect class="rhythm-block" x="7.812%" y="141" width="89.062%" height="7" rx="2"/><text class="fr" x="7.812%" y="109">(3)</text><text class="fr" x="7.812%" y="70">(0)</text><text class="fr" x="7.812%" y="57">(3)</text></g><text class="cnt" x="7.812%" y="133">1</text><text class="cnt" x="19.043%" y="133">&amp;</text><text class="cnt" x="30.273%" y="133">2</text><text class="cnt" x="41.504%" y="133">&amp;</text><text class="cnt" x="52.734%" y="133">3</text><text class="cnt" x="63.965%" y="133">&amp;</text><text class="cnt" x="75.195%" y="133">4</text><text class="cnt" x="86.426%" y="133">&amp;</text></svg><span class="sr" id="bar-words-5">Bar 6. G. Beat 1, hold low E string fret 3 and G string open and B string fret 3.</span></button></div></section><section class="passage" id="verse-1" aria-label="Verse 1"><div class="passage-head"><h2 id="section-7">Verse 1</h2><button type="button" class="section-loop" data-loop="7-10" aria-label="Loop Verse 1"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 3-3 3 3 3M2 6h12a4 4 0 0 1 4 4v2m1 9 3-3-3-3m3 3H10a4 4 0 0 1-4-4v-2"/></svg>07–10</button></div><div class="tab"><button type="button" class="bar" data-bar="6" aria-pressed="false" aria-label="Loop bar 7" aria-describedby="bar-words-6"><svg width="100%" height="155" data-width="384" aria-hidden="true" focusable="false"><line class="guide" x1="7.812%" y1="33" x2="7.812%" y2="120"/><line class="guide" x1="30.273%" y1="33" x2="30.273%" y2="120"/><line class="guide" x1="52.734%" y1="33" x2="52.734%" y2="120"/><line class="guide" x1="75.195%" y1="33" x2="75.195%" y2="120"/><line class="sl" x1="15" y1="40" x2="100%" y2="40"/><text class="slab" x="2" y="43">e</text><line class="sl" x1="15" y1="53" x2="100%" y2="53"/><text class="slab" x="2" y="56">B</text><line class="sl" x1="15" y1="66" x2="100%" y2="66"/><text class="slab" x="2" y="69">G</text><line class="sl" x1="15" y1="79" x2="100%" y2="79"/><text class="slab" x="2" y="82">D</text><line class="sl" x1="15" y1="92" x2="100%" y2="92"/><text class="slab" x="2" y="95">A</text><line class="sl" x1="15" y1="105" x2="100%" y2="105"/><text class="slab" x="2" y="108">E</text><text class="bn" x="99%" y="15" text-anchor="end">07</text><text class="ch" x="2" y="15">Em7</text><text class="ch" x="52.734%" y="15">D/F♯</text><text class="ch" x="86.427%" y="15">G</text><line class="cursor" x1="7.812%" y1="33" x2="7.812%" y2="111"/><g class="step" data-step="0"><rect class="rhythm-block" x="7.812%" y="141" width="10.448%" height="7" rx="2"/><text class="fr" x="7.812%" y="109">0</text></g><g class="step" data-step="1"><rect class="rhythm-block" x="19.042%" y="141" width="10.451%" height="7" rx="2"/><text class="fr" x="19.042%" y="83">2</text></g><g class="step" data-step="2"><rect class="rhythm-block" x="30.273%" y="141" width="10.451%" height="7" rx="2"/><text class="fr" x="30.273%" y="57">3</text></g><g class="step" data-step="3"><rect class="rhythm-block" x="41.505%" y="141" width="10.448%" height="7" rx="2"/><text class="fr" x="41.505%" y="70">0</text></g><g class="step" data-step="4"><rect class="rhythm-block" x="52.734%" y="141" width="10.448%" height="7" rx="2"/><text class="fr" x="52.734%" y="109">2</text></g><g class="step" data-step="5"><rect class="rhythm-block" x="63.964%" y="141" width="21.682%" height="7" rx="2"/><text class="fr" x="63.964%" y="70">2</text><text class="fr" x="63.964%" y="57">3</text></g><g class="step" data-step="6"><rect class="rhythm-block" x="86.427%" y="141" width="10.448%" height="7" rx="2"/><text class="fr" x="86.427%" y="109">3</text><text class="fr" x="86.427%" y="70">0</text><text class="fr" x="86.427%" y="57">3</text></g><text class="cnt hit" x="7.812%" y="133">1</text><text class="cnt hit" x="19.042%" y="133">&amp;</text><text class="cnt hit" x="30.273%" y="133">2</text><text class="cnt hit" x="41.505%" y="133">&amp;</text><text class="cnt hit" x="52.734%" y="133">3</text><text class="cnt hit" x="63.964%" y="133">&amp;</text><text class="cnt" x="75.195%" y="133">4</text><text class="cnt hit" x="86.427%" y="133">&amp;</text></svg><span class="sr" id="bar-words-6">Bar 7. Em7. D/F# on beat 3. G on the and of 4. Beat 1, low E string open. The and of 1, D string fret 2. Beat 2, B string fret 3. The and of 2, G string open. Beat 3, low E string fret 2. The and of 3, G string fret 2 with B string fret 3. The and of 4, low E string fret 3 with G string open with B string fret 3.</span></button><button type="button" class="bar" data-bar="7" aria-pressed="false" aria-label="Loop bar 8" aria-describedby="bar-words-7"><svg width="100%" height="155" data-width="384" aria-hidden="true" focusable="false"><line class="guide" x1="7.812%" y1="33" x2="7.812%" y2="120"/><line class="guide" x1="30.273%" y1="33" x2="30.273%" y2="120"/><line class="guide" x1="52.734%" y1="33" x2="52.734%" y2="120"/><line class="guide" x1="75.195%" y1="33" x2="75.195%" y2="120"/><line class="sl" x1="15" y1="40" x2="100%" y2="40"/><text class="slab" x="2" y="43">e</text><line class="sl" x1="15" y1="53" x2="100%" y2="53"/><text class="slab" x="2" y="56">B</text><line class="sl" x1="15" y1="66" x2="100%" y2="66"/><text class="slab" x="2" y="69">G</text><line class="sl" x1="15" y1="79" x2="100%" y2="79"/><text class="slab" x="2" y="82">D</text><line class="sl" x1="15" y1="92" x2="100%" y2="92"/><text class="slab" x="2" y="95">A</text><line class="sl" x1="15" y1="105" x2="100%" y2="105"/><text class="slab" x="2" y="108">E</text><text class="bn" x="99%" y="15" text-anchor="end">08</text><text class="ch" x="2" y="15">G</text><line class="cursor" x1="7.812%" y1="33" x2="7.812%" y2="111"/><g class="step" data-step="0"><rect class="rhythm-block" x="7.812%" y="141" width="89.062%" height="7" rx="2"/><text class="fr" x="7.812%" y="109">(3)</text><text class="fr" x="7.812%" y="70">(0)</text><text class="fr" x="7.812%" y="57">(3)</text></g><text class="cnt" x="7.812%" y="133">1</text><text class="cnt" x="19.043%" y="133">&amp;</text><text class="cnt" x="30.273%" y="133">2</text><text class="cnt" x="41.504%" y="133">&amp;</text><text class="cnt" x="52.734%" y="133">3</text><text class="cnt" x="63.965%" y="133">&amp;</text><text class="cnt" x="75.195%" y="133">4</text><text class="cnt" x="86.426%" y="133">&amp;</text></svg><span class="sr" id="bar-words-7">Bar 8. G. Beat 1, hold low E string fret 3 and G string open and B string fret 3.</span></button><button type="button" class="bar" data-bar="8" aria-pressed="false" aria-label="Loop bar 9" aria-describedby="bar-words-8"><svg width="100%" height="155" data-width="384" aria-hidden="true" focusable="false"><line class="guide" x1="7.812%" y1="33" x2="7.812%" y2="120"/><line class="guide" x1="30.273%" y1="33" x2="30.273%" y2="120"/><line class="guide" x1="52.734%" y1="33" x2="52.734%" y2="120"/><line class="guide" x1="75.195%" y1="33" x2="75.195%" y2="120"/><line class="sl" x1="15" y1="40" x2="100%" y2="40"/><text class="slab" x="2" y="43">e</text><line class="sl" x1="15" y1="53" x2="100%" y2="53"/><text class="slab" x="2" y="56">B</text><line class="sl" x1="15" y1="66" x2="100%" y2="66"/><text class="slab" x="2" y="69">G</text><line class="sl" x1="15" y1="79" x2="100%" y2="79"/><text class="slab" x="2" y="82">D</text><line class="sl" x1="15" y1="92" x2="100%" y2="92"/><text class="slab" x="2" y="95">A</text><line class="sl" x1="15" y1="105" x2="100%" y2="105"/><text class="slab" x="2" y="108">E</text><text class="bn" x="99%" y="15" text-anchor="end">09</text><text class="ch" x="2" y="15">C</text><line class="cursor" x1="7.812%" y1="33" x2="7.812%" y2="111"/><g class="step" data-step="0"><rect class="rhythm-block" x="7.812%" y="141" width="10.448%" height="7" rx="2"/><text class="fr" x="7.812%" y="96">3</text></g><g class="step" data-step="1"><rect class="rhythm-block" x="19.042%" y="141" width="10.451%" height="7" rx="2"/><text class="fr" x="19.042%" y="83">2</text></g><g class="step" data-step="2"><rect class="rhythm-block" x="30.273%" y="141" width="10.451%" height="7" rx="2"/><text class="fr" x="30.273%" y="57">1</text></g><g class="step" data-step="3"><rect class="rhythm-block" x="41.505%" y="141" width="10.448%" height="7" rx="2"/><text class="fr" x="41.505%" y="70">0</text></g><g class="step" data-step="4"><rect class="rhythm-block" x="52.734%" y="141" width="10.448%" height="7" rx="2"/><text class="fr" x="52.734%" y="83">2</text></g><g class="step" data-step="5"><rect class="rhythm-block" x="63.964%" y="141" width="10.451%" height="7" rx="2"/><text class="fr" x="63.964%" y="44">0</text></g><g class="step" data-step="6"><rect class="rhythm-block" x="75.195%" y="141" width="10.451%" height="7" rx="2"/><text class="fr" x="75.195%" y="57">1</text></g><g class="step" data-step="7"><rect class="rhythm-block" x="86.427%" y="141" width="10.448%" height="7" rx="2"/><text class="fr" x="86.427%" y="70">0</text></g><text class="cnt hit" x="7.812%" y="133">1</text><text class="cnt hit" x="19.042%" y="133">&amp;</text><text class="cnt hit" x="30.273%" y="133">2</text><text class="cnt hit" x="41.505%" y="133">&amp;</text><text class="cnt hit" x="52.734%" y="133">3</text><text class="cnt hit" x="63.964%" y="133">&amp;</text><text class="cnt hit" x="75.195%" y="133">4</text><text class="cnt hit" x="86.427%" y="133">&amp;</text></svg><span class="sr" id="bar-words-8">Bar 9. C. Beat 1, A string fret 3. The and of 1, D string fret 2. Beat 2, B string fret 1. The and of 2, G string open. Beat 3, D string fret 2. The and of 3, high E string open. Beat 4, B string fret 1. The and of 4, G string open.</span></button><button type="button" class="bar" data-bar="9" aria-pressed="false" aria-label="Loop bar 10" aria-describedby="bar-words-9"><svg width="100%" height="155" data-width="384" aria-hidden="true" focusable="false"><line class="guide" x1="7.812%" y1="33" x2="7.812%" y2="120"/><line class="guide" x1="30.273%" y1="33" x2="30.273%" y2="120"/><line class="guide" x1="52.735%" y1="33" x2="52.735%" y2="120"/><line class="guide" x1="75.196%" y1="33" x2="75.196%" y2="120"/><line class="sl" x1="15" y1="40" x2="100%" y2="40"/><text class="slab" x="2" y="43">e</text><line class="sl" x1="15" y1="53" x2="100%" y2="53"/><text class="slab" x="2" y="56">B</text><line class="sl" x1="15" y1="66" x2="100%" y2="66"/><text class="slab" x="2" y="69">G</text><line class="sl" x1="15" y1="79" x2="100%" y2="79"/><text class="slab" x="2" y="82">D</text><line class="sl" x1="15" y1="92" x2="100%" y2="92"/><text class="slab" x="2" y="95">A</text><line class="sl" x1="15" y1="105" x2="100%" y2="105"/><text class="slab" x="2" y="108">E</text><text class="bn" x="99%" y="15" text-anchor="end">10</text><text class="ch" x="2" y="15">G</text><text class="ch" x="41.505%" y="15">D</text><line class="cursor" x1="7.812%" y1="33" x2="7.812%" y2="111"/><g class="step" data-step="0"><rect class="rhythm-block" x="7.812%" y="141" width="10.448%" height="7" rx="2"/><text class="fr" x="7.812%" y="109">3</text></g><g class="step" data-step="1"><rect class="rhythm-block" x="19.042%" y="141" width="21.682%" height="7" rx="2"/><text class="fr" x="19.042%" y="70">0</text><text class="fr" x="19.042%" y="57">3</text></g><g class="step" data-step="2"><rect class="rhythm-block" x="41.505%" y="141" width="55.370%" height="7" rx="2"/><text class="fr" x="41.505%" y="83">0</text><text class="fr" x="41.505%" y="70">2</text><text class="fr" x="41.505%" y="57">3</text></g><text class="cnt hit" x="7.812%" y="133">1</text><text class="cnt hit" x="19.042%" y="133">&amp;</text><text class="cnt" x="30.273%" y="133">2</text><text class="cnt hit" x="41.505%" y="133">&amp;</text><text class="cnt" x="52.735%" y="133">3</text><text class="cnt" x="63.966%" y="133">&amp;</text><text class="cnt" x="75.196%" y="133">4</text><text class="cnt" x="86.426%" y="133">&amp;</text></svg><span class="sr" id="bar-words-9">Bar 10. G. D on the and of 2. Beat 1, low E string fret 3. The and of 1, G string open with B string fret 3. The and of 2, D string open with G string fret 2 with B string fret 3.</span></button></div><div class="stanza"><p class="vocal-line"><span class="word"><span class="syllable"><b class="change">Em7</b><span class="sung"></span></span></span> <span class="word"><span class="syllable"><span class="sung">Tell</span></span></span> <span class="word"><span class="syllable"><span class="sung">me</span></span></span> <span class="word"><span class="syllable"><b class="change">D/F#</b><span class="sung">something</span></span></span> <span class="word"><span class="syllable"><b class="change">G</b><span class="sung">girl...</span></span></span></p><p class="vocal-line"><span class="word"><span class="syllable"><b class="change">C</b><span class="sung"></span></span></span> <span class="word"><span class="syllable"><span class="sung">Are</span></span></span> <span class="word"><span class="syllable"><span class="sung">you</span></span></span> <span class="word"><span class="syllable"><span class="sung">happy</span></span></span> <span class="word"><span class="syllable"><span class="sung">in</span></span></span> <span class="word"><span class="syllable"><span class="sung">this</span></span></span> <span class="word"><span class="syllable"><b class="change">G</b><span class="sung">modern</span></span></span> <span class="word"><span class="syllable"><b class="change">D</b><span class="sung">world?</span></span></span></p><p class="vocal-line"><span class="word"><span class="syllable"><b class="change">Em7</b><span class="sung"></span></span></span> <span class="word"><span class="syllable"><span class="sung">Or</span></span></span> <span class="word"><span class="syllable"><span class="sung">do</span></span></span> <span class="word"><span class="syllable"><b class="change">D/F#</b><span class="sung">you</span></span></span> <span class="word"><span class="syllable"><span class="sung">need</span></span></span> <span class="word"><span class="syllable"><b class="change">G</b><span class="sung">more?</span></span></span></p><p class="vocal-line"><span class="word"><span class="syllable"><b class="change">C</b><span class="sung"></span></span></span> <span class="word"><span class="syllable"><span class="sung">Is</span></span></span> <span class="word"><span class="syllable"><span class="sung">there</span></span></span> <span class="word"><span class="syllable"><span class="sung">something</span></span></span> <span class="word"><span class="syllable"><span class="sung">else</span></span></span> <span class="word"><span class="syllable"><span class="sung">you’re</span></span></span> <span class="word"><span class="syllable"><b class="change">G</b><span class="sung">searching</span></span></span> <span class="word"><span class="syllable"><b class="change">D</b><span class="sung">for?</span></span></span></p></div><div class="stanza"><p class="vocal-line"><span class="word"><span class="syllable"><b class="change">Em7</b><span class="sung">I’m</span></span></span> <span class="word"><span class="syllable"><b class="change">D/F#</b><span class="sung">fall-</span></span><span class="syllable"><b class="change">G</b><span class="sung">in’</span></span></span></p><p class="vocal-line"><span class="word"><span class="syllable"><b class="change">C</b><span class="sung"></span></span></span> <span class="word"><span class="syllable"><span class="sung">In</span></span></span> <span class="word"><span class="syllable"><span class="sung">all</span></span></span> <span class="word"><span class="syllable"><span class="sung">the</span></span></span> <span class="word"><span class="syllable"><span class="sung">good</span></span></span> <span class="word"><span class="syllable"><span class="sung">times</span></span></span> <span class="word"><span class="syllable"><span class="sung">I</span></span></span> <span class="word"><span class="syllable"><b class="change">G</b><span class="sung">find</span></span></span> <span class="word"><span class="syllable"><span class="sung">my</span></span><span class="syllable"><b class="change">D</b><span class="sung">self</span></span></span> <span class="word"><span class="syllable"><span class="sung">longin’</span></span></span> <span class="word"><span class="syllable"><b class="change">Em7</b><span class="sung"></span></span></span> <span class="word"><span class="syllable"><b class="change">D/F#</b><span class="sung">for</span></span></span> <span class="word"><span class="syllable"><b class="change">G</b><span class="sung">change</span></span></span></p><p class="vocal-line"><span class="word"><span class="syllable"><b class="change">C</b><span class="sung"></span></span></span> <span class="word"><span class="syllable"><span class="sung">And</span></span></span> <span class="word"><span class="syllable"><span class="sung">in</span></span></span> <span class="word"><span class="syllable"><span class="sung">the</span></span></span> <span class="word"><span class="syllable"><span class="sung">bad</span></span></span> <span class="word"><span class="syllable"><span class="sung">times</span></span></span> <span class="word"><span class="syllable"><span class="sung">I</span></span></span> <span class="word"><span class="syllable"><b class="change">G</b><span class="sung">feel</span></span></span> <span class="word"><span class="syllable"><span class="sung">my</span></span><span class="syllable"><b class="change">D</b><span class="sung">self</span></span></span></p></div></section><section class="passage" id="break" aria-label="Break"><div class="passage-head"><h2 id="section-11">Break</h2><button type="button" class="section-loop" data-loop="11-12" aria-label="Loop Break"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 3-3 3 3 3M2 6h12a4 4 0 0 1 4 4v2m1 9 3-3-3-3m3 3H10a4 4 0 0 1-4-4v-2"/></svg>11–12</button></div><p class="direction">Play the two-bar figure twice.</p><div class="tab"><button type="button" class="bar" data-bar="10" aria-pressed="false" aria-label="Loop bar 11" aria-describedby="bar-words-10"><svg width="100%" height="155" data-width="384" aria-hidden="true" focusable="false"><line class="guide" x1="7.812%" y1="33" x2="7.812%" y2="120"/><line class="guide" x1="30.273%" y1="33" x2="30.273%" y2="120"/><line class="guide" x1="52.734%" y1="33" x2="52.734%" y2="120"/><line class="guide" x1="75.195%" y1="33" x2="75.195%" y2="120"/><line class="sl" x1="15" y1="40" x2="100%" y2="40"/><text class="slab" x="2" y="43">e</text><line class="sl" x1="15" y1="53" x2="100%" y2="53"/><text class="slab" x="2" y="56">B</text><line class="sl" x1="15" y1="66" x2="100%" y2="66"/><text class="slab" x="2" y="69">G</text><line class="sl" x1="15" y1="79" x2="100%" y2="79"/><text class="slab" x="2" y="82">D</text><line class="sl" x1="15" y1="92" x2="100%" y2="92"/><text class="slab" x="2" y="95">A</text><line class="sl" x1="15" y1="105" x2="100%" y2="105"/><text class="slab" x="2" y="108">E</text><text class="bn" x="99%" y="15" text-anchor="end">11</text><text class="ch" x="2" y="15">Em7</text><text class="ch" x="52.734%" y="15">D/F♯</text><text class="ch" x="86.427%" y="15">G</text><line class="cursor" x1="7.812%" y1="33" x2="7.812%" y2="111"/><g class="step" data-step="0"><rect class="rhythm-block" x="7.812%" y="141" width="10.448%" height="7" rx="2"/><text class="fr" x="7.812%" y="109">0</text></g><g class="step" data-step="1"><rect class="rhythm-block" x="19.042%" y="141" width="10.451%" height="7" rx="2"/><text class="fr" x="19.042%" y="83">2</text></g><g class="step" data-step="2"><rect class="rhythm-block" x="30.273%" y="141" width="10.451%" height="7" rx="2"/><text class="fr" x="30.273%" y="57">3</text></g><g class="step" data-step="3"><rect class="rhythm-block" x="41.505%" y="141" width="10.448%" height="7" rx="2"/><text class="fr" x="41.505%" y="70">0</text></g><g class="step" data-step="4"><rect class="rhythm-block" x="52.734%" y="141" width="10.448%" height="7" rx="2"/><text class="fr" x="52.734%" y="109">2</text></g><g class="step" data-step="5"><rect class="rhythm-block" x="63.964%" y="141" width="21.682%" height="7" rx="2"/><text class="fr" x="63.964%" y="70">2</text><text class="fr" x="63.964%" y="57">3</text></g><g class="step" data-step="6"><rect class="rhythm-block" x="86.427%" y="141" width="10.448%" height="7" rx="2"/><text class="fr" x="86.427%" y="109">3</text><text class="fr" x="86.427%" y="70">0</text><text class="fr" x="86.427%" y="57">3</text></g><text class="cnt hit" x="7.812%" y="133">1</text><text class="cnt hit" x="19.042%" y="133">&amp;</text><text class="cnt hit" x="30.273%" y="133">2</text><text class="cnt hit" x="41.505%" y="133">&amp;</text><text class="cnt hit" x="52.734%" y="133">3</text><text class="cnt hit" x="63.964%" y="133">&amp;</text><text class="cnt" x="75.195%" y="133">4</text><text class="cnt hit" x="86.427%" y="133">&amp;</text></svg><span class="sr" id="bar-words-10">Bar 11. Em7. D/F# on beat 3. G on the and of 4. Beat 1, low E string open. The and of 1, D string fret 2. Beat 2, B string fret 3. The and of 2, G string open. Beat 3, low E string fret 2. The and of 3, G string fret 2 with B string fret 3. The and of 4, low E string fret 3 with G string open with B string fret 3.</span></button><button type="button" class="bar" data-bar="11" aria-pressed="false" aria-label="Loop bar 12" aria-describedby="bar-words-11"><svg width="100%" height="155" data-width="384" aria-hidden="true" focusable="false"><line class="guide" x1="7.812%" y1="33" x2="7.812%" y2="120"/><line class="guide" x1="30.273%" y1="33" x2="30.273%" y2="120"/><line class="guide" x1="52.734%" y1="33" x2="52.734%" y2="120"/><line class="guide" x1="75.195%" y1="33" x2="75.195%" y2="120"/><line class="sl" x1="15" y1="40" x2="100%" y2="40"/><text class="slab" x="2" y="43">e</text><line class="sl" x1="15" y1="53" x2="100%" y2="53"/><text class="slab" x="2" y="56">B</text><line class="sl" x1="15" y1="66" x2="100%" y2="66"/><text class="slab" x="2" y="69">G</text><line class="sl" x1="15" y1="79" x2="100%" y2="79"/><text class="slab" x="2" y="82">D</text><line class="sl" x1="15" y1="92" x2="100%" y2="92"/><text class="slab" x="2" y="95">A</text><line class="sl" x1="15" y1="105" x2="100%" y2="105"/><text class="slab" x="2" y="108">E</text><text class="bn" x="99%" y="15" text-anchor="end">12</text><text class="ch" x="2" y="15">G</text><line class="cursor" x1="7.812%" y1="33" x2="7.812%" y2="111"/><g class="step" data-step="0"><rect class="rhythm-block" x="7.812%" y="141" width="89.062%" height="7" rx="2"/><text class="fr" x="7.812%" y="109">(3)</text><text class="fr" x="7.812%" y="70">(0)</text><text class="fr" x="7.812%" y="57">(3)</text></g><text class="cnt" x="7.812%" y="133">1</text><text class="cnt" x="19.043%" y="133">&amp;</text><text class="cnt" x="30.273%" y="133">2</text><text class="cnt" x="41.504%" y="133">&amp;</text><text class="cnt" x="52.734%" y="133">3</text><text class="cnt" x="63.965%" y="133">&amp;</text><text class="cnt" x="75.195%" y="133">4</text><text class="cnt" x="86.426%" y="133">&amp;</text></svg><span class="sr" id="bar-words-11">Bar 12. G. Beat 1, hold low E string fret 3 and G string open and B string fret 3.</span></button></div></section><section class="passage" id="verse-2" aria-label="Verse 2"><div class="passage-head"><h2>Verse 2</h2></div><p class="direction">Use the <a href="#verse-1">Verse 1 picking pattern</a>.</p><div class="stanza"><p class="vocal-line"><span class="word"><span class="syllable"><b class="change">Em7</b><span class="sung"></span></span></span> <span class="word"><span class="syllable"><span class="sung">Tell</span></span></span> <span class="word"><span class="syllable"><span class="sung">me</span></span></span> <span class="word"><span class="syllable"><b class="change">D/F#</b><span class="sung">something</span></span></span> <span class="word"><span class="syllable"><b class="change">G</b><span class="sung">boy...</span></span></span></p><p class="vocal-line"><span class="word"><span class="syllable"><b class="change">C</b><span class="sung"></span></span></span> <span class="word"><span class="syllable"><span class="sung">Aren’t</span></span></span> <span class="word"><span class="syllable"><span class="sung">you</span></span></span> <span class="word"><span class="syllable"><span class="sung">tired</span></span></span> <span class="word"><span class="syllable"><span class="sung">trying</span></span></span> <span class="word"><span class="syllable"><b class="change">G</b><span class="sung">fill</span></span></span> <span class="word"><span class="syllable"><span class="sung">that</span></span></span> <span class="word"><span class="syllable"><b class="change">D</b><span class="sung">void</span></span></span></p><p class="vocal-line"><span class="word"><span class="syllable"><b class="change">Em7</b><span class="sung"></span></span></span> <span class="word"><span class="syllable"><span class="sung">Or</span></span></span> <span class="word"><span class="syllable"><span class="sung">do</span></span></span> <span class="word"><span class="syllable"><b class="change">D/F#</b><span class="sung">you</span></span></span> <span class="word"><span class="syllable"><span class="sung">need</span></span></span> <span class="word"><span class="syllable"><b class="change">G</b><span class="sung">more?</span></span></span></p><p class="vocal-line"><span class="word"><span class="syllable"><b class="change">C</b><span class="sung"></span></span></span> <span class="word"><span class="syllable"><span class="sung">Ain’t</span></span></span> <span class="word"><span class="syllable"><span class="sung">it</span></span></span> <span class="word"><span class="syllable"><span class="sung">hard</span></span></span> <span class="word"><span class="syllable"><span class="sung">keeping</span></span></span> <span class="word"><span class="syllable"><span class="sung">it</span></span></span> <span class="word"><span class="syllable"><b class="change">G</b><span class="sung">so</span></span></span> <span class="word"><span class="syllable"><b class="change">D</b><span class="sung">hardcore</span></span></span></p></div></section><section class="passage" id="pre-chorus" aria-label="Pre-chorus"><div class="passage-head"><h2 id="section-13">Pre-chorus</h2><button type="button" class="section-loop" data-loop="13-16" aria-label="Loop Pre-chorus"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 3-3 3 3 3M2 6h12a4 4 0 0 1 4 4v2m1 9 3-3-3-3m3 3H10a4 4 0 0 1-4-4v-2"/></svg>13–16</button></div><p class="direction">Play twice. In the last bar, pinch the G notes together on beat 1 and change to D on beat 3.</p><div class="tab"><button type="button" class="bar" data-bar="12" aria-pressed="false" aria-label="Loop bar 13" aria-describedby="bar-words-12"><svg width="100%" height="155" data-width="384" aria-hidden="true" focusable="false"><line class="guide" x1="7.812%" y1="33" x2="7.812%" y2="120"/><line class="guide" x1="30.273%" y1="33" x2="30.273%" y2="120"/><line class="guide" x1="52.734%" y1="33" x2="52.734%" y2="120"/><line class="guide" x1="75.195%" y1="33" x2="75.195%" y2="120"/><line class="sl" x1="15" y1="40" x2="100%" y2="40"/><text class="slab" x="2" y="43">e</text><line class="sl" x1="15" y1="53" x2="100%" y2="53"/><text class="slab" x="2" y="56">B</text><line class="sl" x1="15" y1="66" x2="100%" y2="66"/><text class="slab" x="2" y="69">G</text><line class="sl" x1="15" y1="79" x2="100%" y2="79"/><text class="slab" x="2" y="82">D</text><line class="sl" x1="15" y1="92" x2="100%" y2="92"/><text class="slab" x="2" y="95">A</text><line class="sl" x1="15" y1="105" x2="100%" y2="105"/><text class="slab" x="2" y="108">E</text><text class="bn" x="99%" y="15" text-anchor="end">13</text><text class="ch" x="2" y="15">Em7</text><text class="ch" x="52.734%" y="15">D/F♯</text><text class="ch" x="86.427%" y="15">G</text><line class="cursor" x1="7.812%" y1="33" x2="7.812%" y2="111"/><g class="step" data-step="0"><rect class="rhythm-block" x="7.812%" y="141" width="10.448%" height="7" rx="2"/><text class="fr" x="7.812%" y="109">0</text></g><g class="step" data-step="1"><rect class="rhythm-block" x="19.042%" y="141" width="10.451%" height="7" rx="2"/><text class="fr" x="19.042%" y="83">2</text></g><g class="step" data-step="2"><rect class="rhythm-block" x="30.273%" y="141" width="10.451%" height="7" rx="2"/><text class="fr" x="30.273%" y="57">3</text></g><g class="step" data-step="3"><rect class="rhythm-block" x="41.505%" y="141" width="10.448%" height="7" rx="2"/><text class="fr" x="41.505%" y="70">0</text></g><g class="step" data-step="4"><rect class="rhythm-block" x="52.734%" y="141" width="10.448%" height="7" rx="2"/><text class="fr" x="52.734%" y="109">2</text></g><g class="step" data-step="5"><rect class="rhythm-block" x="63.964%" y="141" width="21.682%" height="7" rx="2"/><text class="fr" x="63.964%" y="70">2</text><text class="fr" x="63.964%" y="57">3</text></g><g class="step" data-step="6"><rect class="rhythm-block" x="86.427%" y="141" width="10.448%" height="7" rx="2"/><text class="fr" x="86.427%" y="109">3</text><text class="fr" x="86.427%" y="70">0</text><text class="fr" x="86.427%" y="57">3</text></g><text class="cnt hit" x="7.812%" y="133">1</text><text class="cnt hit" x="19.042%" y="133">&amp;</text><text class="cnt hit" x="30.273%" y="133">2</text><text class="cnt hit" x="41.505%" y="133">&amp;</text><text class="cnt hit" x="52.734%" y="133">3</text><text class="cnt hit" x="63.964%" y="133">&amp;</text><text class="cnt" x="75.195%" y="133">4</text><text class="cnt hit" x="86.427%" y="133">&amp;</text></svg><span class="sr" id="bar-words-12">Bar 13. Em7. D/F# on beat 3. G on the and of 4. Beat 1, low E string open. The and of 1, D string fret 2. Beat 2, B string fret 3. The and of 2, G string open. Beat 3, low E string fret 2. The and of 3, G string fret 2 with B string fret 3. The and of 4, low E string fret 3 with G string open with B string fret 3.</span></button><button type="button" class="bar" data-bar="13" aria-pressed="false" aria-label="Loop bar 14" aria-describedby="bar-words-13"><svg width="100%" height="155" data-width="384" aria-hidden="true" focusable="false"><line class="guide" x1="7.812%" y1="33" x2="7.812%" y2="120"/><line class="guide" x1="30.273%" y1="33" x2="30.273%" y2="120"/><line class="guide" x1="52.734%" y1="33" x2="52.734%" y2="120"/><line class="guide" x1="75.195%" y1="33" x2="75.195%" y2="120"/><line class="sl" x1="15" y1="40" x2="100%" y2="40"/><text class="slab" x="2" y="43">e</text><line class="sl" x1="15" y1="53" x2="100%" y2="53"/><text class="slab" x="2" y="56">B</text><line class="sl" x1="15" y1="66" x2="100%" y2="66"/><text class="slab" x="2" y="69">G</text><line class="sl" x1="15" y1="79" x2="100%" y2="79"/><text class="slab" x="2" y="82">D</text><line class="sl" x1="15" y1="92" x2="100%" y2="92"/><text class="slab" x="2" y="95">A</text><line class="sl" x1="15" y1="105" x2="100%" y2="105"/><text class="slab" x="2" y="108">E</text><text class="bn" x="99%" y="15" text-anchor="end">14</text><text class="ch" x="2" y="15">G</text><line class="cursor" x1="7.812%" y1="33" x2="7.812%" y2="111"/><g class="step" data-step="0"><rect class="rhythm-block" x="7.812%" y="141" width="89.062%" height="7" rx="2"/><text class="fr" x="7.812%" y="109">(3)</text><text class="fr" x="7.812%" y="70">(0)</text><text class="fr" x="7.812%" y="57">(3)</text></g><text class="cnt" x="7.812%" y="133">1</text><text class="cnt" x="19.043%" y="133">&amp;</text><text class="cnt" x="30.273%" y="133">2</text><text class="cnt" x="41.504%" y="133">&amp;</text><text class="cnt" x="52.734%" y="133">3</text><text class="cnt" x="63.965%" y="133">&amp;</text><text class="cnt" x="75.195%" y="133">4</text><text class="cnt" x="86.426%" y="133">&amp;</text></svg><span class="sr" id="bar-words-13">Bar 14. G. Beat 1, hold low E string fret 3 and G string open and B string fret 3.</span></button><button type="button" class="bar" data-bar="14" aria-pressed="false" aria-label="Loop bar 15" aria-describedby="bar-words-14"><svg width="100%" height="155" data-width="384" aria-hidden="true" focusable="false"><line class="guide" x1="7.812%" y1="33" x2="7.812%" y2="120"/><line class="guide" x1="30.273%" y1="33" x2="30.273%" y2="120"/><line class="guide" x1="52.734%" y1="33" x2="52.734%" y2="120"/><line class="guide" x1="75.195%" y1="33" x2="75.195%" y2="120"/><line class="sl" x1="15" y1="40" x2="100%" y2="40"/><text class="slab" x="2" y="43">e</text><line class="sl" x1="15" y1="53" x2="100%" y2="53"/><text class="slab" x="2" y="56">B</text><line class="sl" x1="15" y1="66" x2="100%" y2="66"/><text class="slab" x="2" y="69">G</text><line class="sl" x1="15" y1="79" x2="100%" y2="79"/><text class="slab" x="2" y="82">D</text><line class="sl" x1="15" y1="92" x2="100%" y2="92"/><text class="slab" x="2" y="95">A</text><line class="sl" x1="15" y1="105" x2="100%" y2="105"/><text class="slab" x="2" y="108">E</text><text class="bn" x="99%" y="15" text-anchor="end">15</text><text class="ch" x="2" y="15">C</text><line class="cursor" x1="7.812%" y1="33" x2="7.812%" y2="111"/><g class="step" data-step="0"><rect class="rhythm-block" x="7.812%" y="141" width="10.448%" height="7" rx="2"/><text class="fr" x="7.812%" y="96">3</text></g><g class="step" data-step="1"><rect class="rhythm-block" x="19.042%" y="141" width="10.451%" height="7" rx="2"/><text class="fr" x="19.042%" y="83">2</text></g><g class="step" data-step="2"><rect class="rhythm-block" x="30.273%" y="141" width="10.451%" height="7" rx="2"/><text class="fr" x="30.273%" y="57">1</text></g><g class="step" data-step="3"><rect class="rhythm-block" x="41.505%" y="141" width="10.448%" height="7" rx="2"/><text class="fr" x="41.505%" y="70">0</text></g><g class="step" data-step="4"><rect class="rhythm-block" x="52.734%" y="141" width="10.448%" height="7" rx="2"/><text class="fr" x="52.734%" y="83">2</text></g><g class="step" data-step="5"><rect class="rhythm-block" x="63.964%" y="141" width="10.451%" height="7" rx="2"/><text class="fr" x="63.964%" y="44">0</text></g><g class="step" data-step="6"><rect class="rhythm-block" x="75.195%" y="141" width="10.451%" height="7" rx="2"/><text class="fr" x="75.195%" y="57">1</text></g><g class="step" data-step="7"><rect class="rhythm-block" x="86.427%" y="141" width="10.448%" height="7" rx="2"/><text class="fr" x="86.427%" y="70">0</text></g><text class="cnt hit" x="7.812%" y="133">1</text><text class="cnt hit" x="19.042%" y="133">&amp;</text><text class="cnt hit" x="30.273%" y="133">2</text><text class="cnt hit" x="41.505%" y="133">&amp;</text><text class="cnt hit" x="52.734%" y="133">3</text><text class="cnt hit" x="63.964%" y="133">&amp;</text><text class="cnt hit" x="75.195%" y="133">4</text><text class="cnt hit" x="86.427%" y="133">&amp;</text></svg><span class="sr" id="bar-words-14">Bar 15. C. Beat 1, A string fret 3. The and of 1, D string fret 2. Beat 2, B string fret 1. The and of 2, G string open. Beat 3, D string fret 2. The and of 3, high E string open. Beat 4, B string fret 1. The and of 4, G string open.</span></button><button type="button" class="bar" data-bar="15" aria-pressed="false" aria-label="Loop bar 16" aria-describedby="bar-words-15"><svg width="100%" height="155" data-width="384" aria-hidden="true" focusable="false"><line class="guide" x1="7.812%" y1="33" x2="7.812%" y2="120"/><line class="guide" x1="30.273%" y1="33" x2="30.273%" y2="120"/><line class="guide" x1="52.734%" y1="33" x2="52.734%" y2="120"/><line class="guide" x1="75.195%" y1="33" x2="75.195%" y2="120"/><line class="sl" x1="15" y1="40" x2="100%" y2="40"/><text class="slab" x="2" y="43">e</text><line class="sl" x1="15" y1="53" x2="100%" y2="53"/><text class="slab" x="2" y="56">B</text><line class="sl" x1="15" y1="66" x2="100%" y2="66"/><text class="slab" x="2" y="69">G</text><line class="sl" x1="15" y1="79" x2="100%" y2="79"/><text class="slab" x="2" y="82">D</text><line class="sl" x1="15" y1="92" x2="100%" y2="92"/><text class="slab" x="2" y="95">A</text><line class="sl" x1="15" y1="105" x2="100%" y2="105"/><text class="slab" x="2" y="108">E</text><text class="bn" x="99%" y="15" text-anchor="end">16</text><text class="ch" x="2" y="15">G</text><text class="ch" x="52.734%" y="15">D</text><line class="cursor" x1="7.812%" y1="33" x2="7.812%" y2="111"/><g class="step" data-step="0"><rect class="rhythm-block" x="7.812%" y="141" width="44.141%" height="7" rx="2"/><text class="fr" x="7.812%" y="109">3</text><text class="fr" x="7.812%" y="70">0</text><text class="fr" x="7.812%" y="57">3</text></g><g class="step" data-step="1"><rect class="rhythm-block" x="52.734%" y="141" width="44.141%" height="7" rx="2"/><text class="fr" x="52.734%" y="83">0</text><text class="fr" x="52.734%" y="70">2</text><text class="fr" x="52.734%" y="57">3</text></g><text class="cnt hit" x="7.812%" y="133">1</text><text class="cnt" x="19.043%" y="133">&amp;</text><text class="cnt" x="30.273%" y="133">2</text><text class="cnt" x="41.504%" y="133">&amp;</text><text class="cnt hit" x="52.734%" y="133">3</text><text class="cnt" x="63.965%" y="133">&amp;</text><text class="cnt" x="75.195%" y="133">4</text><text class="cnt" x="86.426%" y="133">&amp;</text></svg><span class="sr" id="bar-words-15">Bar 16. G. D on beat 3. Beat 1, low E string fret 3 with G string open with B string fret 3. Beat 3, D string open with G string fret 2 with B string fret 3.</span></button></div><div class="stanza"><p class="vocal-line"><span class="word"><span class="syllable"><b class="change">Em7</b><span class="sung">I’m</span></span></span> <span class="word"><span class="syllable"><b class="change">D/F#</b><span class="sung">fall-</span></span><span class="syllable"><b class="change">G</b><span class="sung">ing</span></span></span></p><p class="vocal-line"><span class="word"><span class="syllable"><b class="change">C</b><span class="sung"></span></span></span> <span class="word"><span class="syllable"><span class="sung">In</span></span></span> <span class="word"><span class="syllable"><span class="sung">all</span></span></span> <span class="word"><span class="syllable"><span class="sung">the</span></span></span> <span class="word"><span class="syllable"><span class="sung">good</span></span></span> <span class="word"><span class="syllable"><span class="sung">times</span></span></span> <span class="word"><span class="syllable"><span class="sung">I</span></span></span> <span class="word"><span class="syllable"><b class="change">G</b><span class="sung">find</span></span></span> <span class="word"><span class="syllable"><span class="sung">my</span></span><span class="syllable"><b class="change">D</b><span class="sung">self</span></span></span> <span class="word"><span class="syllable"><span class="sung">longin’</span></span></span> <span class="word"><span class="syllable"><b class="change">Em7</b><span class="sung"></span></span></span> <span class="word"><span class="syllable"><b class="change">D/F#</b><span class="sung">for</span></span></span> <span class="word"><span class="syllable"><b class="change">G</b><span class="sung">change</span></span></span></p><p class="vocal-line"><span class="word"><span class="syllable"><b class="change">C</b><span class="sung"></span></span></span> <span class="word"><span class="syllable"><span class="sung">And</span></span></span> <span class="word"><span class="syllable"><span class="sung">in</span></span></span> <span class="word"><span class="syllable"><span class="sung">the</span></span></span> <span class="word"><span class="syllable"><span class="sung">bad</span></span></span> <span class="word"><span class="syllable"><span class="sung">times</span></span></span> <span class="word"><span class="syllable"><span class="sung">I</span></span></span> <span class="word"><span class="syllable"><b class="change">G</b><span class="sung">feel</span></span></span> <span class="word"><span class="syllable"><span class="sung">my</span></span><span class="syllable"><b class="change">D</b><span class="sung">self</span></span></span></p></div></section><section class="passage" id="chorus" aria-label="Chorus"><div class="passage-head"><h2 id="section-17">Chorus</h2><button type="button" class="section-loop" data-loop="17-18" aria-label="Loop Chorus"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 3-3 3 3 3M2 6h12a4 4 0 0 1 4 4v2m1 9 3-3-3-3m3 3H10a4 4 0 0 1-4-4v-2"/></svg>17–18</button></div><div class="progression" aria-label="Chord progression in bars"><span>Am</span><span>D</span><span>G · D</span><span>Em</span></div><p class="direction">Play this four-bar progression twice for the chorus and twice for the post-chorus. The arrows show suggested strokes. Change from G to D on the downstroke on beat 3.</p><div class="tab"><button class="bar strum-bar" data-bar="16" type="button" aria-pressed="false" aria-label="Loop Chorus strum, Am. 1 down, and skip, 2 down, and up, 3 skip, and up, 4 down, and up."><span class="strum-name">Chorus strum</span><svg class="rhythm" viewBox="0 0 384 89" data-width="384" aria-hidden="true"><line class="cursor" x1="0" x2="0" y1="7" y2="79"/><text class="shape-label" x="30.0" y="18">Am</text><line class="division" x1="15.0" x2="15.0" y1="29" y2="77"/><g class="step" data-step="0"><text class="stroke" x="30.0" y="55">↓</text></g><text class="subdivision" x="30.0" y="77">1</text><text class="skip" x="73.125" y="55">–</text><text class="subdivision" x="73.125" y="77">&</text><line class="division" x1="101.25" x2="101.25" y1="29" y2="77"/><g class="step" data-step="1"><text class="stroke" x="116.25" y="55">↓</text></g><text class="subdivision" x="116.25" y="77">2</text><g class="step" data-step="2"><text class="stroke" x="159.38" y="55">↑</text></g><text class="subdivision" x="159.38" y="77">&</text><line class="division" x1="187.5" x2="187.5" y1="29" y2="77"/><text class="skip" x="202.5" y="55">–</text><text class="subdivision" x="202.5" y="77">3</text><g class="step" data-step="3"><text class="stroke" x="245.62" y="55">↑</text></g><text class="subdivision" x="245.62" y="77">&</text><line class="division" x1="273.75" x2="273.75" y1="29" y2="77"/><g class="step" data-step="4"><text class="stroke" x="288.75" y="55">↓</text></g><text class="subdivision" x="288.75" y="77">4</text><g class="step" data-step="5"><text class="stroke" x="331.88" y="55">↑</text></g><text class="subdivision" x="331.88" y="77">&</text></svg></button><button class="bar strum-bar" data-bar="17" type="button" aria-pressed="false" aria-label="Loop G to D, G. 1 down, and skip, 2 down, and up, 3 down, and skip, 4 down, and up. Change to D on beat 3."><span class="strum-name">G to D</span><svg class="rhythm" viewBox="0 0 384 89" data-width="384" aria-hidden="true"><line class="cursor" x1="0" x2="0" y1="7" y2="79"/><text class="shape-label" x="30.0" y="18">G</text><line class="division" x1="15.0" x2="15.0" y1="29" y2="77"/><g class="step" data-step="0"><text class="stroke" x="30.0" y="55">↓</text></g><text class="subdivision" x="30.0" y="77">1</text><text class="skip" x="73.125" y="55">–</text><text class="subdivision" x="73.125" y="77">&</text><line class="division" x1="101.25" x2="101.25" y1="29" y2="77"/><g class="step" data-step="1"><text class="stroke" x="116.25" y="55">↓</text></g><text class="subdivision" x="116.25" y="77">2</text><g class="step" data-step="2"><text class="stroke" x="159.38" y="55">↑</text></g><text class="subdivision" x="159.38" y="77">&</text><text class="shape-label" x="202.5" y="18">D</text><line class="division" x1="187.5" x2="187.5" y1="29" y2="77"/><g class="step marked" data-step="3"><text class="stroke" x="202.5" y="55">↓</text></g><text class="subdivision" x="202.5" y="77">3</text><text class="skip" x="245.625" y="55">–</text><text class="subdivision" x="245.625" y="77">&</text><line class="division" x1="273.75" x2="273.75" y1="29" y2="77"/><g class="step" data-step="4"><text class="stroke" x="288.75" y="55">↓</text></g><text class="subdivision" x="288.75" y="77">4</text><g class="step" data-step="5"><text class="stroke" x="331.88" y="55">↑</text></g><text class="subdivision" x="331.88" y="77">&</text></svg></button></div><div class="stanza"><p class="vocal-line"><span class="word"><span class="syllable"><b class="change">Am</b><span class="sung">I’m</span></span></span> <span class="word"><span class="syllable"><span class="sung">off</span></span></span> <span class="word"><span class="syllable"><span class="sung">the</span></span></span> <span class="word"><span class="syllable"><span class="sung">deep</span></span></span> <span class="word"><span class="syllable"><span class="sung">end,</span></span></span> <span class="word"><span class="syllable"><b class="change">D</b><span class="sung">watch</span></span></span> <span class="word"><span class="syllable"><span class="sung">as</span></span></span> <span class="word"><span class="syllable"><span class="sung">I</span></span></span> <span class="word"><span class="syllable"><span class="sung">dive</span></span></span> <span class="word"><span class="syllable"><span class="sung">in</span></span></span></p><p class="vocal-line"><span class="word"><span class="syllable"><b class="change">G</b><span class="sung">I’ll</span></span></span> <span class="word"><span class="syllable"><span class="sung">never</span></span></span> <span class="word"><span class="syllable"><b class="change">D</b><span class="sung">meet</span></span></span> <span class="word"><span class="syllable"><span class="sung">the</span></span></span> <span class="word"><span class="syllable"><b class="change">Em</b><span class="sung">ground</span></span></span></p><p class="vocal-line"><span class="word"><span class="syllable"><b class="change">Am</b><span class="sung">Crash</span></span></span> <span class="word"><span class="syllable"><span class="sung">through</span></span></span> <span class="word"><span class="syllable"><span class="sung">the</span></span></span> <span class="word"><span class="syllable"><span class="sung">surface,</span></span></span> <span class="word"><span class="syllable"><b class="change">D</b><span class="sung">where</span></span></span> <span class="word"><span class="syllable"><span class="sung">they</span></span></span> <span class="word"><span class="syllable"><span class="sung">can’t</span></span></span> <span class="word"><span class="syllable"><span class="sung">hurt</span></span></span> <span class="word"><span class="syllable"><span class="sung">us</span></span></span></p><p class="vocal-line"><span class="word"><span class="syllable"><span class="sung">We’re</span></span></span> <span class="word"><span class="syllable"><b class="change">G</b><span class="sung">far</span></span></span> <span class="word"><span class="syllable"><span class="sung">from</span></span></span> <span class="word"><span class="syllable"><span class="sung">the</span></span></span> <span class="word"><span class="syllable"><b class="change">D</b><span class="sung">shallow</span></span></span> <span class="word"><span class="syllable"><b class="change">Em</b><span class="sung">now</span></span></span></p></div></section><section class="passage" id="post-chorus" aria-label="Post-chorus"><div class="passage-head"><h2>Post-chorus</h2></div><p class="direction">Hold Em for one extra bar before the bridge.</p><div class="stanza"><p class="vocal-line"><span class="word"><span class="syllable"><b class="change">Am</b><span class="sung"></span></span></span> <span class="word"><span class="syllable"><span class="sung">In</span></span></span> <span class="word"><span class="syllable"><span class="sung">the</span></span></span> <span class="word"><span class="syllable"><span class="sung">shallow,</span></span></span> <span class="word"><span class="syllable"><b class="change">D</b><span class="sung">shallow</span></span></span></p><p class="vocal-line"><span class="word"><span class="syllable"><b class="change">G</b><span class="sung"></span></span></span> <span class="word"><span class="syllable"><span class="sung">In</span></span></span> <span class="word"><span class="syllable"><span class="sung">the</span></span></span> <span class="word"><span class="syllable"><b class="change">D</b><span class="sung">shallow,</span></span></span> <span class="word"><span class="syllable"><span class="sung">shall</span></span><span class="syllable"><b class="change">Em</b><span class="sung">ow</span></span></span></p><p class="vocal-line"><span class="word"><span class="syllable"><b class="change">Am</b><span class="sung"></span></span></span> <span class="word"><span class="syllable"><span class="sung">In</span></span></span> <span class="word"><span class="syllable"><span class="sung">the</span></span></span> <span class="word"><span class="syllable"><span class="sung">shallow,</span></span></span> <span class="word"><span class="syllable"><b class="change">D</b><span class="sung">shallow</span></span></span></p><p class="vocal-line"><span class="word"><span class="syllable"><span class="sung">We’re</span></span></span> <span class="word"><span class="syllable"><b class="change">G</b><span class="sung">far</span></span></span> <span class="word"><span class="syllable"><span class="sung">from</span></span></span> <span class="word"><span class="syllable"><span class="sung">the</span></span></span> <span class="word"><span class="syllable"><b class="change">D</b><span class="sung">shallow</span></span></span> <span class="word"><span class="syllable"><b class="change">Em</b><span class="sung">now</span></span></span> <span class="word"><span class="syllable"><b class="change">Em</b><span class="sung"></span></span></span></p></div></section><section class="passage" id="bridge" aria-label="Bridge"><div class="passage-head"><h2 id="section-19">Bridge</h2><button type="button" class="section-loop" data-loop="19-19" aria-label="Loop Bridge"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 3-3 3 3 3M2 6h12a4 4 0 0 1 4 4v2m1 9 3-3-3-3m3 3H10a4 4 0 0 1-4-4v-2"/></svg>19</button></div><div class="progression" aria-label="Chord progression in bars"><span>Bm</span><span>D</span><span>A</span><span>Em</span></div><div class="progression" aria-label="Chord progression in bars"><span>Bm</span><span>D</span><span>A</span></div><p class="direction">Use downstrokes on all eight counts. Accent beat 1, the offbeat after 2, and beat 4.</p><div class="tab"><button class="bar strum-bar" data-bar="18" type="button" aria-pressed="false" aria-label="Loop Bridge strum, Bm. 1 down accented, and down, 2 down, and down accented, 3 down, and down, 4 down accented, and down."><span class="strum-name">Bridge strum</span><svg class="rhythm" viewBox="0 0 384 89" data-width="384" aria-hidden="true"><line class="cursor" x1="0" x2="0" y1="7" y2="79"/><text class="shape-label" x="30.0" y="18">Bm</text><line class="division" x1="15.0" x2="15.0" y1="29" y2="77"/><g class="step marked" data-step="0"><text class="accent" x="41.0" y="36">&gt;</text><text class="stroke" x="30.0" y="55">↓</text></g><text class="subdivision" x="30.0" y="77">1</text><g class="step" data-step="1"><text class="stroke" x="73.12" y="55">↓</text></g><text class="subdivision" x="73.12" y="77">&</text><line class="division" x1="101.25" x2="101.25" y1="29" y2="77"/><g class="step" data-step="2"><text class="stroke" x="116.25" y="55">↓</text></g><text class="subdivision" x="116.25" y="77">2</text><g class="step marked" data-step="3"><text class="accent" x="170.38" y="36">&gt;</text><text class="stroke" x="159.38" y="55">↓</text></g><text class="subdivision" x="159.38" y="77">&</text><line class="division" x1="187.5" x2="187.5" y1="29" y2="77"/><g class="step" data-step="4"><text class="stroke" x="202.5" y="55">↓</text></g><text class="subdivision" x="202.5" y="77">3</text><g class="step" data-step="5"><text class="stroke" x="245.62" y="55">↓</text></g><text class="subdivision" x="245.62" y="77">&</text><line class="division" x1="273.75" x2="273.75" y1="29" y2="77"/><g class="step marked" data-step="6"><text class="accent" x="299.75" y="36">&gt;</text><text class="stroke" x="288.75" y="55">↓</text></g><text class="subdivision" x="288.75" y="77">4</text><g class="step" data-step="7"><text class="stroke" x="331.88" y="55">↓</text></g><text class="subdivision" x="331.88" y="77">&</text></svg></button></div><div class="stanza"><p class="vocal-line"><span class="word"><span class="syllable"><b class="change">Bm</b><span class="sung">Wooaa</span></span><span class="syllable"><b class="change">D</b><span class="sung">aah</span></span></span></p><p class="vocal-line"><span class="word"><span class="syllable"><span class="sung">Woo</span></span><span class="syllable"><b class="change">A</b><span class="sung">aaaaaa</span></span><span class="syllable"><b class="change">Em</b><span class="sung">aaaaaa</span></span><span class="syllable"><b class="change">Bm</b><span class="sung">aaaaaa</span></span><span class="syllable"><b class="change">D</b><span class="sung">aaaaa</span></span><span class="syllable"><b class="change">A</b><span class="sung">ahhhhh</span></span></span></p></div></section><section class="passage" id="final-chorus" aria-label="Final chorus"><div class="passage-head"><h2>Final chorus</h2></div><div class="progression" aria-label="Chord progression in bars"><span>Am</span><span>D</span><span>G · D</span><span>Em</span></div><div class="stanza"><p class="vocal-line"><span class="word"><span class="syllable"><b class="change">Am</b><span class="sung">I’m</span></span></span> <span class="word"><span class="syllable"><span class="sung">off</span></span></span> <span class="word"><span class="syllable"><span class="sung">the</span></span></span> <span class="word"><span class="syllable"><span class="sung">deep</span></span></span> <span class="word"><span class="syllable"><span class="sung">end,</span></span></span> <span class="word"><span class="syllable"><b class="change">D</b><span class="sung">watch</span></span></span> <span class="word"><span class="syllable"><span class="sung">as</span></span></span> <span class="word"><span class="syllable"><span class="sung">I</span></span></span> <span class="word"><span class="syllable"><span class="sung">dive</span></span></span> <span class="word"><span class="syllable"><span class="sung">in</span></span></span></p><p class="vocal-line"><span class="word"><span class="syllable"><b class="change">G</b><span class="sung">I’ll</span></span></span> <span class="word"><span class="syllable"><span class="sung">never</span></span></span> <span class="word"><span class="syllable"><b class="change">D</b><span class="sung">meet</span></span></span> <span class="word"><span class="syllable"><span class="sung">the</span></span></span> <span class="word"><span class="syllable"><b class="change">Em</b><span class="sung">ground</span></span></span></p><p class="vocal-line"><span class="word"><span class="syllable"><b class="change">Am</b><span class="sung">Crash</span></span></span> <span class="word"><span class="syllable"><span class="sung">through</span></span></span> <span class="word"><span class="syllable"><span class="sung">the</span></span></span> <span class="word"><span class="syllable"><span class="sung">surface,</span></span></span> <span class="word"><span class="syllable"><b class="change">D</b><span class="sung">where</span></span></span> <span class="word"><span class="syllable"><span class="sung">they</span></span></span> <span class="word"><span class="syllable"><span class="sung">can’t</span></span></span> <span class="word"><span class="syllable"><span class="sung">hurt</span></span></span> <span class="word"><span class="syllable"><span class="sung">us</span></span></span></p><p class="vocal-line"><span class="word"><span class="syllable"><span class="sung">We’re</span></span></span> <span class="word"><span class="syllable"><b class="change">G</b><span class="sung">far</span></span></span> <span class="word"><span class="syllable"><span class="sung">from</span></span></span> <span class="word"><span class="syllable"><span class="sung">the</span></span></span> <span class="word"><span class="syllable"><b class="change">D</b><span class="sung">shallow</span></span></span> <span class="word"><span class="syllable"><b class="change">Em</b><span class="sung">now</span></span></span></p></div></section><section class="passage" id="final-post" aria-label="Final post-chorus"><div class="passage-head"><h2>Final post-chorus</h2></div><div class="stanza"><p class="vocal-line"><span class="word"><span class="syllable"><b class="change">Am</b><span class="sung"></span></span></span> <span class="word"><span class="syllable"><span class="sung">In</span></span></span> <span class="word"><span class="syllable"><span class="sung">the</span></span></span> <span class="word"><span class="syllable"><span class="sung">shallow,</span></span></span> <span class="word"><span class="syllable"><b class="change">D</b><span class="sung">shallow</span></span></span></p><p class="vocal-line"><span class="word"><span class="syllable"><b class="change">G</b><span class="sung"></span></span></span> <span class="word"><span class="syllable"><span class="sung">In</span></span></span> <span class="word"><span class="syllable"><span class="sung">the</span></span></span> <span class="word"><span class="syllable"><b class="change">D</b><span class="sung">shallow,</span></span></span> <span class="word"><span class="syllable"><span class="sung">shall</span></span><span class="syllable"><b class="change">Em</b><span class="sung">ow</span></span></span></p><p class="vocal-line"><span class="word"><span class="syllable"><b class="change">Am</b><span class="sung"></span></span></span> <span class="word"><span class="syllable"><span class="sung">In</span></span></span> <span class="word"><span class="syllable"><span class="sung">the</span></span></span> <span class="word"><span class="syllable"><span class="sung">shallow,</span></span></span> <span class="word"><span class="syllable"><b class="change">D</b><span class="sung">shallow</span></span></span></p><p class="vocal-line"><span class="word"><span class="syllable"><span class="sung">We’re</span></span></span> <span class="word"><span class="syllable"><b class="change">G</b><span class="sung">far</span></span></span> <span class="word"><span class="syllable"><span class="sung">from</span></span></span> <span class="word"><span class="syllable"><span class="sung">the</span></span></span> <span class="word"><span class="syllable"><b class="change">D</b><span class="sung">shallow</span></span></span> <span class="word"><span class="syllable"><b class="change">Em</b><span class="sung">now</span></span></span></p></div></section>
+</div></div>
+<footer><p>Words and music by Stefani Germanotta, Mark Ronson, Anthony Rossomando and Andrew Wyatt.</p><a href="tab.pdf">Original guitar chart (PDF)</a></footer>
+</main></div>
+<script id="score-data" type="application/json">{"beat":24,"bars":[[{"at":0,"dur":12,"x":30,"endX":73.12,"notes":[[6,40]],"cut":true},{"at":12,"dur":12,"x":73.12,"endX":116.25,"notes":[[4,52]]},{"at":24,"dur":12,"x":116.25,"endX":159.38,"notes":[[2,62]]},{"at":36,"dur":12,"x":159.38,"endX":202.5,"notes":[[3,55]]},{"at":48,"dur":12,"x":202.5,"endX":245.62,"notes":[[6,42]],"cut":true},{"at":60,"dur":24,"x":245.62,"endX":331.88,"notes":[[3,57],[2,62]]},{"at":84,"dur":12,"x":331.88,"endX":375.0,"notes":[[6,43],[3,55],[2,62]],"cut":true}],[{"at":0,"dur":96,"x":30,"endX":375.0,"notes":[],"ties":[[6,43],[3,55],[2,62]],"release":[1,4,5]}],[{"at":0,"dur":12,"x":30,"endX":73.12,"notes":[[5,48]],"cut":true},{"at":12,"dur":12,"x":73.12,"endX":116.25,"notes":[[4,52]]},{"at":24,"dur":12,"x":116.25,"endX":159.38,"notes":[[2,60]]},{"at":36,"dur":12,"x":159.38,"endX":202.5,"notes":[[2,62]]},{"at":48,"dur":12,"x":202.5,"endX":245.62,"notes":[[3,55]]},{"at":60,"dur":12,"x":245.62,"endX":288.75,"notes":[[5,48]]},{"at":72,"dur":12,"x":288.75,"endX":331.88,"notes":[[1,64]]},{"at":84,"dur":12,"x":331.88,"endX":375.0,"notes":[[2,62]]}],[{"at":0,"dur":12,"x":30,"endX":70.94,"notes":[[6,43]],"cut":true},{"at":12,"dur":24,"x":70.94,"endX":152.81,"notes":[[3,55],[2,62]]},{"at":36,"dur":24,"x":152.81,"endX":234.69,"notes":[[4,50],[3,57],[2,62]],"cut":true},{"at":60,"dur":6,"x":234.69,"endX":255.15,"notes":[[1,64]]},{"at":66,"dur":3,"x":255.15,"endX":274.14,"notes":[[1,66]],"tech":"hammer"},{"at":69,"dur":3,"x":274.14,"endX":293.13,"notes":[[1,64]],"tech":"pull"},{"at":72,"dur":12,"x":293.13,"endX":334.06,"notes":[[2,62]]},{"at":84,"dur":12,"x":334.06,"endX":375.0,"notes":[[3,57]]}],[{"at":0,"dur":12,"x":30,"endX":73.12,"notes":[[6,40]],"cut":true},{"at":12,"dur":12,"x":73.12,"endX":116.25,"notes":[[4,52]]},{"at":24,"dur":12,"x":116.25,"endX":159.38,"notes":[[2,62]]},{"at":36,"dur":12,"x":159.38,"endX":202.5,"notes":[[3,55]]},{"at":48,"dur":12,"x":202.5,"endX":245.62,"notes":[[6,42]],"cut":true},{"at":60,"dur":24,"x":245.62,"endX":331.88,"notes":[[3,57],[2,62]]},{"at":84,"dur":12,"x":331.88,"endX":375.0,"notes":[[6,43],[3,55],[2,62]],"cut":true}],[{"at":0,"dur":96,"x":30,"endX":375.0,"notes":[],"ties":[[6,43],[3,55],[2,62]],"release":[1,4,5]}],[{"at":0,"dur":12,"x":30,"endX":73.12,"notes":[[6,40]],"cut":true},{"at":12,"dur":12,"x":73.12,"endX":116.25,"notes":[[4,52]]},{"at":24,"dur":12,"x":116.25,"endX":159.38,"notes":[[2,62]]},{"at":36,"dur":12,"x":159.38,"endX":202.5,"notes":[[3,55]]},{"at":48,"dur":12,"x":202.5,"endX":245.62,"notes":[[6,42]],"cut":true},{"at":60,"dur":24,"x":245.62,"endX":331.88,"notes":[[3,57],[2,62]]},{"at":84,"dur":12,"x":331.88,"endX":375.0,"notes":[[6,43],[3,55],[2,62]],"cut":true}],[{"at":0,"dur":96,"x":30,"endX":375.0,"notes":[],"ties":[[6,43],[3,55],[2,62]],"release":[1,4,5]}],[{"at":0,"dur":12,"x":30,"endX":73.12,"notes":[[5,48]],"cut":true},{"at":12,"dur":12,"x":73.12,"endX":116.25,"notes":[[4,52]]},{"at":24,"dur":12,"x":116.25,"endX":159.38,"notes":[[2,60]]},{"at":36,"dur":12,"x":159.38,"endX":202.5,"notes":[[3,55]]},{"at":48,"dur":12,"x":202.5,"endX":245.62,"notes":[[4,52]]},{"at":60,"dur":12,"x":245.62,"endX":288.75,"notes":[[1,64]]},{"at":72,"dur":12,"x":288.75,"endX":331.88,"notes":[[2,60]]},{"at":84,"dur":12,"x":331.88,"endX":375.0,"notes":[[3,55]]}],[{"at":0,"dur":12,"x":30,"endX":73.12,"notes":[[6,43]],"cut":true},{"at":12,"dur":24,"x":73.12,"endX":159.38,"notes":[[3,55],[2,62]]},{"at":36,"dur":60,"x":159.38,"endX":375.0,"notes":[[4,50],[3,57],[2,62]],"cut":true}],[{"at":0,"dur":12,"x":30,"endX":73.12,"notes":[[6,40]],"cut":true},{"at":12,"dur":12,"x":73.12,"endX":116.25,"notes":[[4,52]]},{"at":24,"dur":12,"x":116.25,"endX":159.38,"notes":[[2,62]]},{"at":36,"dur":12,"x":159.38,"endX":202.5,"notes":[[3,55]]},{"at":48,"dur":12,"x":202.5,"endX":245.62,"notes":[[6,42]],"cut":true},{"at":60,"dur":24,"x":245.62,"endX":331.88,"notes":[[3,57],[2,62]]},{"at":84,"dur":12,"x":331.88,"endX":375.0,"notes":[[6,43],[3,55],[2,62]],"cut":true}],[{"at":0,"dur":96,"x":30,"endX":375.0,"notes":[],"ties":[[6,43],[3,55],[2,62]],"release":[1,4,5]}],[{"at":0,"dur":12,"x":30,"endX":73.12,"notes":[[6,40]],"cut":true},{"at":12,"dur":12,"x":73.12,"endX":116.25,"notes":[[4,52]]},{"at":24,"dur":12,"x":116.25,"endX":159.38,"notes":[[2,62]]},{"at":36,"dur":12,"x":159.38,"endX":202.5,"notes":[[3,55]]},{"at":48,"dur":12,"x":202.5,"endX":245.62,"notes":[[6,42]],"cut":true},{"at":60,"dur":24,"x":245.62,"endX":331.88,"notes":[[3,57],[2,62]]},{"at":84,"dur":12,"x":331.88,"endX":375.0,"notes":[[6,43],[3,55],[2,62]],"cut":true}],[{"at":0,"dur":96,"x":30,"endX":375.0,"notes":[],"ties":[[6,43],[3,55],[2,62]],"release":[1,4,5]}],[{"at":0,"dur":12,"x":30,"endX":73.12,"notes":[[5,48]],"cut":true},{"at":12,"dur":12,"x":73.12,"endX":116.25,"notes":[[4,52]]},{"at":24,"dur":12,"x":116.25,"endX":159.38,"notes":[[2,60]]},{"at":36,"dur":12,"x":159.38,"endX":202.5,"notes":[[3,55]]},{"at":48,"dur":12,"x":202.5,"endX":245.62,"notes":[[4,52]]},{"at":60,"dur":12,"x":245.62,"endX":288.75,"notes":[[1,64]]},{"at":72,"dur":12,"x":288.75,"endX":331.88,"notes":[[2,60]]},{"at":84,"dur":12,"x":331.88,"endX":375.0,"notes":[[3,55]]}],[{"at":0,"dur":48,"x":30,"endX":202.5,"notes":[[6,43],[3,55],[2,62]],"cut":true},{"at":48,"dur":48,"x":202.5,"endX":375.0,"notes":[[4,50],[3,57],[2,62]],"cut":true}],[{"at":0,"dur":24,"x":30,"endX":116.25,"notes":[[5,45],[4,52],[3,57],[2,60],[1,64]],"strum":"down","cut":true},{"at":24,"dur":12,"x":116.25,"endX":159.38,"notes":[[5,45],[4,52],[3,57],[2,60],[1,64]],"strum":"down"},{"at":36,"dur":24,"x":159.38,"endX":245.62,"notes":[[1,64],[2,60],[3,57],[4,52],[5,45]],"strum":"up"},{"at":60,"dur":12,"x":245.62,"endX":288.75,"notes":[[1,64],[2,60],[3,57],[4,52],[5,45]],"strum":"up"},{"at":72,"dur":12,"x":288.75,"endX":331.88,"notes":[[5,45],[4,52],[3,57],[2,60],[1,64]],"strum":"down"},{"at":84,"dur":12,"x":331.88,"endX":375.0,"notes":[[1,64],[2,60],[3,57],[4,52],[5,45]],"strum":"up"}],[{"at":0,"dur":24,"x":30,"endX":116.25,"notes":[[6,43],[5,47],[4,50],[3,55],[2,62],[1,67]],"strum":"down","cut":true},{"at":24,"dur":12,"x":116.25,"endX":159.38,"notes":[[6,43],[5,47],[4,50],[3,55],[2,62],[1,67]],"strum":"down"},{"at":36,"dur":12,"x":159.38,"endX":202.5,"notes":[[1,67],[2,62],[3,55],[4,50],[5,47],[6,43]],"strum":"up"},{"at":48,"dur":24,"x":202.5,"endX":288.75,"notes":[[4,50],[3,57],[2,62],[1,66]],"strum":"down","cut":true},{"at":72,"dur":12,"x":288.75,"endX":331.88,"notes":[[4,50],[3,57],[2,62],[1,66]],"strum":"down"},{"at":84,"dur":12,"x":331.88,"endX":375.0,"notes":[[1,66],[2,62],[3,57],[4,50]],"strum":"up"}],[{"at":0,"dur":12,"x":30,"endX":73.12,"notes":[[5,47],[4,54],[3,59],[2,62],[1,66]],"strum":"down","cut":true,"velocity":0.98},{"at":12,"dur":12,"x":73.12,"endX":116.25,"notes":[[5,47],[4,54],[3,59],[2,62],[1,66]],"strum":"down","velocity":0.55},{"at":24,"dur":12,"x":116.25,"endX":159.38,"notes":[[5,47],[4,54],[3,59],[2,62],[1,66]],"strum":"down","velocity":0.55},{"at":36,"dur":12,"x":159.38,"endX":202.5,"notes":[[5,47],[4,54],[3,59],[2,62],[1,66]],"strum":"down","velocity":0.98},{"at":48,"dur":12,"x":202.5,"endX":245.62,"notes":[[5,47],[4,54],[3,59],[2,62],[1,66]],"strum":"down","velocity":0.55},{"at":60,"dur":12,"x":245.62,"endX":288.75,"notes":[[5,47],[4,54],[3,59],[2,62],[1,66]],"strum":"down","velocity":0.55},{"at":72,"dur":12,"x":288.75,"endX":331.88,"notes":[[5,47],[4,54],[3,59],[2,62],[1,66]],"strum":"down","velocity":0.98},{"at":84,"dur":12,"x":331.88,"endX":375.0,"notes":[[5,47],[4,54],[3,59],[2,62],[1,66]],"strum":"down","velocity":0.55}]],"ringBars":19,"order":[0,1,2,3,4,5,6,7,8,9,10,11,10,11,12,13,14,15,12,13,14,15,16,17,18],"sustainBeats":5,"allLabel":"All examples"}</script>
+<script>// Inlined by build.py so the practice sheet also plays directly from disk.
+(() => {
+  'use strict';
+  const score = JSON.parse(document.getElementById('score-data').textContent);
+  const bars = Array.from(document.querySelectorAll('.bar'));
+  const groups = bars.map(bar => bar.querySelectorAll('.step'));
+  const words = score.hasLyrics ? bars.map(bar => Array.from(bar.querySelectorAll('[data-vocal-at]'))) : null;
+  const cursors = bars.map(bar => bar.querySelector('.cursor'));
+  const widths = cursors.map(cursor => Number(cursor.ownerSVGElement.dataset.width));
+  const go = document.getElementById('go');
+  const goText = document.getElementById('go-text');
+  const tempo = document.getElementById('tempo');
+  const tuning = document.getElementById('tuning');
+  const tempoOut = document.getElementById('tempo-out');
+  const clickBox = document.getElementById('click');
+  const loop = document.getElementById('loop');
+  const position = document.getElementById('position');
+  const controls = document.querySelector('.controls');
+  const restart = document.getElementById('restart');
+  const countIn = document.getElementById('count-in');
+  const selectBars = document.getElementById('select-bars');
+  const selectionStatus = document.getElementById('selection-status');
+  const settingsToggle = document.getElementById('settings-toggle');
+  const clearLoop = document.getElementById('clear-loop');
+  const rangeNameLabel = document.getElementById('range-name');
+  const menus = Array.from(controls.querySelectorAll('details'));
+  const practice = controls.closest('.practice');
+  const settingsPath = score.settingsPath ? new URL(score.settingsPath, location.href).pathname : location.pathname;
+  const storageKey = 'setlist.practice.v1:' + settingsPath.replace(/index\.html$/, '');
+  const Audio = window.AudioContext || window.webkitAudioContext;
+
+  const buffers = new Map();
+  const ringing = new Map();
+  let ctx, master, run, timer, frame, muteBuffer, playRequest;
+  let selecting = false, endpoint = null, anchor = 0;
+  let first = 0, last = bars.length - 1;
+  let queue = [], activeBar = -1, activeStep = null, activeWord = null;
+
+  // Steel-string voice from Woodshed's js/audio.js (b7265be).
+  function fundamentalDecay(midi) {
+    if (midi <= 50) return 2.6;
+    if (midi <= 57) return 2.6 + ((midi - 50) / 7) * 8.4;
+    return 11 + (midi - 57) * 0.15;
+  }
+
+  function stringBuffer(midi) {
+    if (buffers.has(midi)) return buffers.get(midi);
+    const sr = ctx.sampleRate, f0 = 440 * 2 ** ((midi - 69) / 12);
+    // Include any sustain across barlines, even at the slowest slider setting.
+    const seconds = (score.sustainBeats ?? 4) * 60 / Number(tempo.min) + 0.2;
+    const sound = ctx.createBuffer(1, Math.ceil(sr * seconds), sr);
+    const samples = sound.getChannelData(0);
+    const pickPosition = 0.19 + 0.035 * Math.sin(midi * 1.9);
+    const baseDecay = fundamentalDecay(midi);
+    const top = Math.min(5200, sr * 0.45);
+    const tilt = 1.55 - 0.45 * Math.min(1, Math.max(0, (midi - 50) / 14));
+    for (let k = 1; k * f0 < top; k++) {
+      const hz = k * f0 * Math.sqrt(1 + 0.00005 * k * k);
+      const body = hz * hz / (hz * hz + 115 * 115) / Math.sqrt(1 + (hz / 4200) ** 4);
+      const amp = Math.max(Math.abs(Math.sin(k * Math.PI * pickPosition)), 0.14) / k ** tilt * body;
+      const decay = baseDecay + 24 * (hz - f0) / 1000;
+      // The lower partials have a strong attack and a quieter, lingering component.
+      const parts = k <= 12 ? [[0.72, 1, -0.00014], [0.28, 0.5, 0.00036]] : [[1, 1, 0]];
+      for (const [share, speed, detune] of parts) {
+        const r = 10 ** (-(decay * speed) / 20 / sr);
+        const w = 2 * Math.PI * hz * (1 + detune) / sr;
+        const length = Math.min(samples.length, Math.ceil(60 / (decay * speed) * sr));
+        const c1 = 2 * r * Math.cos(w), c2 = r * r;
+        let last = 0, previous = -amp * share * Math.sin(w) / r;
+        for (let i = 0; i < length; i++) {
+          const sample = c1 * last - c2 * previous;
+          samples[i] += sample;
+          previous = last;
+          last = sample;
+        }
+      }
+    }
+
+    // A repeatable, twelve-millisecond pick transient.
+    let seed = midi * 9301 + 49297, noise = 0, peak = 0;
+    for (let i = 0; i < samples.length; i++) peak = Math.max(peak, Math.abs(samples[i]));
+    const attack = Math.floor(sr * 0.012);
+    for (let i = 0; i < attack; i++) {
+      seed = (seed * 1103515245 + 12345) & 0x7fffffff;
+      noise += 0.35 * (seed / 0x3fffffff - 1 - noise);
+      samples[i] += noise * peak * 0.22 * (1 - i / attack) ** 2;
+    }
+    const windowLength = Math.floor(sr * 0.3);
+    let energy = 0;
+    for (let i = 0; i < windowLength; i++) energy += samples[i] ** 2;
+    const level = 0.16 / Math.sqrt(energy / windowLength);
+    const fade = Math.floor(sr * 0.2);
+    for (let i = 0; i < samples.length; i++) {
+      samples[i] *= level * Math.min(1, (samples.length - i) / fade);
+    }
+    buffers.set(midi, sound);
+    return sound;
+  }
+
+  function damp(time, strings = ringing.keys()) {
+    for (const string of strings) {
+      const voice = ringing.get(string);
+      if (!voice) continue;
+      voice.gain.gain.setTargetAtTime(0, time, 0.004);
+      voice.source.stop(time + 0.025);
+      ringing.delete(string);
+    }
+  }
+
+  function pluck(string, midi, event, time, duration) {
+    const source = ctx.createBufferSource();
+    const gain = ctx.createGain();
+    const filter = ctx.createBiquadFilter();
+    const soft = ['hammer', 'pull', 'slide'].includes(event.tech);
+    const velocity = event.velocity ?? (event.ghosts?.includes(string) ? 0.35 : soft ? 0.55 : 0.85);
+    source.buffer = stringBuffer(midi + run.transpose);
+    filter.type = 'lowpass';
+    filter.frequency.value = 1800 + velocity * 5200;
+    gain.gain.value = velocity * 0.8 / (event.strum ? Math.sqrt(event.notes.length) : 1);
+    if (soft) {
+      gain.gain.setValueAtTime(0, time);
+      gain.gain.linearRampToValueAtTime(velocity * 0.8, time + 0.006);
+    }
+    source.connect(filter).connect(gain).connect(master);
+    let vibrato, depth;
+    if (event.tech === 'slide' || event.tech === 'slide in') {
+      // The approach mark before fret 10 gives direction only.
+      source.detune.setValueAtTime(100 * (event.slideOffset ?? -2), time);
+      source.detune.linearRampToValueAtTime(0, time + Math.min(0.10, duration * 0.45));
+    } else if (event.slideBy?.[string]) {
+      const end = time + duration;
+      source.detune.setValueAtTime(0, end - Math.min(0.12, duration / 2));
+      source.detune.linearRampToValueAtTime(100 * event.slideBy[string], end);
+    } else if (event.tech === 'bend') {
+      source.detune.setValueAtTime(0, time);
+      source.detune.linearRampToValueAtTime(100, time + duration * 0.85);
+    } else if (event.tech === 'vibrato') {
+      vibrato = ctx.createOscillator();
+      depth = ctx.createGain();
+      vibrato.frequency.value = 5.5;
+      depth.gain.value = 16;
+      vibrato.connect(depth).connect(source.detune);
+      vibrato.start(time);
+    }
+    source.onended = () => {
+      if (vibrato) {
+        vibrato.stop();
+        vibrato.disconnect();
+        depth.disconnect();
+      }
+      source.disconnect();
+      filter.disconnect();
+      gain.disconnect();
+    };
+    source.start(time, soft ? 0.012 : 0);
+    ringing.set(string, { source, gain });
+  }
+
+  function tick(time, downbeat) {
+    const osc = ctx.createOscillator(), gain = ctx.createGain();
+    osc.frequency.value = downbeat ? 1568 : 1047;
+    gain.gain.setValueAtTime(0.0001, time);
+    gain.gain.exponentialRampToValueAtTime(downbeat ? 0.5 : 0.32, time + 0.002);
+    gain.gain.exponentialRampToValueAtTime(0.0001, time + 0.06);
+    osc.connect(gain).connect(master);
+    osc.start(time);
+    osc.stop(time + 0.08);
+  }
+
+  function mutedStroke(time) {
+    if (!muteBuffer) {
+      const rate = ctx.sampleRate;
+      muteBuffer = ctx.createBuffer(1, Math.ceil(rate * 0.065), rate);
+      const samples = muteBuffer.getChannelData(0);
+      let seed = 813, noise = 0;
+      for (let i = 0; i < samples.length; i++) {
+        seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+        noise += 0.48 * (2 * seed / 4294967296 - 1 - noise);
+        const t = i / rate;
+        samples[i] = (0.65 * noise + 0.2 * Math.sin(2 * Math.PI * 160 * t))
+          * Math.min(1, t / 0.001) * Math.exp(-100 * t);
+      }
+    }
+    const source = ctx.createBufferSource();
+    source.buffer = muteBuffer;
+    source.connect(master);
+    source.onended = () => source.disconnect();
+    source.start(time);
+  }
+
+  // Wake at every beat and every written onset. Rests advance the same clock
+  // as notes, including the full-bar rests and the two half rests in bar 59.
+  function pump() {
+    while (run && run.time < ctx.currentTime + 0.15) {
+      const tempoRatio = score.tempos ? score.tempos[run.bar] / Number(tempo.defaultValue) : 1;
+      const beatSeconds = 60 / (Number(tempo.value) * tempoRatio);
+      const time = run.time;
+      if (run.count < 4) {
+        tick(time, run.count === 0);
+        run.count++;
+        run.time += beatSeconds;
+        queue.push({ time, end: run.time, bar: -1, count: run.count });
+        continue;
+      }
+      const steps = score.bars[run.bar], event = steps[run.step];
+      const beatOffset = run.at % score.beat;
+      const ticks = Math.min(event.at + event.dur - run.at, score.beat - beatOffset);
+      if (run.at === event.at) {
+        const entering = run.step === 0 && run.entry;
+        const letRing = run.bar < score.ringBars && event.notes.length && !event.cut;
+        const release = event.release ?? (letRing ? event.notes.map(([string]) => string) : undefined);
+        damp(time, entering ? undefined : release);
+        if (event.tech === 'mute') mutedStroke(time);
+        const spread = event.strum ? 0.004 : 0;
+        // Supply a tied note when a practice loop starts in the middle of its sustain.
+        if (entering && run.index === 0 && event.ties) {
+          for (const [string, midi] of event.ties) pluck(string, midi, event, time, beatSeconds);
+        }
+        for (const [i, [string, midi]] of event.notes.entries()) {
+          pluck(string, midi, event, time + i * spread, event.dur * beatSeconds / score.beat);
+        }
+      }
+      if (clickBox.checked && beatOffset === 0) tick(time, run.at === 0);
+      const dx = (event.endX - event.x) / event.dur;
+      const x = event.x + (run.at - event.at) * dx;
+      run.time += ticks * beatSeconds / score.beat;
+      queue.push({ time, end: run.time, bar: run.bar, step: run.step, at: run.at, ticks, x, endX: x + dx * ticks });
+      run.at += ticks;
+      if (run.at === event.at + event.dur) run.step++;
+      if (run.step === steps.length) {
+        run.step = run.at = 0;
+        const previous = run.bar;
+        run.index = (run.index + 1) % run.order.length;
+        run.bar = run.order[run.index];
+        run.entry = run.index === 0 || run.bar !== previous + 1;
+      }
+    }
+  }
+
+  function reveal(element, force = false) {
+    const rect = element.getBoundingClientRect();
+    const top = controls.offsetHeight + 20;
+    if (force || rect.top < top || rect.bottom > window.innerHeight - 10) {
+      window.scrollBy(0, rect.top - top);
+    }
+  }
+
+  function draw() {
+    const now = ctx.currentTime;
+    while (queue.length && queue[0].end <= now) queue.shift();
+    const q = queue[0];
+    if (q && q.time <= now) {
+      if (q.bar < 0) {
+        position.textContent = 'Count-in · ' + q.count;
+      } else {
+        const bar = bars[q.bar], step = groups[q.bar][q.step];
+        if (activeBar !== q.bar) {
+          if (activeBar >= 0) bars[activeBar].classList.remove('now');
+          activeBar = q.bar;
+          bar.classList.add('now');
+          position.textContent = positionLabel(q.bar);
+          reveal(bar);
+        }
+        if (activeStep !== step) {
+          if (activeStep) activeStep.classList.remove('on');
+          activeStep = step;
+          step.classList.add('on');
+        }
+        const progress = (now - q.time) / (q.end - q.time);
+        const x = q.x + (q.endX - q.x) * progress;
+        if (words) {
+          const tick = q.at + q.ticks * progress;
+          const word = words[q.bar].find(el =>
+            +el.dataset.vocalAt <= tick && tick < +el.dataset.vocalEnd && !el.closest('[hidden]'));
+          if (word !== activeWord) {
+            activeWord?.classList.remove('singing');
+            word?.classList.add('singing');
+            activeWord = word;
+          }
+        }
+        const cursor = cursors[q.bar];
+        const percent = (100 * x / widths[q.bar]).toFixed(3) + '%';
+        cursor.setAttribute('x1', percent);
+        cursor.setAttribute('x2', percent);
+      }
+    }
+    if (playRequest) frame = requestAnimationFrame(draw);
+  }
+
+  function setAudioSessionType(type) {
+    try {
+      if (navigator.audioSession) navigator.audioSession.type = type;
+    } catch {
+      // Audio session hints are optional. Web Audio can still play without one.
+    }
+  }
+
+  function initialSession() {
+    const order = loop.selectedIndex === 0 && score.order
+      ? score.order : Array.from({ length: last - first + 1 }, (_, i) => first + i);
+    return { order, index: 0, bar: order[0], entry: true, step: 0, at: 0, time: 0,
+      count: countIn.checked ? 0 : 4, transpose: Number(tuning?.value || 0) };
+  }
+
+  function positionLabel(index) {
+    return 'Bar ' + String(index + 1).padStart(2, '0') + ' / ' + bars.length;
+  }
+
+  function showTransport() {
+    go.classList.toggle('playing', !!playRequest);
+    goText.textContent = !Audio ? 'Audio unavailable' : playRequest ? 'Pause' : run ? 'Resume' : 'Play';
+    if (!run) position.textContent = positionLabel(first);
+  }
+
+  async function play() {
+    if (!Audio || playRequest) return;
+    if (!run) run = initialSession();
+    // A new click can pause, resume or replace a session while Web Audio wakes.
+    const request = playRequest = {};
+    showTransport();
+    try {
+      setAudioSessionType('playback');
+      if (!ctx) ctx = new Audio();
+      await ctx.resume();
+      if (playRequest !== request) return;
+      bars[first].classList.remove('at-start');
+      reveal(bars[activeBar >= 0 ? activeBar : first]);
+      if (!master) {
+        master = ctx.createGain();
+        master.gain.value = 0.5;
+        master.connect(ctx.destination);
+        const pitches = run.order.flatMap(i => score.bars[i].flatMap(event =>
+          event.notes.concat(event.ties || []).map(([, midi]) => midi + run.transpose)));
+        run.toWarm = [...new Set(pitches)].filter(midi => !buffers.has(midi));
+        run.time = ctx.currentTime + 0.07;
+      }
+      pump();
+      timer = setInterval(() => {
+        pump();
+        if (run.toWarm.length) stringBuffer(run.toWarm.shift());
+      }, 25);
+      draw();
+    } catch {
+      if (playRequest === request) {
+        reset();
+        goText.textContent = 'Retry audio';
+      }
+    }
+  }
+
+  function haltScheduler() {
+    playRequest = null;
+    clearInterval(timer);
+    cancelAnimationFrame(frame);
+  }
+
+  async function pause() {
+    if (!playRequest) return;
+    haltScheduler();
+    showTransport();
+    const session = run;
+    try {
+      // Suspend the audio clock itself. Queued notes, ringing strings, count-in
+      // clicks and the cursor all continue from the same instant on resume.
+      await ctx.suspend();
+      if (run === session && !playRequest) {
+        draw();
+        setAudioSessionType('auto');
+      }
+    } catch {
+      if (run === session && !playRequest) reset();
+    }
+  }
+
+  function reset() {
+    haltScheduler();
+    run = null;
+    if (master) {
+      const output = master;
+      output.gain.setTargetAtTime(0, ctx.currentTime, 0.006);
+      damp(ctx.currentTime);
+      if (ctx.state === 'running') setTimeout(() => output.disconnect(), 80);
+      else output.disconnect();
+      master = null;
+    }
+    queue = [];
+    if (activeBar >= 0) bars[activeBar].classList.remove('now');
+    if (activeStep) activeStep.classList.remove('on');
+    activeWord?.classList.remove('singing');
+    activeWord = null;
+    activeBar = -1;
+    activeStep = null;
+    showTransport();
+    setAudioSessionType('auto');
+  }
+
+  function rangeName(a, b) {
+    return a === b ? 'Bar ' + (a + 1) : 'Bars ' + (a + 1) + '–' + (b + 1);
+  }
+
+  function finishSelection() {
+    selecting = false;
+    if (endpoint !== null) bars[endpoint].classList.remove('anchor');
+    endpoint = null;
+    practice.classList.remove('picking');
+    selectBars.textContent = 'Mark phrase';
+    selectBars.setAttribute('aria-pressed', 'false');
+    selectionStatus.textContent = '';
+    clearLoop.hidden = loop.selectedIndex === 0;
+  }
+
+  function setRange(a, b, custom, jump) {
+    const wasPlaying = !!playRequest;
+    finishSelection();
+    first = a;
+    last = b;
+    anchor = a;
+    reset();
+    document.getElementById('custom-loop')?.remove();
+    if (custom) {
+      const option = new Option(rangeName(a, b), 'custom');
+      option.id = 'custom-loop';
+      loop.add(option);
+    }
+    loop.value = custom ? 'custom' : (a + 1) + '-' + (b + 1);
+    const subset = custom || a > 0 || b < bars.length - 1;
+    rangeNameLabel.textContent = subset ? rangeName(a, b) : (score.allLabel || 'Whole score');
+    clearLoop.hidden = !subset;
+    bars.forEach((bar, i) => {
+      const inside = a <= i && i <= b;
+      bar.classList.toggle('out', !inside);
+      bar.classList.toggle('at-start', i === a);
+      bar.setAttribute('aria-pressed', String(subset && inside));
+    });
+    const startX = (100 * score.bars[a][0].x / widths[a]).toFixed(3) + '%';
+    cursors[a].setAttribute('x1', startX);
+    cursors[a].setAttribute('x2', startX);
+    if (jump) reveal(document.getElementById('section-' + (a + 1)) || bars[a], true);
+    selectionStatus.textContent = 'Loop set to ' + rangeName(a, b).toLowerCase() + '.';
+    if (wasPlaying) play();
+  }
+
+  function remember() {
+    const settings = { first, last, custom: loop.value === 'custom', tempo: Number(tempo.value),
+      click: clickBox.checked, countIn: countIn.checked, tuning: tuning?.value };
+    try { localStorage.setItem(storageKey, JSON.stringify(settings)); } catch {}
+  }
+
+  function updateTempo() {
+    const label = tempo.value + ' bpm';
+    tempoOut.textContent = label;
+    document.getElementById('tempo-summary').textContent = label;
+    settingsToggle.setAttribute('aria-label', 'Tempo and click settings, ' + label);
+  }
+
+  function applyPreset(jump) {
+    const [a, b] = loop.value.split('-').map(Number);
+    setRange(a - 1, b - 1, false, jump);
+  }
+
+  function restore() {
+    let saved;
+    try { saved = JSON.parse(localStorage.getItem(storageKey)); } catch {}
+    if (saved?.tempo >= Number(tempo.min) && saved.tempo <= Number(tempo.max)) tempo.value = saved.tempo;
+    if (typeof saved?.click === 'boolean') clickBox.checked = saved.click;
+    if (typeof saved?.countIn === 'boolean') countIn.checked = saved.countIn;
+    if (tuning && Array.from(tuning.options).some(o => o.value === saved?.tuning)) tuning.value = saved.tuning;
+    updateTempo();
+    if (Number.isInteger(saved?.first) && Number.isInteger(saved.last)
+        && saved.first >= 0 && saved.first <= saved.last && saved.last < bars.length) {
+      const value = (saved.first + 1) + '-' + (saved.last + 1);
+      if (saved.custom || Array.from(loop.options).some(o => o.value === value)) {
+        setRange(saved.first, saved.last, saved.custom, false);
+        return;
+      }
+    }
+    applyPreset(false);
+  }
+
+  function toggle() {
+    finishSelection();
+    if (playRequest) pause();
+    else play();
+  }
+
+  go.addEventListener('click', toggle);
+  restart.addEventListener('click', () => {
+    finishSelection();
+    reset();
+    play();
+  });
+
+  for (const menu of menus) {
+    menu.addEventListener('toggle', () => {
+      if (menu.open) for (const other of menus) if (other !== menu) other.open = false;
+    });
+  }
+  document.addEventListener('pointerdown', event => {
+    for (const menu of menus) if (!menu.contains(event.target)) menu.open = false;
+  });
+  function closeMenu(menu) {
+    menu.open = false;
+    menu.querySelector('summary').focus({ preventScroll: true });
+  }
+  controls.querySelector('.contents').addEventListener('click', event => {
+    const item = event.target.closest('[data-jump]');
+    if (!item) return;
+    pause();
+    closeMenu(item.closest('details'));
+    reveal(document.getElementById(item.dataset.jump), true);
+  });
+  function chooseLoop(value, jump) {
+    loop.value = value;
+    applyPreset(jump);
+    remember();
+  }
+  clearLoop.addEventListener('click', () => {
+    selectBars.focus({ preventScroll: true });
+    chooseLoop(loop.options[0].value, false);
+  });
+  for (const button of practice.querySelectorAll('.section-loop')) {
+    button.addEventListener('click', () => chooseLoop(button.dataset.loop, false));
+  }
+  const verse = practice.querySelector('#lyric-verse');
+  if (verse) {
+    const versions = practice.querySelectorAll('[data-verse]');
+    const showVerse = () => {
+      for (const element of versions) element.hidden = element.dataset.verse !== verse.value;
+      if (run && !playRequest) draw();
+    };
+    verse.addEventListener('change', showVerse);
+    showVerse();
+  }
+  tuning?.addEventListener('change', () => {
+    const wasPlaying = !!playRequest;
+    reset();
+    if (wasPlaying) play();
+    remember();
+  });
+  tempo.addEventListener('input', updateTempo);
+  for (const setting of [tempo, countIn, clickBox]) setting.addEventListener('change', remember);
+  loop.addEventListener('change', () => {
+    closeMenu(loop.closest('details'));
+    chooseLoop(loop.value, true);
+  });
+
+  selectBars.addEventListener('click', () => {
+    if (selecting) { finishSelection(); return; }
+    pause();
+    selecting = true;
+    clearLoop.hidden = true;
+    practice.classList.add('picking');
+    selectBars.textContent = 'Cancel';
+    selectBars.setAttribute('aria-pressed', 'true');
+    selectionStatus.textContent = 'Tap one end of the phrase.';
+  });
+
+  bars.forEach((bar, i) => bar.addEventListener('click', event => {
+    if (selecting && endpoint === null) {
+      endpoint = i;
+      bar.classList.add('anchor');
+      selectionStatus.textContent = 'Bar ' + (i + 1) + ' selected. Tap the other end of your loop.';
+      return;
+    }
+    if (selecting || event.shiftKey) {
+      const start = selecting ? endpoint : anchor;
+      setRange(Math.min(start, i), Math.max(start, i), true, false);
+      anchor = start;
+    } else if (first === i && last === i) {
+      setRange(0, bars.length - 1, false, false);
+    } else {
+      setRange(i, i, true, false);
+    }
+    remember();
+  }));
+
+  function followPassageLink() {
+    const hash = location.hash.slice(1);
+    const barLink = /^bar-([1-9]\d*)$/.exec(hash);
+    if (barLink) {
+      const i = Number(barLink[1]) - 1;
+      if (i < bars.length) setRange(i, i, true, true);
+      return;
+    }
+    const option = Array.from(loop.options).find(o => o.dataset.anchor === hash);
+    if (option) {
+      loop.value = option.value;
+      applyPreset(true);
+    }
+  }
+
+  restore();
+  followPassageLink();
+  window.addEventListener('hashchange', followPassageLink);
+  document.addEventListener('keydown', event => {
+    const menu = menus.find(item => item.open);
+    if (event.key === 'Escape' && menu) {
+      closeMenu(menu);
+      return;
+    }
+    if (event.key === 'Escape' && selecting) {
+      finishSelection();
+      selectBars.focus({ preventScroll: true });
+      return;
+    }
+    if (event.key !== ' ' || event.repeat || event.metaKey || event.ctrlKey || event.altKey) return;
+    if (selecting && event.target.closest('.bar')) return;
+    if (event.target.closest('button:not(.bar), input, select, summary, a, textarea, [contenteditable]')) return;
+    event.preventDefault();
+    toggle();
+  });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
+  if (!Audio) go.disabled = restart.disabled = true;
+})();
+</script>
+<script>if (matchMedia('(max-width: 850px)').matches) {
+  for (const el of document.querySelectorAll('.reference')) el.open = false;
+}</script></body></html>

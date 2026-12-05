@@ -1,8 +1,8 @@
 """A one-guitar vocal arrangement. Bracketed chords land on the next syllable."""
-import re
 from html import escape
 
 from practice.chordbox import chordbox
+from practice.vocals import vocal_line
 from score import GRIPS
 
 
@@ -118,25 +118,6 @@ def album_heading(anchor, title, seconds):
             f'aria-label="Hear {title} on the album at {stamp}">{stamp} ↗</a></header>')
 
 
-def vocal_line(line):
-    words = []
-    for word in line.split():
-        # A word can change chord mid-syllable group. Keep the whole word together on wrap.
-        pieces = []
-        for match in re.finditer(r"(?:\[([^\]]+)\])?([^\[\]]*)", word):
-            chord, lyric = match.groups()
-            if not (chord or lyric):
-                continue
-            label = ""
-            if chord:
-                assert chord in SHAPES or chord in ("Stop", "Lick"), chord
-                cls = "change cue" if chord in ("Stop", "Lick") else "change"
-                label = f'<b class="{cls}">{escape(chord)}</b>'
-            pieces.append(f'<span class="syllable">{label}<span class="sung">{escape(lyric)}</span></span>')
-        words.append('<span class="word">' + ''.join(pieces) + '</span>')
-    return '<p class="vocal-line">' + ' '.join(words) + '</p>'
-
-
 def singalong_body(strings):
     jumps = []
     sections = []
@@ -144,7 +125,7 @@ def singalong_body(strings):
         jumps.append(f'<a href="#{anchor}">{title}</a>')
         stanzas = []
         for stanza in text.split("\n\n"):
-            lines = ''.join(vocal_line(line) for line in stanza.splitlines())
+            lines = ''.join(vocal_line(line, SHAPES, cues=("Stop", "Lick")) for line in stanza.splitlines())
             stanzas.append(f'<div class="stanza">{lines}</div>')
         seconds, cue = SECTION_CUES[anchor]
         sections.append(f'<section class="vocal-section" id="{anchor}" aria-labelledby="{anchor}-title">'

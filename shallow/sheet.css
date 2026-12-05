@@ -1,0 +1,143 @@
+:root {
+  --desk: #f1f0e9; --paper: #fffef8; --ink: #192f30; --muted: #546765;
+  --green: #126663; --on-green: #fff; --line: #c8d1c9; --staff: #aebcb4;
+  --pencil: #e0efea; --rhythm: #577c76; --wash: #f0f4ed; --rule: #264f4e;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --desk: #192121; --paper: #202a2a; --ink: #edf1e7; --muted: #b1c2bc;
+    --green: #96d6c6; --on-green: #152c27; --line: #435a55; --staff: #637b74;
+    --pencil: #2c443d; --rhythm: #a2bdb3; --wash: #263431; --rule: #88aaa1;
+  }
+}
+.shell { width: min(1160px, 100% - 40px); margin: auto; }
+.toplinks, footer { display: flex; align-items: baseline; justify-content: space-between; gap: 10px 20px; }
+.toplinks { padding: 14px 2px; font-size: .85rem; }
+.toplinks a, footer a { color: var(--green); font-weight: 600; }
+.skip-link { position: absolute; top: -100px; background: var(--paper); padding: .5rem; z-index: 9; }
+.skip-link:focus { top: 0; }
+main { width: 100%; margin: 0 0 2rem; padding: 0 clamp(18px, 3.8vw, 54px); border-radius: 4px; border-top: 5px solid var(--rule); }
+.mast { padding: clamp(24px, 4vw, 48px) 0 23px; border-bottom: 1px solid var(--rule); display: flex; align-items: end; justify-content: space-between; flex-wrap: wrap; gap: 20px; }
+.artist { color: var(--green); font-size: .77rem; letter-spacing: .12em; }
+h1 { font-size: clamp(3.6rem, 8vw, 6.3rem); line-height: .98; margin: 8px 0 0; letter-spacing: -.064em; }
+.setup { display: flex; flex-wrap: wrap; gap: 8px 16px; padding-bottom: 3px; }
+.setup div + div { border-left: 1px solid var(--line); padding-left: 16px; }
+.setup dt { font: .65rem/1.4 var(--mono); letter-spacing: .075em; text-transform: uppercase; color: var(--muted); }
+.setup dd { margin-top: 3px; font-weight: 650; }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(230px, 26%); grid-template-areas: "chart rail"; column-gap: clamp(24px, 3.5vw, 48px); align-items: start; }
+aside { grid-area: rail; align-self: stretch; border-left: 1px solid var(--line); padding: 22px 0 0 clamp(14px, 1.8vw, 25px); }
+.rail { display: grid; gap: 18px; }
+@media (min-width: 851px) and (min-height: 760px) {
+  .rail { position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow: auto; }
+}
+.reference { border-bottom: 1px solid var(--line); padding-bottom: 15px; }
+.reference summary { font: 600 1.13rem/1.35 var(--display); cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; }
+.reference summary::-webkit-details-marker { display: none; }
+.reference summary::after { content: "+"; font: 1rem var(--mono); color: var(--green); }
+.reference[open] summary::after { content: "−"; }
+.reference p, .player-note, .direction, footer { font-size: .86rem; line-height: 1.45; color: var(--muted); }
+.grips { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 14px 4px; margin: 16px 0; }
+.grips figure { margin: 0; text-align: center; }
+.grips figcaption { color: var(--green); font: 700 .91rem/1.1 var(--mono); }
+.grips samp { display: block; color: var(--muted); font: .68rem var(--mono); letter-spacing: .03em; }
+.chordbox { width: min(100%,78px); height: auto; display: block; margin: 0 auto -3px; }
+.chordbox .fret, .chordbox .string { stroke: var(--muted); }
+.chordbox .nut { stroke: var(--ink); stroke-width: 4px; }
+.chordbox .dot { fill: var(--green); }
+.chordbox .mk, .chordbox .startfret { fill: var(--ink); text-anchor: middle; font-size: 16px; }
+.chordbox .openring { fill: none; stroke: var(--ink); stroke-width: 2; }
+.chordbox .capolab { display: none; }
+.form-links { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 8px; margin-top: 10px; }
+.form-links a { text-decoration: none; padding: 4px 0; font-size: .85rem; color: var(--green); }
+.form-links a:hover { text-decoration: underline; }
+.practice { grid-area: chart; min-width: 0; }
+.player-note { padding: 20px 0 2px; }
+.controls { padding-bottom: 2px; }
+.passage { scroll-margin-top: 106px; padding: 22px 0 24px; }
+h2 { font-size: clamp(1.65rem, 3.2vw, 2.2rem); }
+.passage-head { margin-bottom: 8px; }
+.section-loop { border: 1px solid var(--line); border-radius: 20px; padding: 2px 8px; min-height: 28px; }
+.direction { max-width: 72ch; margin: 0 0 12px; }
+.direction a { color: var(--green); }
+.tab { gap: 4px 0; }
+.bar { padding: 5px 6px; border-radius: 2px; }
+.bar:nth-child(even) { border-left: 1px solid var(--line); }
+.bar .bn { font-size: 9px; }
+.bar .ch { color: var(--green); fill: var(--green); }
+.stanza { margin-top: 15px; }
+.stanza + .stanza { border-left: 2px solid var(--line); padding-left: 13px; }
+.vocal-line { font: 400 clamp(1.06rem, 1.8vw, 1.24rem)/1.34 var(--display); margin: 0 0 .43rem; }
+.word { display: inline-flex; white-space: nowrap; vertical-align: bottom; }
+.syllable { display: inline-grid; grid-template-rows: 1rem auto; align-items: end; }
+.change { grid-row: 1; color: var(--green); font: 700 .78rem/1.12 var(--mono); }
+.sung { grid-row: 2; }
+.sung:empty::after { content: "\00a0"; }
+.progression { display: flex; margin: 10px 0; }
+.progression + .progression { margin-top: -5px; }
+.progression span { padding: 2px 12px; min-width: 3.5em; text-align: center; border-inline-start: 1px solid var(--staff); font: 600 1rem/1.35 var(--mono); color: var(--green); }
+.progression span:last-child { border-inline-end: 1px solid var(--staff); }
+.strum-bar { background: var(--wash); padding: 8px; text-align: left; }
+.strum-bar[aria-pressed="true"], .strum-bar.now { background: var(--pencil); }
+.strum-name { display: block; color: var(--ink); font-weight: 650; font-size: .89rem; }
+.bar > .rhythm { display: block; width: 100%; height: auto; margin-top: 3px; }
+.rhythm text { text-anchor: middle; fill: var(--ink); }
+.rhythm .shape-label, .rhythm .accent { fill: var(--green); font-weight: 750; }
+.rhythm .shape-label { font-size: 15px; }
+.rhythm .stroke, .rhythm .skip { font: 29px var(--body); }
+.rhythm .skip, .rhythm .subdivision { fill: var(--muted); }
+.rhythm .subdivision { font-size: 14px; }
+.rhythm .division { stroke: var(--line); }
+.rhythm .step.on .stroke { fill: var(--green); font-weight: bold; }
+.rhythm .marked .stroke { fill: var(--green); font-weight: bold; }
+footer { border-top: 1px solid var(--rule); padding: 16px 0 23px; }
+footer p { max-width: 65ch; }
+footer a { flex-shrink: 0; }
+@media (max-width: 850px) {
+  .shell { width: min(100% - 16px, 760px); }
+  .layout { grid-template-columns: minmax(0, 1fr); grid-template-areas: "rail" "chart"; }
+  aside { padding: 0; border: 0; }
+  .rail { gap: 0; }
+  .reference { padding: 0; }
+  .reference summary { padding: 12px 0; }
+  .reference[open] { padding-bottom: 12px; }
+  .grips { grid-template-columns: repeat(auto-fit, minmax(75px,1fr)); margin: 7px 0 13px; }
+  .player-note { padding-top: 12px; }
+}
+@media (max-width: 650px) {
+  main { padding: 0 13px; }
+  .mast { padding: 23px 0 17px; gap: 16px; }
+  .setup { gap: 7px 10px; }
+  .setup div + div { padding-left: 10px; }
+  .setup dd { font-size: .88rem; }
+  .tab { grid-template-columns: 1fr; }
+  .bar:nth-child(even) { border-left: 0; }
+  .section-loop { min-height: 36px; }
+  .passage { padding: 17px 0; }
+  .strum-bar { max-width: 440px; }
+  footer { flex-wrap: wrap; }
+}
+@media print {
+  :root { --desk: white; --paper: white; --green: #154744; --ink: black; --line: #aaa; --wash: white; }
+  .shell, main { width: 100%; margin: 0; padding: 0; border: 0; }
+  .toplinks, .skip-link, .player-note, .controls, #song-form, .section-loop, footer a, .reference summary::after { display: none; }
+  .mast { padding: 0 0 8pt; }
+  h1 { font-size: 38pt; }
+  .layout { display: block; }
+  aside { padding: 0; border: 0; }
+  .rail { display: block; position: static; max-height: none; overflow: visible; }
+  #shapes::details-content { content-visibility: visible; display: block; }
+  .reference { padding: 7pt 0; }
+  .reference .grips { display: grid; grid-template-columns: repeat(9,1fr); margin: 5pt 0; }
+  .chordbox { width: 45pt; }
+  .passage { padding: 5pt 0; }
+  #verse-1, #pre-chorus, #bridge { break-before: page; }
+  .passage-head { break-after: avoid; margin-bottom: 3pt; }
+  h2 { font-size: 16pt; }
+  .tab { grid-template-columns: repeat(2,minmax(0,1fr)); zoom: .8; }
+  #verse-1 .tab, #pre-chorus .tab { grid-template-columns: repeat(4,minmax(0,1fr)); }
+  .stanza { break-inside: avoid; margin-top: 6pt; }
+  .vocal-line { font-size: 11pt; margin-bottom: 2pt; }
+  .syllable { grid-template-rows: 9pt auto; }
+  .change { font-size: 8pt; }
+  footer, .direction { font-size: 9pt; }
+}

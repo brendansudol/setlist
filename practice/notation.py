@@ -193,6 +193,8 @@ def count_spoken(at):
         return f"triplet {offset // TRIPLET + 1} of beat {beat + 1}"
     if offset in (6, 18):
         return f"the {'e' if offset == 6 else 'a'} of beat {beat + 1}"
+    if offset == 21:
+        return f"the last thirty-second of beat {beat + 1}"
     return f"a thirty-second after beat {beat + 1}"
 
 
