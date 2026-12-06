@@ -38,6 +38,21 @@ h3 { margin: 0; font: 600 1.02rem/1.35 var(--body); scroll-margin-top: 110px; }
 }
 .source h2 { margin-bottom: 8px; }
 .source p { max-width: 77ch; }
+.finger-guide p { max-width: 76ch; }
+.finger-guide a { color: var(--green); }
+.grip-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%, 255px),1fr)); gap: 0 18px; }
+.grip { display: grid; grid-template-columns: 105px 1fr; align-items: center; gap: 12px; border-top: 1px solid var(--line); padding: 8px 0; }
+.grip h3 { font: 600 1.15rem var(--body); }
+.grip ul { list-style: none; margin: 5px 0 0; padding: 0; font-size: .85rem; line-height: 1.6; }
+.chordbox { width: 100%; }
+.chordbox :is(.nut, .fret, .string) { stroke: var(--ink); }
+.chordbox .nut { stroke-width: 3; }
+.chordbox :is(.fret, .string-off) { opacity: .42; }
+.chordbox .openring { stroke: var(--green); stroke-width: 2; fill: none; }
+.chordbox .dot { fill: var(--green); }
+.chordbox text { fill: var(--ink); text-anchor: middle; font: 13px var(--mono); }
+.chordbox .fn { fill: var(--on-green); font-weight: 700; }
+.chordbox .capolab { text-anchor: end; font-size: 10px; fill: var(--muted); }
 .player { z-index: 9; }
 @media (min-width: 960px) {
   .tab { grid-template-columns: repeat(4,minmax(0,1fr)); }
@@ -74,4 +89,8 @@ h3 { margin: 0; font: 600 1.02rem/1.35 var(--body); scroll-margin-top: 110px; }
   .tab, .dock-open .tab { grid-template-columns: repeat(4,minmax(0,1fr)); zoom: .7; }
   .bar { padding: 0 5px; border: 0; }
   .source { margin-top: 4pt; padding-top: 4pt; }
+  .finger-guide { break-before: page; gap: 5pt; margin: 0; padding: 0; border: 0; font-size: 10pt; }
+  .grip-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .grip { grid-template-columns: 62pt 1fr; gap: 8pt; padding: 3pt 0; break-inside: avoid; }
+  .grip ul { font-size: 9pt; }
 }

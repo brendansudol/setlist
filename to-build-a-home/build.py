@@ -7,10 +7,48 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
+from practice.chordbox import chordbox
 from practice.lesson import video_dock
 from practice.notation import ASSETS, EIGHTH, LOOP_ICON, QUARTER, STRINGS, WHOLE
 from practice.notation import bar_button, practice_controls, section_range, timeline
-from score import BPM, CHAPTERS, SOURCE, TRIPLET_MELODY, VIDEO_ID
+from score import BPM, CHAPTERS, CLOSING, OPENING, SOURCE, TRIPLET_MELODY, VIDEO_ID
+
+
+def fingering_guide():
+    # Match each finger to a note of the printed chord, in score order.
+    grips = ((OPENING[0], (0, 1, 2)), (OPENING[1], (0, 1, 2)),
+             (OPENING[2], (0, 4, 1)), (OPENING[3], (1, 4, 2)),
+             (OPENING[4], (0, 1, 0)), (CLOSING[-1], (0, 2, 3, 1)))
+    fingers = ("open", "index", "middle", "ring", "pinky")
+    labels = [STRINGS[s][0] for s in range(6, 0, -1)]
+    cards = []
+    for bar, grip in grips:
+        frets = [None] * 6
+        numbers = [None] * 6
+        lines = []
+        assert len(bar.steps[0].notes) == len(grip)
+        for (string, fret), finger in zip(bar.steps[0].notes, grip):
+            assert (fret == 0) == (finger == 0)
+            frets[6 - string], numbers[6 - string] = fret, finger
+            placement = f'fret {fret}, {fingers[finger]}' if fret else 'open'
+            lines.append(f'<li><b>{STRINGS[string][1]}</b> {placement}</li>')
+        diagram = chordbox(dict(name=bar.chord, frets=frets, fingers=numbers), labels, capo=False)
+        cards.append(f'<div class="grip">{diagram}<div><h3>{bar.chord}</h3>'
+                     f'<ul>{"".join(lines)}</ul></div></div>')
+    return f'''<section class="finger-guide" id="fingerings" aria-labelledby="fingering-title">
+<h2 id="fingering-title">Chord fingerings</h2>
+<p>These suggested grips use the strings in the tab. On each dot, <b>1</b> means index, <b>2</b> middle,
+<b>3</b> ring and <b>4</b> pinky. An open circle means pluck the open string. Skip strings marked ×.</p>
+<div class="grip-grid">{''.join(cards)}</div>
+<h3>Moving between shapes</h3>
+<p><a href="#opening">Opening chords</a> · For D to A, move both fingertips one string toward the bass, staying at fret 2.
+For Eadd9 to Bm, leave your pinky on the D string at fret 4. Move your index to A2 and add your middle finger on B3.</p>
+<p><a href="#picking">Picking patterns</a> · For the D shape with the bass at A5, put your pinky on A5, ring on D4 and index on G2.
+Keep that index in place as the bass changes to open D. On the high E string use middle at fret 2, ring at 4 and pinky at 5.</p>
+<p><a href="#closing">Closing variations</a> · For the descent over low E, keep your ring finger on D6.
+Play high E frets 7, 5 and 4 with pinky, middle and index. Release this grip when the bass pattern changes.</p>
+<p><b>Picking hand</b> · Try the opening D with thumb on open D, index on G and ring on high E. Pluck all three together.
+For A, use thumb on open A, index on D and middle on B.</p></section>'''
 
 
 def lesson_link(passage, seconds, label=None):
@@ -83,9 +121,10 @@ def page():
 <nav class="breadcrumb" aria-label="Sheet navigation"><a href="../index.html">← Setlist</a><a href="tab.pdf">Original PDF ↗</a></nav>
 <main><header class="mast"><p class="artist">The Cinematic Orchestra</p><h1>To Build a Home</h1>
 <p class="byline">Fingerstyle arrangement from <a href="{SOURCE}">Acoustic Academy</a></p></header>
-<nav class="chapter-links" aria-label="Lesson chapters">{toc}</nav>
+<nav class="chapter-links" aria-label="Sheet contents"><a href="#fingerings">Chord fingerings</a>{toc}</nav>
 <div class="practice" role="region" aria-label="Interactive tablature">
 {practice_controls(BPM, sections, "Lesson order · with repeats")}{''.join(chapters)}</div>
+{fingering_guide()}
 <footer class="source"><h2>Playing the sheet</h2>
 <p>Pluck stacked frets together. The blocks under the strings show how long each step lasts.
 In “The tied open B,” let the note ring through the parenthesized 0.</p>
