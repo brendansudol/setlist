@@ -58,6 +58,8 @@ section { display: grid; gap: 16px; }
 .lede { font-size: 1.0625rem; color: var(--muted); }
 .eyebrow { font-size: .8125rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
 header.top { display: grid; gap: 12px; }
+.practice-link { justify-self: start; padding: 10px 16px; border-radius: 8px; background: var(--open); color: var(--on-dot); font-weight: 700; text-decoration: none; }
+.practice-link:hover { text-decoration: underline; }
 
 .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1px; margin: 4px 0 0; background: var(--line); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
 .facts div { background: var(--surface); padding: 10px 12px; }
@@ -249,7 +251,8 @@ html, body { overflow-anchor: none; }
 <header class="top">
   <p class="eyebrow">Fingerstyle lesson notes</p>
   <h1>Your Song: fourteen chord shapes</h1>
-  <p class="lede">Every fretting-hand shape in the intro and verse of a fingerstyle arrangement, worked out from Six String Fingerpicking's 23-minute lesson on the Elton John song. Tap any time on this page to play that moment of the lesson. The video stays on screen while you read.</p>
+  <p class="lede">Learn the shapes for the intro and verse of Elton John’s song. Tap a timestamp to see how Chris Murrin plays it in the Six String Fingerpicking lesson.</p>
+  <a class="practice-link" href="practice/">Play the 18-bar interactive tab →</a>
   <dl class="facts">
     <div><dt>Tuning</dt><dd>Standard</dd></div>
     <div><dt>Capo</dt><dd>Fret 2 in the lesson. The instructor calls it optional and says fret 1 matches the original.</dd></div>
@@ -574,7 +577,7 @@ html, body { overflow-anchor: none; }
 
 <section aria-labelledby="h-bass">
   <h2 id="h-bass">Where the thumb finds the bass note</h2>
-  <p>This arrangement has no single picking pattern to loop. Each chord gets its own short figure: the thumb plays the bass note and the fingers carry the tune on the upper strings. Those figures are the lesson itself, so this page does not write them out. What it can show is where each one starts.</p>
+  <p>The thumb plays the bass while the fingers carry the tune on the upper strings. Start with the bass notes below, then <a href="practice/#section-3">loop the first line of the verse</a> to add the melody.</p>
   <figure>
     <div class="panel"><svg class="bassmap" viewBox="0 0 340 256" role="img" aria-label="Where the bass note sits for each verse chord. Line 1: D on D, Gmaj7 on G, A/C# on C#, F#m7 on F#, Bm on B, Bm/A on A, Bm/G# on G#, G6 on G."><text class="blocklab" x="2" y="14">Line 1</text><text class="cn" x="72" y="32">D</text><text class="cn" x="108" y="32">Gmaj7</text><text class="cn" x="144" y="32">A/C#</text><text class="cn" x="180" y="32">F#m7</text><text class="cn" x="216" y="32">Bm</text><text class="cn" x="252" y="32">Bm/A</text><text class="cn" x="288" y="32">Bm/G#</text><text class="cn" x="324" y="32">G6</text><line class="string" x1="52" y1="56" x2="336" y2="56" stroke-width="1.2"/><text class="slab" x="46" y="60">D</text><line class="string" x1="52" y1="82" x2="336" y2="82" stroke-width="1.6"/><text class="slab" x="46" y="86">A</text><line class="string" x1="52" y1="108" x2="336" y2="108" stroke-width="2.0"/><text class="slab" x="46" y="112">low E</text><polyline class="walk" points="72,56 108,108 144,82 180,108 216,82 252,82 288,108 324,108"/><g class="fam-open"><circle class="bass-open" cx="72" cy="56" r="10"/><text class="fn ft" x="72" y="59.8">0</text></g><g class="fam-small"><circle class="dot" cx="108" cy="108" r="10"/><text class="fn" x="108" y="111.8">3</text></g><g class="fam-open"><circle class="dot" cx="144" cy="82" r="10"/><text class="fn" x="144" y="85.8">4</text></g><g class="fam-barre"><circle class="dot" cx="180" cy="108" r="10"/><text class="fn" x="180" y="111.8">2</text></g><g class="fam-bm"><circle class="dot" cx="216" cy="82" r="10"/><text class="fn" x="216" y="85.8">2</text></g><g class="fam-bm"><circle class="bass-open" cx="252" cy="82" r="10"/><text class="fn ft" x="252" y="85.8">0</text></g><g class="fam-bm"><circle class="dot" cx="288" cy="108" r="10"/><text class="fn" x="288" y="111.8">4</text></g><g class="fam-small"><circle class="dot" cx="324" cy="108" r="10"/><text class="fn" x="324" y="111.8">3</text></g><text class="blocklab" x="2" y="142">Line 2</text><text class="cn" x="72" y="160">D</text><text class="cn" x="108" y="160">A</text><text class="cn" x="144" y="160">F#7</text><text class="cn" x="180" y="160">Bm</text><text class="cn" x="216" y="160">D</text><text class="cn" x="252" y="160">Em</text><text class="cn" x="288" y="160">G</text><text class="cn" x="324" y="160">A</text><line class="string" x1="52" y1="184" x2="336" y2="184" stroke-width="1.2"/><text class="slab" x="46" y="188">D</text><line class="string" x1="52" y1="210" x2="336" y2="210" stroke-width="1.6"/><text class="slab" x="46" y="214">A</text><line class="string" x1="52" y1="236" x2="336" y2="236" stroke-width="2.0"/><text class="slab" x="46" y="240">low E</text><polyline class="walk" points="72,184 108,210 144,236 180,210 216,184 252,210 288,236 324,210"/><g class="fam-open"><circle class="bass-open" cx="72" cy="184" r="10"/><text class="fn ft" x="72" y="187.8">0</text></g><g class="fam-open"><circle class="bass-open" cx="108" cy="210" r="10"/><text class="fn ft" x="108" y="213.8">0</text></g><g class="fam-barre"><circle class="dot" cx="144" cy="236" r="10"/><text class="fn" x="144" y="239.8">2</text></g><g class="fam-bm"><circle class="dot" cx="180" cy="210" r="10"/><text class="fn" x="180" y="213.8">2</text></g><g class="fam-open"><circle class="bass-open" cx="216" cy="184" r="10"/><text class="fn ft" x="216" y="187.8">0</text></g><g class="fam-bm"><circle class="dot" cx="252" cy="210" r="10"/><text class="fn" x="252" y="213.8">7</text></g><g class="fam-open"><circle class="dot" cx="288" cy="236" r="10"/><text class="fn" x="288" y="239.8">3</text></g><g class="fam-open"><circle class="bass-open" cx="324" cy="210" r="10"/><text class="fn ft" x="324" y="213.8">0</text></g></svg></div>
     <figcaption>The number in each dot is the fret of the bass note, counted from the capo, on the string named at the left. A ring with 0 is an open string. In line 1 the bass under the Bm shape steps down one note per chord: B, A, G#, then G.</figcaption>
@@ -600,7 +603,7 @@ html, body { overflow-anchor: none; }
     <li>Hold the barre at fret 2 and switch between F#m7 and F#7 by adding and lifting the middle finger.</li>
     <li>Drill the one big move: D, up to Em at fret 7, back down to G.</li>
     <li>Run line 1 in order with the thumb only, one bass note per chord. Then line 2.</li>
-    <li>Add the picking from the video, one chord at a time.</li>
+    <li>Add the picking one bar at a time in the <a href="practice/#section-1">interactive tab</a>.</li>
   </ol>
 </section>
 
@@ -858,6 +861,11 @@ html, body { overflow-anchor: none; }
   paintSpeed();
   paintLoop();
 })();
+</script>
+<script>
+if (location.protocol === 'file:') {
+  for (const link of document.querySelectorAll('a[href^="practice/"]')) link.pathname += 'index.html';
+}
 </script>
 </body>
 </html>

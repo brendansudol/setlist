@@ -15,7 +15,7 @@ each shape appears in the video.
 | Blackbird (The Beatles), the whole song | [Interactive tab with lyrics](blackbird/index.html) · [Original tab (PDF)](blackbird/tab.pdf) | [Transcription notes](blackbird/README.md) |
 | The Most Beautiful Girl (in the Room) (Flight of the Conchords) | [Full-song tab with lyrics](the-most-beautiful-girl-in-the-room/album-tab.html) · [Lesson tab](the-most-beautiful-girl-in-the-room/index.html) · [Chord guide](the-most-beautiful-girl-in-the-room/chords.html) · [Sing-along](the-most-beautiful-girl-in-the-room/sing-along.html) | [Lesson and arrangement notes](the-most-beautiful-girl-in-the-room/README.md) |
 | The Heart of Life (John Mayer), intro, verse, chorus and outro | [Chord guide](heart-of-life/index.html) · [Interactive tab](heart-of-life/practice/index.html) | [heart-of-life/README.md](heart-of-life/README.md) |
-| Your Song (Elton John), intro and verse | [your-song/](https://brendansudol.github.io/setlist/your-song/) | [your-song/README.md](your-song/README.md) |
+| Your Song (Elton John), intro and verse | [Chord guide](your-song/index.html) · [Interactive tab](your-song/practice/index.html) | [your-song/README.md](your-song/README.md) |
 | All The Small Things (Blink-182), intro to chorus | [all-the-small-things/](https://brendansudol.github.io/setlist/all-the-small-things/) | [all-the-small-things/README.md](all-the-small-things/README.md) |
 | Gild the Lily (Billy Strings), verse, chorus and bridge | [gild-the-lily/](https://brendansudol.github.io/setlist/gild-the-lily/) | [gild-the-lily/README.md](gild-the-lily/README.md) |
 | Thugz Mansion (Tupac Shakur), intro and three verse/chorus patterns | [Interactive tab](thugz-mansion/index.html) · [Chord shapes and fingering](thugz-mansion/chords.html) | [thugz-mansion/README.md](thugz-mansion/README.md) |
@@ -43,6 +43,7 @@ your-song/
   index.html            the explainer page, generated
   build.py              the data and the generator for that page
   README.md             source, prompt, process and data for that page
+  practice/             the 18-bar intro and verse, score and practice player
 all-the-small-things/
   index.html            the explainer page, generated
   build.py              the data and the generator for that page
@@ -117,6 +118,7 @@ Conchords sing-along pairs the supplied lyrics with a simplified guitar part.
 Diagrams are original drawings.
 The playable tab sheets cover [Zebechek’s Flight of the Conchords lesson](the-most-beautiful-girl-in-the-room/README.md),
 [Six String Fingerpicking’s Heart of Life lessons](heart-of-life/README.md#interactive-practice-sheet),
+[Chris Murrin’s Your Song arrangement](your-song/README.md#interactive-tab),
 [B-RoM’s Gild the Lily arrangement](gild-the-lily/practice/README.md),
 [Daniel Chavez’s Thugz Mansion patterns](thugz-mansion/README.md) and
 [the Jerry’s Guitar Bar arrangement of Danny’s Song](dannys-song/practice/index.html).

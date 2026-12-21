@@ -1,0 +1,1177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your Song · Interactive fingerstyle tab</title>
+<meta name="description" content="Play and loop the intro and verse of Elton John’s Your Song, with Chris Murrin’s Six String Fingerpicking lesson.">
+<style>:root {
+  color-scheme: light;
+  --desk: #f3f2ea; --paper: #fffdf7; --ink: #202a24; --muted: #626858;
+  --line: #c9c9b8; --staff: #bfc4b1; --green: #186851; --on-green: #fffdf7; --pencil: #e8f0e3;
+  --rhythm: #596355;
+  --body: "Avenir Next", "Segoe UI", sans-serif;
+  --display: Georgia, "Times New Roman", serif;
+  --mono: ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --desk: #20221f; --paper: #282925; --ink: #f2f0e3; --muted: #babfac;
+    --line: #535a4c; --staff: #636b59; --green: #a4d7b9; --on-green: #122d22; --pencil: #324638;
+    --rhythm: #b9c0b2;
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--desk); color: var(--ink); font: 16px/1.45 var(--body); }
+main, .breadcrumb { width: min(100% - 32px, 880px); margin-inline: auto; }
+main { padding: 22px clamp(16px, 3vw, 28px) 28px; margin-bottom: 32px; background: var(--paper); border: 1px solid var(--line); border-radius: 13px; }
+h1, h2, p, dl, dd { margin: 0; }
+a { color: inherit; text-underline-offset: .18em; }
+button, summary, select, input { font: inherit; color: inherit; }
+button, summary, select { cursor: pointer; }
+button { appearance: none; background: transparent; border: 0; padding: 0; }
+:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+[hidden] { display: none !important; }
+.sr, .practice:not(.picking) .selection-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.breadcrumb { padding: 12px 2px; color: var(--muted); font-size: .8rem; }
+.breadcrumb span { margin-inline: 5px; }
+.top { display: flex; gap: 10px; justify-content: space-between; align-items: end; padding-bottom: 13px; border-bottom: 1px solid var(--ink); }
+.artist { font: 600 .75rem/1.4 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+h1 { margin-top: 4px; font: 400 clamp(2rem, 6vw, 3.1rem)/1.06 var(--display); letter-spacing: -.055em; }
+.meta, .source, .note { color: var(--muted); }
+.meta { font-size: .82rem; text-align: right; }
+
+.controls { position: sticky; top: 0; z-index: 5; background: var(--paper); border-bottom: 1px solid var(--line); }
+.transport, .loop-row { display: flex; align-items: center; gap: 9px; }
+.transport { padding: 9px 0 3px; }
+.go, .restart, .controls summary, .loop-badge, .section-loop, .watch { display: inline-flex; align-items: center; justify-content: center; gap: 7px; }
+.go, .restart { min-height: 40px; border-radius: 7px; }
+.go { min-width: 90px; padding: 0 12px; background: var(--green); color: var(--on-green); font-weight: 650; }
+.go:disabled, .restart:disabled { opacity: .6; }
+.restart { width: 40px; border: 1px solid var(--line); }
+.ico { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.go .ico-pause, .go.playing .ico-play { display: none; }
+.go.playing .ico-pause { display: inline; }
+.position { color: var(--muted); font: .85rem/1.3 var(--mono); white-space: nowrap; }
+.controls details { position: relative; margin-left: auto; }
+.controls summary { list-style: none; min-height: 40px; font-size: .91rem; font-weight: 600; }
+.controls summary::-webkit-details-marker { display: none; }
+.controls .settings-menu summary { font-family: var(--mono); white-space: nowrap; }
+.controls details[open] { z-index: 2; }
+.loop-row { min-height: 40px; gap: 13px; }
+.loop-badge { color: var(--green); font-size: .92rem; font-weight: 650; white-space: nowrap; }
+.ink-link { min-height: 38px; font-size: .95rem; font-weight: 600; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+#select-bars { min-width: 7ch; text-align: left; }
+.ico-sections { display: none; }
+.chevron { width: 13px; }
+.popup { position: absolute; top: 100%; right: 0; z-index: 2; width: min(245px, calc(100vw - 40px)); max-height: 58vh; overflow-y: auto; padding: 12px; background: var(--paper); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 5px 16px #171d1726; }
+.settings { display: grid; gap: 9px; font-size: .9rem; }
+.settings label { display: grid; gap: 4px; }
+.settings .tempo { grid-template-columns: 1fr auto; }
+.tempo input { grid-column: 1/-1; width: 100%; }
+.tempo output { font-family: var(--mono); }
+.settings input { accent-color: var(--green); }
+.settings .check { display: flex; align-items: center; min-height: 32px; gap: 8px; }
+.check input { width: 17px; height: 17px; margin: 0; }
+.settings select { width: 100%; min-height: 38px; font-size: 1rem; background: var(--paper); border: 1px solid var(--line); border-radius: 5px; }
+.contents { padding: 5px; }
+.contents button { width: 100%; min-height: 38px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px; text-align: left; }
+.contents small, .section-loop { color: var(--muted); font: .75rem/1.3 var(--mono); white-space: nowrap; }
+.contents button:hover, .section-loop:hover { background: var(--pencil); }
+.picking .selection-status { padding: 0 0 7px; font-size: .85rem; color: var(--green); }
+
+.passage { padding: 14px 0; }
+.passage + .passage { border-top: 1px solid var(--line); }
+.passage-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 6px; }
+h2 { font: 400 1.5rem/1.15 var(--display); letter-spacing: -.035em; }
+.section-loop { min-height: 32px; padding: 3px 5px; border-radius: 4px; }
+.section-loop .ico { width: 14px; }
+.tab { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px 5px; }
+.bar { --bar-paper: var(--paper); width: 100%; min-width: 0; padding: 5px 7px 6px; border-top: 2px solid transparent; background: var(--bar-paper); scroll-margin-block: 115px 12px; -webkit-tap-highlight-color: transparent; }
+.bar > svg { display: block; overflow: visible; }
+.bar[aria-pressed="true"] { --bar-paper: var(--pencil); border-top-color: var(--green); }
+.bar.anchor { outline: 2px dashed var(--green); outline-offset: -2px; }
+.bar:focus-visible { outline-offset: -2px; }
+@media (hover: hover) { .bar:hover { --bar-paper: var(--pencil); } }
+.bar svg text { font-family: var(--mono); }
+.sl { stroke: var(--staff); }
+.guide { stroke: var(--line); opacity: .2; }
+.bn, .slab, .cnt { fill: var(--muted); font-size: 10px; }
+.bn { font-size: 11px; }
+.bar.now .bn, .bar.at-start .bn { fill: var(--green); font-weight: 700; }
+.ch { fill: var(--ink); font-size: 14px; font-weight: 650; }
+.rhythm-block { fill: var(--rhythm); }
+.rhythm-block.rest { fill: none; stroke: var(--rhythm); stroke-dasharray: 3 2; }
+.fr { fill: var(--ink); font-size: 13px; font-weight: 600; text-anchor: middle; }
+.fr, .rest-label, .tech { paint-order: stroke; stroke: var(--bar-paper); stroke-width: 3px; stroke-linejoin: round; }
+.step.on .fr, .step.on .rest-label, .step.on .rhythm-block:not(.rest) { fill: var(--green); }
+.step.on .rhythm-block.rest { stroke: var(--green); }
+.pick, .slur { fill: none; stroke: var(--muted); stroke-width: 1.2px; }
+.tech, .rest-label { fill: var(--ink); font-size: 10px; text-anchor: middle; }
+.cnt { text-anchor: middle; }
+.cnt.hit { fill: var(--ink); font-weight: 600; }
+.cursor { stroke: var(--green); stroke-width: 7px; opacity: 0; pointer-events: none; }
+.bar.now .cursor, .bar.at-start .cursor { opacity: .28; }
+
+main > section, .source { padding: 18px 0 0; border-top: 1px solid var(--line); margin-top: 14px; }
+main > section { display: grid; gap: 12px; }
+.source, .lesson, .lesson-note, .pick-tip, .note { font-size: .9rem; }
+.source p, .lesson-note p, .note { max-width: 76ch; }
+.source p + p, .lesson-note p, .lesson, .lesson-note { margin-top: 8px; }
+.pick-tip { align-self: center; padding: 8px 12px; }
+.facts { display: grid; grid-template-columns: repeat(auto-fit,minmax(155px,1fr)); gap: 12px; }
+.facts dt { font-weight: 650; }
+.bars { padding-inline-start: 1.4rem; }
+.bars li { margin-block: 6px; }
+.bars .n, .bars .c { font-weight: 600; margin-right: .5em; }
+.linkrow { display: flex; flex-wrap: wrap; gap: 8px 18px; }
+.watch { min-height: 40px; }
+@media (max-width: 650px) {
+  main, .breadcrumb { width: min(100% - 16px, 880px); }
+  main { padding: 14px 11px 20px; }
+  .tab { grid-template-columns: 1fr; }
+  .top { flex-wrap: wrap; gap: 6px; }
+  .meta { text-align: left; }
+  .position { font-size: .76rem; }
+  .loop-row { gap: 8px; }
+}
+@media (max-width: 390px) {
+  .go { min-width: 75px; }
+  .transport { gap: 6px; }
+  .loop-row { flex-wrap: wrap; }
+}
+@media (max-width: 380px) {
+  .settings-menu > summary > .ico, .sections-menu > summary > span { display: none; }
+  .ico-sections { display: inline; }
+}
+@media (pointer: coarse) {
+  .go, .restart, .controls button, .controls summary, .settings label, .section-loop { min-height: 44px; }
+  .restart, .controls summary { min-width: 44px; }
+}
+@media print {
+  :root { color-scheme: light; --desk: white; --paper: white; --ink: black; --muted: #444; --staff: #aaa; --rhythm: #555; }
+  main { width: 100%; padding: 0; margin: 0; border: 0; }
+  .controls, .breadcrumb, .lesson, .linkrow { display: none; }
+  .tab { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .bar { break-inside: avoid; }
+  .bar[aria-pressed="true"] { --bar-paper: white; border-color: transparent; }
+  .bar .cursor { visibility: hidden; }
+  .passage-head { break-after: avoid; }
+}
+
+/* The lesson video. Hidden until a timestamp is tapped; after that it stays on screen
+   while the page scrolls, so the video and a diagram are visible together. Where it
+   sits depends on the width of the window:
+     under 700px   a band across the top: the video, then a row of controls
+     from 700px    the same band, with the controls beside the video
+     from 1100px   a box in the right margin; the reading column slides left to make
+                   room, and the page keeps the whole height of the window
+   The script moves the page itself when the video opens and closes, so the browser's
+   own scroll anchoring is turned off to stop the two corrections adding up. */
+html, body { overflow-anchor: none; }
+.player { position: sticky; top: 0; z-index: 5; background: var(--paper); border-bottom: 1px solid var(--line); box-shadow: 0 4px 16px rgb(0 0 0 / .14); }
+.player[hidden] { display: none; }
+.player-in { max-width: 760px; margin: 0 auto; }
+.player-frame { position: relative; width: min(100%, calc(42vh * 16 / 9)); aspect-ratio: 16 / 9; margin: 0 auto; background: #000; }
+.player-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.player-msg { position: absolute; inset: 0; z-index: 1; display: grid; place-content: center; justify-items: center; gap: 8px; padding: 16px; text-align: center; background: #000; color: #fff; font-size: .9375rem; }
+.player-msg[hidden] { display: none; }
+.player-msg a { color: #fff; font-weight: 700; }
+.player-bar { display: flex; align-items: center; gap: 8px; padding: 6px 8px 6px 14px; }
+.player-title { flex: 1 1 0; min-width: 0; font-weight: 700; font-size: .9375rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pbtn { flex: none; min-width: 44px; min-height: 40px; padding: 0 12px; border: 1px solid var(--line); border-radius: 99px; background: transparent; color: var(--ink); font: 700 .8125rem/1 var(--body); font-variant-numeric: tabular-nums; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.pbtn[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.pbtn:disabled { opacity: .45; cursor: default; }
+.pbtn:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
+.pbtn-x { width: 44px; padding: 0; font-size: 1.2rem; }
+@media (pointer: coarse) { .pbtn { min-height: 44px; } }
+.player-jumps { display: none; }  /* section shortcuts: only where there is room for them */
+
+@media (min-width: 700px) {
+  /* The controls sit beside the video, so the band is only as tall as the video. */
+  .player-in { display: grid; grid-template-columns: auto minmax(0, 1fr); padding: 0 16px; }
+  .player-frame { width: min(54vw, calc(42vh * 16 / 9)); margin: 0; }
+  .player-bar { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; grid-template-rows: auto 1fr auto; gap: 10px 8px; padding: 12px 0 12px 20px; }
+  .player-title { grid-column: 1 / 4; grid-row: 1; font: 700 1.25rem/1.15 var(--display); white-space: normal; }
+  .pbtn-x { grid-column: 4; grid-row: 1; align-self: start; }
+  .player-jumps { grid-column: 1 / -1; grid-row: 2; align-self: start; display: flex; flex-wrap: wrap; gap: 6px; }
+  .player-jumps a { display: inline-flex; align-items: center; min-height: 32px; padding: 0 11px; border: 1px solid var(--line); border-radius: 99px; color: var(--muted); font-size: .8125rem; font-weight: 700; text-decoration: none; }
+  .player-jumps a:hover { color: var(--ink); border-color: var(--ink); }
+  #player-speed { grid-column: 1; grid-row: 3; }
+  #player-loop { grid-column: 2; grid-row: 3; }
+}
+@media (min-width: 700px) and (min-height: 600px) { .player-frame { width: min(54vw, calc(34vh * 16 / 9)); } }  /* on a tall window, leave more room for the cards */
+
+@media (min-width: 1100px) and (min-height: 500px) {
+  /* The video leaves the reading column for a box on the right. --rail is its width:
+     whatever the window has left over once the column has its full 760px, between
+     340px and 600px, and never so tall that the controls under it leave the screen.
+     --col is the column's width and --edge the margin left on each side of the pair. */
+  :root {
+    --rail: min(clamp(340px, calc(100vw - 784px), 600px), calc((100vh - 220px) * 16 / 9));
+    --col: min(760px, calc(100vw - var(--rail) - 24px));
+    --edge: calc((100vw - var(--col) - var(--rail) - 8px) / 2);
+  }
+  :root.dock-open :is(main, .breadcrumb) { max-width: var(--col); margin-left: var(--edge); margin-right: 0; }
+  .player { position: fixed; top: 16px; right: var(--edge); width: var(--rail); max-height: calc(100vh - 32px); overflow: hidden auto; border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 8px 28px rgb(0 0 0 / .2); }
+  .player-in { display: block; max-width: none; padding: 0; }
+  .player-frame { width: 100%; }
+  .player-bar { padding: 14px 12px 14px 16px; }
+}
+@media print { .player { display: none; } }
+
+.key { margin-top: 12px; color: var(--muted); font-size: .85rem; }
+.key span { display: inline-block; }
+.key b, .bar .tech { color: var(--green); fill: var(--green); }
+.bar .tech { font-weight: 700; }
+.bar .guide { opacity: .55; stroke-dasharray: 2 3; }
+.bar .step.on .fr { font-size: 15px; }
+.bar .step.on .rhythm-block { height: 9px; }
+.passage .note { max-width: none; margin: 9px 0 3px; }
+.linkrow { gap: 0 18px; }
+.linkrow a { display: inline-flex; align-items: center; min-height: 36px; gap: 6px; color: var(--green); font-size: .84rem; font-weight: 600; text-decoration: none; }
+.linkrow a::before { content: ""; border: 5px solid transparent; border-left: 7px solid currentColor; border-right: 0; }
+.linkrow a:hover { text-decoration: underline; }
+.player { z-index: 6; }
+@media screen and (max-width: 760px) {
+  .tab { grid-template-columns: 1fr; }
+}
+@media (max-width: 1099px), (max-height: 499px) {
+  .dock-open .controls { position: relative; }
+}
+@media (max-width: 650px) {
+  .meta { font-size: .77rem; text-align: right; }
+  .loop-row { flex-wrap: wrap; }
+}
+@media (max-width: 357px) {
+  .meta { text-align: left; }
+  .position { font-size: .7rem; }
+  .go { padding: 0 6px; gap: 4px; font-size: .86rem; }
+  .loop-row { gap: 5px; }
+  .ink-link, .loop-badge { font-size: .85rem; }
+}
+@media (pointer: coarse) {
+  .linkrow a { min-height: 44px; }
+}
+</style>
+</head>
+<body>
+<aside class="player" id="player" data-video="o3AstcWl7E8" aria-label="Your Song fingerstyle lesson" hidden>
+<div class="player-in"><div class="player-frame">
+<div id="player-video"></div>
+<div class="player-msg" id="player-msg" hidden><span id="player-msg-text" role="status"></span>
+<a id="player-msg-link" href="https://www.youtube.com/watch?v=o3AstcWl7E8">Open this part on YouTube</a></div></div>
+<div class="player-bar"><p class="player-title" id="player-title" aria-live="polite"></p>
+<nav class="player-jumps" aria-label="Jump within the lesson"><a href="https://youtu.be/o3AstcWl7E8?t=8" data-t="8" data-part="Demo">Demo</a><a href="https://youtu.be/o3AstcWl7E8?t=255" data-t="255" data-part="Intro">Intro</a><a href="https://youtu.be/o3AstcWl7E8?t=920" data-t="920" data-part="First half">First half</a><a href="https://youtu.be/o3AstcWl7E8?t=1318" data-t="1318" data-part="Second half">Second half</a></nav>
+<button type="button" class="pbtn" id="player-speed" aria-label="Playback speed 1×. Change speed." disabled>1×</button>
+<button type="button" class="pbtn" id="player-loop" aria-pressed="false" disabled>Loop from here</button>
+<button type="button" class="pbtn pbtn-x" id="player-close" aria-label="Close the video">×</button>
+</div></div></aside>
+<nav class="breadcrumb" aria-label="Song navigation"><a href="../../">Setlist</a><span aria-hidden="true"> / </span><a href="../">Chord shapes &amp; fingering</a></nav>
+<main>
+<header class="top">
+  <div><p class="artist">Elton John</p><h1>Your Song</h1></div>
+  <p class="meta">Fingerstyle · 18 bars · 4/4<br>Standard tuning · <span id="capo">Capo 2</span></p>
+</header>
+<div class="practice" role="region" aria-label="Interactive tablature">
+  <div class="controls" role="group" aria-label="Practice player">
+    <div class="transport">
+      <button type="button" class="go" id="go" aria-keyshortcuts="Space"><svg class="ico ico-play" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3.5 21 12 6 20.5z"/></svg><svg class="ico ico-pause" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 4h3v16H7zM15 4h3v16h-3z"/></svg><span id="go-text">Play</span></button>
+      <button type="button" class="restart" id="restart" aria-label="Restart loop" title="Restart loop"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 4v16M20 4 7 12l13 8z"/></svg></button>
+      <span class="position" id="position">Bar 01 / 18</span>
+      <details class="settings-menu"><summary id="settings-toggle" aria-label="Tempo and playback settings"><span id="tempo-summary">66 bpm</span><svg class="ico " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 7h3m6 0h9M3 17h9m6 0h3"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></svg></summary>
+        <div class="popup settings" id="settings">
+          <label class="tempo"><span>Tempo</span><output id="tempo-out" for="tempo">66 bpm</output><input type="range" id="tempo" min="40" max="130" value="66"></label>
+          <label class="check"><input type="checkbox" id="click" checked> Metronome</label>
+          <label class="check"><input type="checkbox" id="count-in" checked> Four-click count-in</label><label>Playback capo <select id="tuning"><option value="0">Capo 2 · lesson</option><option value="-1">Capo 1 · recording</option><option value="-2">No capo</option></select></label>
+          <label>Practice loop <select id="loop"><option value="1-18">Intro + verse</option><option value="1-2" data-anchor="section-1">Intro · 01–02</option><option value="3-6" data-anchor="section-3">Verse · Line 1 · 03–06</option><option value="7-10" data-anchor="section-7">Verse · Line 2 · 07–10</option><option value="11-14" data-anchor="section-11">Second half · Line 1 · 11–14</option><option value="15-18" data-anchor="section-15">Second half · Line 2 · 15–18</option><optgroup label="Practice phrases"><option value="3-10">First half · 03–10</option><option value="11-18">Second half · 11–18</option><option value="3-4">High E ornaments · 03–04</option><option value="5-6">Descending Bm bass · 05–06</option><option value="8-9">F♯7 slide to Em · 08–09</option><option value="9-10">First ending · 09–10</option><option value="12-13">Early Bm pickup · 12–13</option><option value="17-18">D ending · 17–18</option></optgroup></select></label>
+        </div>
+      </details>
+    </div>
+    <div class="loop-row">
+      <span class="loop-badge"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 3-3 3 3 3M2 6h12a4 4 0 0 1 4 4v2m1 9 3-3-3-3m3 3H10a4 4 0 0 1-4-4v-2"/></svg><span id="range-name">Whole score</span></span>
+      <button type="button" class="ink-link" id="select-bars" aria-pressed="false">Mark phrase</button>
+      <button type="button" class="ink-link" id="clear-loop" hidden>Clear</button>
+      <details class="sections-menu"><summary aria-label="Jump to a section"><span>Sections</span><svg class="ico ico-sections" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 6h17M3 12h11M3 18h7"/></svg>
+        <svg class="ico chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <div class="popup contents"><button type="button" data-jump="section-1"><span>Intro</span><small>01–02</small></button><button type="button" data-jump="section-3"><span>Verse · Line 1</span><small>03–06</small></button><button type="button" data-jump="section-7"><span>Verse · Line 2</span><small>07–10</small></button><button type="button" data-jump="section-11"><span>Second half · Line 1</span><small>11–14</small></button><button type="button" data-jump="section-15"><span>Second half · Line 2</span><small>15–18</small></button></div>
+      </details>
+    </div>
+    <p class="selection-status" id="selection-status" role="status"></p>
+  </div>
+  <p class="key">Tap a bar to loop it. Count frets from the capo. <span><b>H</b> hammer-on · <b>P</b> pull-off · <b>↗</b> slide</span></p>
+  <section class="passage" aria-labelledby="section-1">
+  <div class="passage-head"><h2 id="section-1">Intro</h2><button type="button" class="section-loop" data-loop="1-2" aria-label="Loop Intro"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 3-3 3 3 3M2 6h12a4 4 0 0 1 4 4v2m1 9 3-3-3-3m3 3H10a4 4 0 0 1-4-4v-2"/></svg>01–02</button></div>
+  <div class="tab"><button type="button" class="bar" data-bar="0" aria-pressed="false" aria-label="Loop bar 1" aria-describedby="bar-words-0"><svg width="100%" height="155" data-width="380" aria-hidden="true" focusable="false"><line class="guide" x1="7.895%" y1="33" x2="7.895%" y2="120"/><line class="guide" x1="30.329%" y1="33" x2="30.329%" y2="120"/><line class="guide" x1="52.763%" y1="33" x2="52.763%" y2="120"/><line class="guide" x1="75.197%" y1="33" x2="75.197%" y2="120"/><line class="sl" x1="15" y1="40" x2="100%" y2="40"/><text class="slab" x="2" y="43">e</text><line class="sl" x1="15" y1="53" x2="100%" y2="53"/><text class="slab" x="2" y="56">B</text><line class="sl" x1="15" y1="66" x2="100%" y2="66"/><text class="slab" x="2" y="69">G</text><line class="sl" x1="15" y1="79" x2="100%" y2="79"/><text class="slab" x="2" y="82">D</text><line class="sl" x1="15" y1="92" x2="100%" y2="92"/><text class="slab" x="2" y="95">A</text><line class="sl" x1="15" y1="105" x2="100%" y2="105"/><text class="slab" x="2" y="108">E</text><text class="bn" x="99%" y="15" text-anchor="end">01</text><text class="ch" x="2" y="15">D</text><text class="ch" x="52.763%" y="15">G/D</text><line class="cursor" x1="7.895%" y1="33" x2="7.895%" y2="111"/><g class="step" data-step="0"><rect class="rhythm-block" x="7.895%" y="141" width="10.426%" height="7" rx="2"/><text class="fr" x="7.895%" y="83">0</text></g><g class="step" data-step="1"><rect class="rhythm-block" x="19.111%" y="141" width="4.821%" height="7" rx="2"/><text class="fr" x="19.111%" y="70">2</text></g><g class="step" data-step="2"><rect class="rhythm-block" x="24.721%" y="141" width="4.818%" height="7" rx="2"/><text class="fr" x="24.721%" y="57">3</text></g><g class="step" data-step="3"><rect class="rhythm-block" x="30.329%" y="141" width="4.818%" height="7" rx="2"/><text class="fr" x="30.329%" y="83">0</text></g><g class="step" data-step="4"><rect class="rhythm-block" x="35.937%" y="141" width="4.821%" height="7" rx="2"/><text class="fr" x="35.937%" y="44">2</text></g><g class="step" data-step="5"><rect class="rhythm-block" x="41.547%" y="141" width="10.426%" height="7" rx="2"/><text class="fr" x="41.547%" y="57">3</text></g><g class="step" data-step="6"><rect class="rhythm-block" x="52.763%" y="141" width="10.426%" height="7" rx="2"/><text class="fr" x="52.763%" y="83">0</text><text class="fr" x="52.763%" y="44">3</text></g><g class="step" data-step="7"><rect class="rhythm-block" x="63.979%" y="141" width="4.821%" height="7" rx="2"/><text class="fr" x="63.979%" y="57">3</text></g><g class="step" data-step="8"><rect class="rhythm-block" x="69.589%" y="141" width="4.818%" height="7" rx="2"/><text class="fr" x="69.589%" y="70">4</text></g><g class="step" data-step="9"><rect class="rhythm-block" x="75.197%" y="141" width="4.818%" height="7" rx="2"/><text class="fr" x="75.197%" y="83">0</text></g><g class="step" data-step="10"><rect class="rhythm-block" x="80.805%" y="141" width="4.821%" height="7" rx="2"/><text class="fr" x="80.805%" y="44">3</text></g><g class="step" data-step="11"><rect class="rhythm-block" x="86.416%" y="141" width="10.426%" height="7" rx="2"/><text class="fr" x="86.416%" y="57">3</text></g><text class="cnt hit" x="7.895%" y="133">1</text><text class="cnt" x="13.503%" y="133">e</text><text class="cnt hit" x="19.111%" y="133">&amp;</text><text class="cnt hit" x="24.721%" y="133">a</text><text class="cnt hit" x="30.329%" y="133">2</text><text class="cnt hit" x="35.937%" y="133">e</text><text class="cnt hit" x="41.547%" y="133">&amp;</text><text class="cnt" x="47.155%" y="133">a</text><text class="cnt hit" x="52.763%" y="133">3</text><text class="cnt" x="58.371%" y="133">e</text><text class="cnt hit" x="63.979%" y="133">&amp;</text><text class="cnt hit" x="69.589%" y="133">a</text><text class="cnt hit" x="75.197%" y="133">4</text><text class="cnt hit" x="80.805%" y="133">e</text><text class="cnt hit" x="86.416%" y="133">&amp;</text><text class="cnt" x="92.024%" y="133">a</text></svg><span class="sr" id="bar-words-0">Bar 1. D. G/D on beat 3. Beat 1, D string open. The and of 1, G string fret 2. The a of beat 1, B string fret 3. Beat 2, D string open. The e of beat 2, high E string fret 2. The and of 2, B string fret 3. Beat 3, D string open with high E string fret 3. The and of 3, B string fret 3. The a of beat 3, G string fret 4. Beat 4, D string open. The e of beat 4, high E string fret 3. The and of 4, B string fret 3.</span></button><button type="button" class="bar" data-bar="1" aria-pressed="false" aria-label="Loop bar 2" aria-describedby="bar-words-1"><svg width="100%" height="155" data-width="380" aria-hidden="true" focusable="false"><line class="guide" x1="7.895%" y1="33" x2="7.895%" y2="120"/><line class="guide" x1="30.329%" y1="33" x2="30.329%" y2="120"/><line class="guide" x1="52.763%" y1="33" x2="52.763%" y2="120"/><line class="guide" x1="75.197%" y1="33" x2="75.197%" y2="120"/><line class="sl" x1="15" y1="40" x2="100%" y2="40"/><text class="slab" x="2" y="43">e</text><line class="sl" x1="15" y1="53" x2="100%" y2="53"/><text class="slab" x="2" y="56">B</text><line class="sl" x1="15" y1="66" x2="100%" y2="66"/><text class="slab" x="2" y="69">G</text><line class="sl" x1="15" y1="79" x2="100%" y2="79"/><text class="slab" x="2" y="82">D</text><line class="sl" x1="15" y1="92" x2="100%" y2="92"/><text class="slab" x="2" y="95">A</text><line class="sl" x1="15" y1="105" x2="100%" y2="105"/><text class="slab" x="2" y="108">E</text><text class="bn" x="99%" y="15" text-anchor="end">02</text><text class="ch" x="2" y="15">A/D</text><text class="ch" x="52.763%" y="15">G/D</text><line class="cursor" x1="7.895%" y1="33" x2="7.895%" y2="111"/><g class="step" data-step="0"><rect class="rhythm-block" x="7.895%" y="141" width="4.818%" height="7" rx="2"/><text class="fr" x="7.895%" y="83">0</text><text class="fr" x="7.895%" y="70">4</text></g><g class="step" data-step="1"><rect class="rhythm-block" x="13.503%" y="141" width="4.818%" height="7" rx="2"/><text class="fr" x="13.503%" y="70">6</text><text class="tech" x="13.503%" y="28">4↗6</text></g><g class="step" data-step="2"><rect class="rhythm-block" x="19.111%" y="141" width="4.821%" height="7" rx="2"/><text class="fr" x="19.111%" y="70">2</text></g><g class="step" data-step="3"><rect class="rhythm-block" x="24.721%" y="141" width="4.818%" height="7" rx="2"/><text class="fr" x="24.721%" y="57">5</text></g><g class="step" data-step="4"><rect class="rhythm-block" x="30.329%" y="141" width="4.818%" height="7" rx="2"/><text class="fr" x="30.329%" y="83">0</text></g><g class="step" data-step="5"><rect class="rhythm-block" x="35.937%" y="141" width="4.821%" height="7" rx="2"/><text class="fr" x="35.937%" y="70">6</text></g><g class="step" data-step="6"><rect class="rhythm-block" x="41.547%" y="141" width="10.426%" height="7" rx="2"/><text class="fr" x="41.547%" y="70">2</text></g><g class="step" data-step="7"><rect class="rhythm-block" x="52.763%" y="141" width="4.818%" height="7" rx="2"/><text class="fr" x="52.763%" y="83">0</text><text class="fr" x="52.763%" y="44">3</text></g><g class="step" data-step="8"><rect class="rhythm-block" x="58.371%" y="141" width="4.818%" height="7" rx="2"/><text class="fr" x="58.371%" y="57">3</text></g><g class="step" data-step="9"><rect class="rhythm-block" x="63.979%" y="141" width="4.821%" height="7" rx="2"/><text class="fr" x="63.979%" y="70">4</text></g><g class="step" data-step="10"><rect class="rhythm-block" x="69.589%" y="141" width="4.818%" height="7" rx="2"/><text class="fr" x="69.589%" y="44">7</text></g><g class="step" data-step="11"><rect class="rhythm-block" x="75.197%" y="141" width="4.818%" height="7" rx="2"/><text class="fr" x="75.197%" y="83">0</text></g><g class="step" data-step="12"><rect class="rhythm-block" x="80.805%" y="141" width="4.821%" height="7" rx="2"/><text class="fr" x="80.805%" y="44">3</text></g><g class="step" data-step="13"><rect class="rhythm-block" x="86.416%" y="141" width="10.426%" height="7" rx="2"/><text class="fr" x="86.416%" y="57">3</text></g><text class="cnt hit" x="7.895%" y="133">1</text><text class="cnt hit" x="13.503%" y="133">e</text><text class="cnt hit" x="19.111%" y="133">&amp;</text><text class="cnt hit" x="24.721%" y="133">a</text><text class="cnt hit" x="30.329%" y="133">2</text><text class="cnt hit" x="35.937%" y="133">e</text><text class="cnt hit" x="41.547%" y="133">&amp;</text><text class="cnt" x="47.155%" y="133">a</text><text class="cnt hit" x="52.763%" y="133">3</text><text class="cnt hit" x="58.371%" y="133">e</text><text class="cnt hit" x="63.979%" y="133">&amp;</text><text class="cnt hit" x="69.589%" y="133">a</text><text class="cnt hit" x="75.197%" y="133">4</text><text class="cnt hit" x="80.805%" y="133">e</text><text class="cnt hit" x="86.416%" y="133">&amp;</text><text class="cnt" x="92.024%" y="133">a</text></svg><span class="sr" id="bar-words-1">Bar 2. A/D. G/D on beat 3. Beat 1, D string open with G string fret 4. The e of beat 1, G string fret 6, slide from the previous fret. The and of 1, G string fret 2. The a of beat 1, B string fret 5. Beat 2, D string open. The e of beat 2, G string fret 6. The and of 2, G string fret 2. Beat 3, D string open with high E string fret 3. The e of beat 3, B string fret 3. The and of 3, G string fret 4. The a of beat 3, high E string fret 7. Beat 4, D string open. The e of beat 4, high E string fret 3. The and of 4, B string fret 3.</span></button></div>
+  <p class="note">Keep your thumb on the open D string. Slide from 4 to 6 on G, then reach for 7 on high e over <a href="../#chord-g-over-d">G/D</a>.</p>
+  <div class="linkrow"><a href="https://youtu.be/o3AstcWl7E8?t=61" data-t="61" data-part="Intro lesson">Intro lesson · 1:01</a><a href="https://youtu.be/o3AstcWl7E8?t=157" data-t="157" data-part="Pinky slide">Pinky slide · 2:37</a><a href="https://youtu.be/o3AstcWl7E8?t=255" data-t="255" data-part="Slow intro">Slow intro · 4:15</a></div>
+</section><section class="passage" aria-labelledby="section-3">
+  <div class="passage-head"><h2 id="section-3">Verse · Line 1</h2><button type="button" class="section-loop" data-loop="3-6" aria-label="Loop Verse · Line 1"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 3-3 3 3 3M2 6h12a4 4 0 0 1 4 4v2m1 9 3-3-3-3m3 3H10a4 4 0 0 1-4-4v-2"/></svg>03–06</button></div>
+  <div class="tab"><button type="button" class="bar" data-bar="2" aria-pressed="false" aria-label="Loop bar 3" aria-describedby="bar-words-2"><svg width="100%" height="155" data-width="380" aria-hidden="true" focusable="false"><line class="guide" x1="7.895%" y1="33" x2="7.895%" y2="120"/><line class="guide" x1="30.329%" y1="33" x2="30.329%" y2="120"/><line class="guide" x1="52.763%" y1="33" x2="52.763%" y2="120"/><line class="guide" x1="75.197%" y1="33" x2="75.197%" y2="120"/><line class="sl" x1="15" y1="40" x2="100%" y2="40"/><text class="slab" x="2" y="43">e</text><line class="sl" x1="15" y1="53" x2="100%" y2="53"/><text class="slab" x="2" y="56">B</text><line class="sl" x1="15" y1="66" x2="100%" y2="66"/><text class="slab" x="2" y="69">G</text><line class="sl" x1="15" y1="79" x2="100%" y2="79"/><text class="slab" x="2" y="82">D</text><line class="sl" x1="15" y1="92" x2="100%" y2="92"/><text class="slab" x="2" y="95">A</text><line class="sl" x1="15" y1="105" x2="100%" y2="105"/><text class="slab" x="2" y="108">E</text><text class="bn" x="99%" y="15" text-anchor="end">03</text><text class="ch" x="2" y="15">D</text><text class="ch" x="52.763%" y="15">Gmaj7</text><line class="cursor" x1="7.895%" y1="33" x2="7.895%" y2="111"/><g class="step" data-step="0"><rect class="rhythm-block" x="7.895%" y="141" width="4.818%" height="7" rx="2"/><text class="fr" x="7.895%" y="83">0</text></g><g class="step" data-step="1"><rect class="rhythm-block" x="13.503%" y="141" width="4.818%" height="7" rx="2"/><text class="fr" x="13.503%" y="70">2</text></g><g class="step" data-step="2"><rect class="rhythm-block" x="19.111%" y="141" width="4.821%" height="7" rx="2"/><text class="fr" x="19.111%" y="57">3</text><text class="fr" x="19.111%" y="44">2</text></g><g class="step" data-step="3"><rect class="rhythm-block" x="24.721%" y="141" width="4.818%" height="7" rx="2"/><text class="fr" x="24.721%" y="57">3</text><text class="fr" x="24.721%" y="44">0</text></g><g class="step" data-step="4"><rect class="rhythm-block" x="30.329%" y="141" width="4.818%" height="7" rx="2"/><text class="fr" x="30.329%" y="57">3</text><text class="fr" x="30.329%" y="44">2</text></g><g class="step" data-step="5"><rect class="rhythm-block" x="35.937%" y="141" width="4.821%" height="7" rx="2"/><text class="fr" x="35.937%" y="44">0</text><svg x="30.592%" y="22" width="5.082%" height="11" viewBox="0 0 100 11" preserveAspectRatio="none"><path class="slur" vector-effect="non-scaling-stroke" d="M0 10 Q50 1 100 10"/></svg><text class="tech" x="33.133%" y="26">P</text></g><g class="step" data-step="6"><rect class="rhythm-block" x="41.547%" y="141" width="10.426%" height="7" rx="2"/><text class="fr" x="41.547%" y="57">3</text><text class="fr" x="41.547%" y="44">2</text></g><g class="step" data-step="7"><rect class="rhythm-block" x="52.763%" y="141" width="4.818%" height="7" rx="2"/><text class="fr" x="52.763%" y="109">3</text><text class="fr" x="52.763%" y="57">3</text><text class="fr" x="52.763%" y="44">2</text></g><g class="step" data-step="8"><rect class="rhythm-block" x="58.371%" y="141" width="10.429%" height="7" rx="2"/><text class="fr" x="58.371%" y="57">3</text><text class="fr" x="58.371%" y="44">2</text></g><g class="step" data-step="9"><rect class="rhythm-block" x="69.589%" y="141" width="10.426%" height="7" rx="2"/><text class="fr" x="69.589%" y="57">3</text><text class="fr" x="69.589%" y="44">2</text></g><g class="step" data-step="10"><rect class="rhythm-block" x="80.805%" y="141" width="4.821%" height="7" rx="2"/><text class="fr" x="80.805%" y="44">0</text><svg x="69.853%" y="22" width="10.689%" height="11" viewBox="0 0 100 11" preserveAspectRatio="none"><path class="slur" vector-effect="non-scaling-stroke" d="M0 10 Q50 1 100 10"/></svg><text class="tech" x="75.197%" y="26">P</text></g><g class="step" data-step="11"><rect class="rhythm-block" x="86.416%" y="141" width="10.426%" height="7" rx="2"/><text class="fr" x="86.416%" y="57">3</text></g><text class="cnt hit" x="7.895%" y="133">1</text><text class="cnt hit" x="13.503%" y="133">e</text><text class="cnt hit" x="19.111%" y="133">&amp;</text><text class="cnt hit" x="24.721%" y="133">a</text><text class="cnt hit" x="30.329%" y="133">2</text><text class="cnt hit" x="35.937%" y="133">e</text><text class="cnt hit" x="41.547%" y="133">&amp;</text><text class="cnt" x="47.155%" y="133">a</text><text class="cnt hit" x="52.763%" y="133">3</text><text class="cnt hit" x="58.371%" y="133">e</text><text class="cnt" x="63.980%" y="133">&amp;</text><text class="cnt hit" x="69.589%" y="133">a</text><text class="cnt" x="75.197%" y="133">4</text><text class="cnt hit" x="80.805%" y="133">e</text><text class="cnt hit" x="86.416%" y="133">&amp;</text><text class="cnt" x="92.024%" y="133">a</text></svg><span class="sr" id="bar-words-2">Bar 3. D. Gmaj7 on beat 3. Beat 1, D string open. The e of beat 1, G string fret 2. The and of 1, B string fret 3 with high E string fret 2. The a of beat 1, B string fret 3 with high E string open. Beat 2, B string fret 3 with high E string fret 2. The e of beat 2, high E string open, pull off. The and of 2, B string fret 3 with high E string fret 2. Beat 3, low E string fret 3 with B string fret 3 with high E string fret 2. The e of beat 3, B string fret 3 with high E string fret 2. The a of beat 3, B string fret 3 with high E string fret 2. The e of beat 4, high E string open, pull off. The and of 4, B string fret 3.</span></button><button type="button" class="bar" data-bar="3" aria-pressed="false" aria-label="Loop bar 4" aria-describedby="bar-words-3"><svg width="100%" height="155" data-width="380" aria-hidden="true" focusable="false"><line class="guide" x1="7.895%" y1="33" x2="7.895%" y2="120"/><line class="guide" x1="29.163%" y1="33" x2="29.163%" y2="120"/><line class="guide" x1="50.432%" y1="33" x2="50.432%" y2="120"/><line class="guide" x1="76.363%" y1="33" x2="76.363%" y2="120"/><line class="sl" x1="15" y1="40" x2="100%" y2="40"/><text class="slab" x="2" y="43">e</text><line class="sl" x1="15" y1="53" x2="100%" y2="53"/><text class="slab" x="2" y="56">B</text><line class="sl" x1="15" y1="66" x2="100%" y2="66"/><text class="slab" x="2" y="69">G</text><line class="sl" x1="15" y1="79" x2="100%" y2="79"/><text class="slab" x="2" y="82">D</text><line class="sl" x1="15" y1="92" x2="100%" y2="92"/><text class="slab" x="2" y="95">A</text><line class="sl" x1="15" y1="105" x2="100%" y2="105"/><text class="slab" x="2" y="108">E</text><text class="bn" x="99%" y="15" text-anchor="end">04</text><text class="ch" x="2" y="15">A/C♯</text><text class="ch" x="50.432%" y="15">F♯m7</text><line class="cursor" x1="7.895%" y1="33" x2="7.895%" y2="111"/><g class="step" data-step="0"><rect class="rhythm-block" x="7.895%" y="141" width="9.845%" height="7" rx="2"/><text class="fr" x="7.895%" y="96">4</text></g><g class="step" data-step="1"><rect class="rhythm-block" x="18.529%" y="141" width="4.529%" height="7" rx="2"/><text class="fr" x="18.529%" y="83">2</text></g><g class="step" data-step="2"><rect class="rhythm-block" x="23.847%" y="141" width="4.526%" height="7" rx="2"/><text class="fr" x="23.847%" y="70">2</text></g><g class="step" data-step="3"><rect class="rhythm-block" x="29.163%" y="141" width="4.529%" height="7" rx="2"/><text class="fr" x="29.163%" y="44">0</text></g><g class="step" data-step="4"><rect class="rhythm-block" x="34.482%" y="141" width="4.526%" height="7" rx="2"/><text class="fr" x="34.482%" y="44">5</text><svg x="29.426%" y="22" width="4.792%" height="11" viewBox="0 0 100 11" preserveAspectRatio="none"><path class="slur" vector-effect="non-scaling-stroke" d="M0 10 Q50 1 100 10"/></svg><text class="tech" x="31.822%" y="26">H</text></g><g class="step" data-step="5"><rect class="rhythm-block" x="39.797%" y="141" width="9.845%" height="7" rx="2"/><text class="fr" x="39.797%" y="44">0</text><svg x="34.745%" y="22" width="4.789%" height="11" viewBox="0 0 100 11" preserveAspectRatio="none"><path class="slur" vector-effect="non-scaling-stroke" d="M0 10 Q50 1 100 10"/></svg><text class="tech" x="37.139%" y="26">P</text></g><g class="step" data-step="6"><rect class="rhythm-block" x="50.432%" y="141" width="15.163%" height="7" rx="2"/><text class="fr" x="50.432%" y="109">2</text><text class="fr" x="50.432%" y="57">2</text><text class="fr" x="50.432%" y="44">2</text></g><g class="step" data-step="7"><rect class="rhythm-block" x="66.384%" y="141" width="4.200%" height="7" rx="2"/><text class="fr" x="66.384%" y="44">3</text><svg x="50.695%" y="22" width="15.426%" height="11" viewBox="0 0 100 11" preserveAspectRatio="none"><path class="slur" vector-effect="non-scaling-stroke" d="M0 10 Q50 1 100 10"/></svg><text class="tech" x="58.408%" y="26">H</text></g><g class="step" data-step="8"><rect class="rhythm-block" x="71.374%" y="141" width="4.200%" height="7" rx="2"/><text class="fr" x="71.374%" y="44">2</text><svg x="66.647%" y="22" width="4.463%" height="11" viewBox="0 0 100 11" preserveAspectRatio="none"><path class="slur" vector-effect="non-scaling-stroke" d="M0 10 Q50 1 100 10"/></svg><text class="tech" x="68.879%" y="26">P</text></g><g class="step" data-step="9"><rect class="rhythm-block" x="76.363%" y="141" width="9.845%" height="7" rx="2"/><text class="fr" x="76.363%" y="57">5</text></g><g class="step" data-step="10"><rect class="rhythm-block" x="86.997%" y="141" width="9.845%" height="7" rx="2"/><text class="fr" x="86.997%" y="57">2</text></g><text class="cnt hit" x="7.895%" y="133">1</text><text class="cnt" x="13.212%" y="133">e</text><text class="cnt hit" x="18.529%" y="133">&amp;</text><text class="cnt hit" x="23.847%" y="133">a</text><text class="cnt hit" x="29.163%" y="133">2</text><text class="cnt hit" x="34.482%" y="133">e</text><text class="cnt hit" x="39.797%" y="133">&amp;</text><text class="cnt" x="45.114%" y="133">a</text><text class="cnt hit" x="50.432%" y="133">3</text><text class="cnt" x="55.749%" y="133">e</text><text class="cnt" x="61.067%" y="133">&amp;</text><text class="cnt hit" x="66.384%" y="133">a</text><text class="cnt hit" x="76.363%" y="133">4</text><text class="cnt" x="81.680%" y="133">e</text><text class="cnt hit" x="86.997%" y="133">&amp;</text><text class="cnt" x="92.314%" y="133">a</text></svg><span class="sr" id="bar-words-3">Bar 4. A/C#. F#m7 on beat 3. Beat 1, A string fret 4. The and of 1, D string fret 2. The a of beat 1, G string fret 2. Beat 2, high E string open. The e of beat 2, high E string fret 5, hammer on. The and of 2, high E string open, pull off. Beat 3, low E string fret 2 with B string fret 2 with high E string fret 2. The a of beat 3, high E string fret 3, hammer on. The last thirty-second of beat 3, high E string fret 2, pull off. Beat 4, B string fret 5. The and of 4, B string fret 2.</span></button><button type="button" class="bar" data-bar="4" aria-pressed="false" aria-label="Loop bar 5" aria-describedby="bar-words-4"><svg width="100%" height="155" data-width="380" aria-hidden="true" focusable="false"><line class="guide" x1="7.895%" y1="33" x2="7.895%" y2="120"/><line class="guide" x1="30.329%" y1="33" x2="30.329%" y2="120"/><line class="guide" x1="52.763%" y1="33" x2="52.763%" y2="120"/><line class="guide" x1="75.197%" y1="33" x2="75.197%" y2="120"/><line class="sl" x1="15" y1="40" x2="100%" y2="40"/><text class="slab" x="2" y="43">e</text><line class="sl" x1="15" y1="53" x2="100%" y2="53"/><text class="slab" x="2" y="56">B</text><line class="sl" x1="15" y1="66" x2="100%" y2="66"/><text class="slab" x="2" y="69">G</text><line class="sl" x1="15" y1="79" x2="100%" y2="79"/><text class="slab" x="2" y="82">D</text><line class="sl" x1="15" y1="92" x2="100%" y2="92"/><text class="slab" x="2" y="95">A</text><line class="sl" x1="15" y1="105" x2="100%" y2="105"/><text class="slab" x="2" y="108">E</text><text class="bn" x="99%" y="15" text-anchor="end">05</text><text class="ch" x="2" y="15">Bm</text><text class="ch" x="52.763%" y="15">Bm/A</text><line class="cursor" x1="7.895%" y1="33" x2="7.895%" y2="111"/><g class="step" data-step="0"><rect class="rhythm-block" x="7.895%" y="141" width="10.426%" height="7" rx="2"/><text class="fr" x="7.895%" y="96">2</text><text class="fr" x="7.895%" y="57">3</text></g><g class="step" data-step="1"><rect class="rhythm-block" x="19.111%" y="141" width="4.821%" height="7" rx="2"/><text class="fr" x="19.111%" y="83">4</text></g><g class="step" data-step="2"><rect class="rhythm-block" x="24.721%" y="141" width="4.818%" height="7" rx="2"/><text class="fr" x="24.721%" y="70">4</text></g><g class="step" data-step="3"><rect class="rhythm-block" x="30.329%" y="141" width="4.818%" height="7" rx="2"/><text class="fr" x="30.329%" y="57">3</text></g><g class="step" data-step="4"><rect class="rhythm-block" x="35.937%" y="141" width="4.821%" height="7" rx="2"/><text class="fr" x="35.937%" y="57">3</text></g><g class="step" data-step="5"><rect class="rhythm-block" x="41.547%" y="141" width="4.818%" height="7" rx="2"/><text class="fr" x="41.547%" y="57">2</text><svg x="36.200%" y="35" width="5.084%" height="11" viewBox="0 0 100 11" preserveAspectRatio="none"><path class="slur" vector-effect="non-scaling-stroke" d="M0 10 Q50 1 100 10"/></svg><text class="tech" x="38.742%" y="39">P</text></g><g class="step" data-step="6"><rect class="rhythm-block" x="47.155%" y="141" width="4.818%" height="7" rx="2"/><text class="fr" x="47.155%" y="57">3</text></g><g class="step" data-step="7"><rect class="rhythm-block" x="52.763%" y="141" width="10.426%" height="7" rx="2"/><text class="fr" x="52.763%" y="96">0</text></g><g class="step" data-step="8"><rect class="rhythm-block" x="63.979%" y="141" width="4.821%" height="7" rx="2"/><text class="fr" x="63.979%" y="83">4</text></g><g class="step" data-step="9"><rect class="rhythm-block" x="69.589%" y="141" width="10.426%" height="7" rx="2"/><text class="fr" x="69.589%" y="70">4</text><text class="fr" x="69.589%" y="57">3</text></g><g class="step" data-step="10"><rect class="rhythm-block" x="80.805%" y="141" width="16.037%" height="7" rx="2"/><text class="fr" x="80.805%" y="70">4</text><text class="fr" x="80.805%" y="57">3</text></g><text class="cnt hit" x="7.895%" y="133">1</text><text class="cnt" x="13.503%" y="133">e</text><text class="cnt hit" x="19.111%" y="133">&amp;</text><text class="cnt hit" x="24.721%" y="133">a</text><text class="cnt hit" x="30.329%" y="133">2</text><text class="cnt hit" x="35.937%" y="133">e</text><text class="cnt hit" x="41.547%" y="133">&amp;</text><text class="cnt hit" x="47.155%" y="133">a</text><text class="cnt hit" x="52.763%" y="133">3</text><text class="cnt" x="58.371%" y="133">e</text><text class="cnt hit" x="63.979%" y="133">&amp;</text><text class="cnt hit" x="69.589%" y="133">a</text><text class="cnt" x="75.197%" y="133">4</text><text class="cnt hit" x="80.805%" y="133">e</text><text class="cnt" x="86.414%" y="133">&amp;</text><text class="cnt" x="92.023%" y="133">a</text></svg><span class="sr" id="bar-words-4">Bar 5. Bm. Bm/A on beat 3. Beat 1, A string fret 2 with B string fret 3. The and of 1, D string fret 4. The a of beat 1, G string fret 4. Beat 2, B string fret 3. The e of beat 2, B string fret 3. The and of 2, B string fret 2, pull off. The a of beat 2, B string fret 3. Beat 3, A string open. The and of 3, D string fret 4. The a of beat 3, G string fret 4 with B string fret 3. The e of beat 4, G string fret 4 with B string fret 3.</span></button><button type="button" class="bar" data-bar="5" aria-pressed="false" aria-label="Loop bar 6" aria-describedby="bar-words-5"><svg width="100%" height="155" data-width="380" aria-hidden="true" focusable="false"><line class="guide" x1="7.895%" y1="33" x2="7.895%" y2="120"/><line class="guide" x1="30.329%" y1="33" x2="30.329%" y2="120"/><line class="guide" x1="52.763%" y1="33" x2="52.763%" y2="120"/><line class="guide" x1="75.197%" y1="33" x2="75.197%" y2="120"/><line class="sl" x1="15" y1="40" x2="100%" y2="40"/><text class="slab" x="2" y="43">e</text><line class="sl" x1="15" y1="53" x2="100%" y2="53"/><text class="slab" x="2" y="56">B</text><line class="sl" x1="15" y1="66" x2="100%" y2="66"/><text class="slab" x="2" y="69">G</text><line class="sl" x1="15" y1="79" x2="100%" y2="79"/><text class="slab" x="2" y="82">D</text><line class="sl" x1="15" y1="92" x2="100%" y2="92"/><text class="slab" x="2" y="95">A</text><line class="sl" x1="15" y1="105" x2="100%" y2="105"/><text class="slab" x="2" y="108">E</text><text class="bn" x="99%" y="15" text-anchor="end">06</text><text class="ch" x="2" y="15">Bm/G♯</text><text class="ch" x="52.763%" y="15">G6</text><line class="cursor" x1="7.895%" y1="33" x2="7.895%" y2="111"/><g class="step" data-step="0"><rect class="rhythm-block" x="7.895%" y="141" width="10.426%" height="7" rx="2"/><text class="fr" x="7.895%" y="109">4</text></g><g class="step" data-step="1"><rect class="rhythm-block" x="19.111%" y="141" width="4.821%" height="7" rx="2"/><text class="fr" x="19.111%" y="70">4</text><text class="fr" x="19.111%" y="57">3</text><svg x="19.111%" y="116" overflow="visible" width="1" height="1"><path class="pick" d="M-3 3v-6h6v6"/></svg></g><g class="step" data-step="2"><rect class="rhythm-block" x="24.721%" y="141" width="10.426%" height="7" rx="2"/><text class="fr" x="24.721%" y="44">2</text></g><g class="step" data-step="3"><rect class="rhythm-block" x="35.937%" y="141" width="10.429%" height="7" rx="2"/><text class="fr" x="35.937%" y="57">3</text></g><g class="step" data-step="4"><rect class="rhythm-block" x="47.155%" y="141" width="4.818%" height="7" rx="2"/><text class="fr" x="47.155%" y="57">0</text><text class="fr" x="47.155%" y="44">0</text></g><g class="step" data-step="5"><rect class="rhythm-block" x="52.763%" y="141" width="10.426%" height="7" rx="2"/><text class="fr" x="52.763%" y="109">3</text></g><g class="step" data-step="6"><rect class="rhythm-block" x="63.979%" y="141" width="4.821%" height="7" rx="2"/><text class="fr" x="63.979%" y="57">3</text></g><g class="step" data-step="7"><rect class="rhythm-block" x="69.589%" y="141" width="4.818%" height="7" rx="2"/><text class="fr" x="69.589%" y="70">2</text></g><g class="step" data-step="8"><rect class="rhythm-block" x="75.197%" y="141" width="4.818%" height="7" rx="2"/><text class="fr" x="75.197%" y="70">4</text><svg x="69.853%" y="48" width="5.082%" height="11" viewBox="0 0 100 11" preserveAspectRatio="none"><path class="slur" vector-effect="non-scaling-stroke" d="M0 10 Q50 1 100 10"/></svg><text class="tech" x="72.393%" y="52">H</text></g><g class="step" data-step="9"><rect class="rhythm-block" x="80.805%" y="141" width="4.821%" height="7" rx="2"/><text class="fr" x="80.805%" y="57">3</text></g><g class="step" data-step="10"><rect class="rhythm-block" x="86.416%" y="141" width="10.426%" height="7" rx="2"/><text class="fr" x="86.416%" y="57">3</text></g><text class="cnt hit" x="7.895%" y="133">1</text><text class="cnt" x="13.503%" y="133">e</text><text class="cnt hit" x="19.111%" y="133">&amp;</text><text class="cnt hit" x="24.721%" y="133">a</text><text class="cnt" x="30.329%" y="133">2</text><text class="cnt hit" x="35.937%" y="133">e</text><text class="cnt" x="41.546%" y="133">&amp;</text><text class="cnt hit" x="47.155%" y="133">a</text><text class="cnt hit" x="52.763%" y="133">3</text><text class="cnt" x="58.371%" y="133">e</text><text class="cnt hit" x="63.979%" y="133">&amp;</text><text class="cnt hit" x="69.589%" y="133">a</text><text class="cnt hit" x="75.197%" y="133">4</text><text class="cnt hit" x="80.805%" y="133">e</text><text class="cnt hit" x="86.416%" y="133">&amp;</text><text class="cnt" x="92.024%" y="133">a</text></svg><span class="sr" id="bar-words-5">Bar 6. Bm/G#. G6 on beat 3. Beat 1, low E string fret 4. The and of 1, G string fret 4 with B string fret 3, downstroke. The a of beat 1, high E string fret 2. The e of beat 2, B string fret 3. The a of beat 2, B string open with high E string open. Beat 3, low E string fret 3. The and of 3, B string fret 3. The a of beat 3, G string fret 2. Beat 4, G string fret 4, hammer on. The e of beat 4, B string fret 3. The and of 4, B string fret 3.</span></button></div>
+  <p class="note">Hold the barre through <a href="../#chord-bm-over-a">Bm/A</a>. Move the bass from B to open A, then use your thumb for G♯ and G.</p>
+  <div class="linkrow"><a href="https://youtu.be/o3AstcWl7E8?t=266" data-t="266" data-part="Verse lesson">Verse lesson · 4:26</a><a href="https://youtu.be/o3AstcWl7E8?t=479" data-t="479" data-part="Bass walk">Bass walk · 7:59</a><a href="https://youtu.be/o3AstcWl7E8?t=920" data-t="920" data-part="Slow first half">Slow first half · 15:20</a></div>
+</section><section class="passage" aria-labelledby="section-7">
+  <div class="passage-head"><h2 id="section-7">Verse · Line 2</h2><button type="button" class="section-loop" data-loop="7-10" aria-label="Loop Verse · Line 2"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 3-3 3 3 3M2 6h12a4 4 0 0 1 4 4v2m1 9 3-3-3-3m3 3H10a4 4 0 0 1-4-4v-2"/></svg>07–10</button></div>
+  <div class="tab"><button type="button" class="bar" data-bar="6" aria-pressed="false" aria-label="Loop bar 7" aria-describedby="bar-words-6"><svg width="100%" height="155" data-width="380" aria-hidden="true" focusable="false"><line class="guide" x1="7.895%" y1="33" x2="7.895%" y2="120"/><line class="guide" x1="30.329%" y1="33" x2="30.329%" y2="120"/><line class="guide" x1="52.763%" y1="33" x2="52.763%" y2="120"/><line class="guide" x1="75.197%" y1="33" x2="75.197%" y2="120"/><line class="sl" x1="15" y1="40" x2="100%" y2="40"/><text class="slab" x="2" y="43">e</text><line class="sl" x1="15" y1="53" x2="100%" y2="53"/><text class="slab" x="2" y="56">B</text><line class="sl" x1="15" y1="66" x2="100%" y2="66"/><text class="slab" x="2" y="69">G</text><line class="sl" x1="15" y1="79" x2="100%" y2="79"/><text class="slab" x="2" y="82">D</text><line class="sl" x1="15" y1="92" x2="100%" y2="92"/><text class="slab" x="2" y="95">A</text><line class="sl" x1="15" y1="105" x2="100%" y2="105"/><text class="slab" x="2" y="108">E</text><text class="bn" x="99%" y="15" text-anchor="end">07</text><text class="ch" x="2" y="15">D</text><text class="ch" x="52.763%" y="15">A</text><line class="cursor" x1="7.895%" y1="33" x2="7.895%" y2="111"/><g class="step" data-step="0"><rect class="rhythm-block" x="7.895%" y="141" width="10.426%" height="7" rx="2"/><text class="fr" x="7.895%" y="83">0</text></g><g class="step" data-step="1"><rect class="rhythm-block" x="19.111%" y="141" width="4.821%" height="7" rx="2"/><text class="fr" x="19.111%" y="70">2</text></g><g class="step" data-step="2"><rect class="rhythm-block" x="24.721%" y="141" width="10.426%" height="7" rx="2"/><text class="fr" x="24.721%" y="57">3</text></g><g class="step" data-step="3"><rect class="rhythm-block" x="35.937%" y="141" width="4.821%" height="7" rx="2"/><text class="fr" x="35.937%" y="57">3</text></g><g class="step" data-step="4"><rect class="rhythm-block" x="41.547%" y="141" width="10.426%" height="7" rx="2"/><text class="fr" x="41.547%" y="57">3</text></g><g class="step" data-step="5"><rect class="rhythm-block" x="52.763%" y="141" width="4.818%" height="7" rx="2"/><text class="fr" x="52.763%" y="96">0</text><text class="fr" x="52.763%" y="57">2</text><text class="fr" x="52.763%" y="44">0</text></g><g class="step" data-step="6"><rect class="rhythm-block" x="58.371%" y="141" width="10.429%" height="7" rx="2"/><text class="fr" x="58.371%" y="44">0</text></g><g class="step" data-step="7"><rect class="rhythm-block" x="69.589%" y="141" width="10.426%" height="7" rx="2"/><text class="fr" x="69.589%" y="57">3</text></g><g class="step" data-step="8"><rect class="rhythm-block" x="80.805%" y="141" width="16.037%" height="7" rx="2"/><text class="fr" x="80.805%" y="44">0</text></g><text class="cnt hit" x="7.895%" y="133">1</text><text class="cnt" x="13.503%" y="133">e</text><text class="cnt hit" x="19.111%" y="133">&amp;</text><text class="cnt hit" x="24.721%" y="133">a</text><text class="cnt" x="30.329%" y="133">2</text><text class="cnt hit" x="35.937%" y="133">e</text><text class="cnt hit" x="41.547%" y="133">&amp;</text><text class="cnt" x="47.155%" y="133">a</text><text class="cnt hit" x="52.763%" y="133">3</text><text class="cnt hit" x="58.371%" y="133">e</text><text class="cnt" x="63.980%" y="133">&amp;</text><text class="cnt hit" x="69.589%" y="133">a</text><text class="cnt" x="75.197%" y="133">4</text><text class="cnt hit" x="80.805%" y="133">e</text><text class="cnt" x="86.414%" y="133">&amp;</text><text class="cnt" x="92.023%" y="133">a</text></svg><span class="sr" id="bar-words-6">Bar 7. D. A on beat 3. Beat 1, D string open. The and of 1, G string fret 2. The a of beat 1, B string fret 3. The e of beat 2, B string fret 3. The and of 2, B string fret 3. Beat 3, A string open with B string fret 2 with high E string open. The e of beat 3, high E string open. The a of beat 3, B string fret 3. The e of beat 4, high E string open.</span></button><button type="button" class="bar" data-bar="7" aria-pressed="false" aria-label="Loop bar 8" aria-describedby="bar-words-7"><svg width="100%" height="155" data-width="380" aria-hidden="true" focusable="false"><line class="guide" x1="7.895%" y1="33" x2="7.895%" y2="120"/><line class="guide" x1="29.163%" y1="33" x2="29.163%" y2="120"/><line class="guide" x1="50.432%" y1="33" x2="50.432%" y2="120"/><line class="guide" x1="71.700%" y1="33" x2="71.700%" y2="120"/><line class="sl" x1="15" y1="40" x2="100%" y2="40"/><text class="slab" x="2" y="43">e</text><line class="sl" x1="15" y1="53" x2="100%" y2="53"/><text class="slab" x="2" y="56">B</text><line class="sl" x1="15" y1="66" x2="100%" y2="66"/><text class="slab" x="2" y="69">G</text><line class="sl" x1="15" y1="79" x2="100%" y2="79"/><text class="slab" x="2" y="82">D</text><line class="sl" x1="15" y1="92" x2="100%" y2="92"/><text class="slab" x="2" y="95">A</text><line class="sl" x1="15" y1="105" x2="100%" y2="105"/><text class="slab" x="2" y="108">E</text><text class="bn" x="99%" y="15" text-anchor="end">08</text><text class="ch" x="2" y="15">F♯7</text><text class="ch" x="50.432%" y="15">Bm</text><line class="cursor" x1="7.895%" y1="33" x2="7.895%" y2="111"/><g class="step" data-step="0"><rect class="rhythm-block" x="7.895%" y="141" width="15.163%" height="7" rx="2"/><text class="fr" x="7.895%" y="109">2</text></g><g class="step" data-step="1"><rect class="rhythm-block" x="23.847%" y="141" width="4.526%" height="7" rx="2"/><text class="fr" x="23.847%" y="70">3</text><text class="fr" x="23.847%" y="57">2</text><text class="fr" x="23.847%" y="44">2</text><svg x="23.847%" y="116" overflow="visible" width="1" height="1"><path class="pick" d="M-3 3v-6h6v6"/></svg></g><g class="step" data-step="2"><rect class="rhythm-block" x="29.163%" y="141" width="4.529%" height="7" rx="2"/><text class="fr" x="29.163%" y="44">5</text></g><g class="step" data-step="3"><rect class="rhythm-block" x="34.482%" y="141" width="9.845%" height="7" rx="2"/><text class="fr" x="34.482%" y="44">7</text><text class="tech" x="34.482%" y="28">5↗7</text></g><g class="step" data-step="4"><rect class="rhythm-block" x="45.116%" y="141" width="4.526%" height="7" rx="2"/><text class="fr" x="45.116%" y="70">4</text><text class="fr" x="45.116%" y="57">3</text></g><g class="step" data-step="5"><rect class="rhythm-block" x="50.432%" y="141" width="9.845%" height="7" rx="2"/><text class="fr" x="50.432%" y="96">2</text></g><g class="step" data-step="6"><rect class="rhythm-block" x="61.066%" y="141" width="4.529%" height="7" rx="2"/><text class="fr" x="61.066%" y="83">4</text></g><g class="step" data-step="7"><rect class="rhythm-block" x="66.384%" y="141" width="4.526%" height="7" rx="2"/><text class="fr" x="66.384%" y="70">4</text></g><g class="step" data-step="8"><rect class="rhythm-block" x="71.700%" y="141" width="4.529%" height="7" rx="2"/><text class="fr" x="71.700%" y="57">2</text></g><g class="step" data-step="9"><rect class="rhythm-block" x="77.018%" y="141" width="4.200%" height="7" rx="2"/><text class="fr" x="77.018%" y="57">3</text><svg x="71.963%" y="35" width="4.792%" height="11" viewBox="0 0 100 11" preserveAspectRatio="none"><path class="slur" vector-effect="non-scaling-stroke" d="M0 10 Q50 1 100 10"/></svg><text class="tech" x="74.359%" y="39">H</text></g><g class="step" data-step="10"><rect class="rhythm-block" x="82.008%" y="141" width="4.200%" height="7" rx="2"/><text class="fr" x="82.008%" y="57">2</text><svg x="77.282%" y="35" width="4.463%" height="11" viewBox="0 0 100 11" preserveAspectRatio="none"><path class="slur" vector-effect="non-scaling-stroke" d="M0 10 Q50 1 100 10"/></svg><text class="tech" x="79.513%" y="39">P</text></g><g class="step" data-step="11"><rect class="rhythm-block" x="86.997%" y="141" width="4.526%" height="7" rx="2"/><text class="fr" x="86.997%" y="70">4</text></g><g class="step" data-step="12"><rect class="rhythm-block" x="92.313%" y="141" width="4.529%" height="7" rx="2"/><text class="fr" x="92.313%" y="83">4</text></g><text class="cnt hit" x="7.895%" y="133">1</text><text class="cnt" x="13.212%" y="133">e</text><text class="cnt" x="18.530%" y="133">&amp;</text><text class="cnt hit" x="23.847%" y="133">a</text><text class="cnt hit" x="29.163%" y="133">2</text><text class="cnt hit" x="34.482%" y="133">e</text><text class="cnt" x="39.799%" y="133">&amp;</text><text class="cnt hit" x="45.116%" y="133">a</text><text class="cnt hit" x="50.432%" y="133">3</text><text class="cnt" x="55.749%" y="133">e</text><text class="cnt hit" x="61.066%" y="133">&amp;</text><text class="cnt hit" x="66.384%" y="133">a</text><text class="cnt hit" x="71.700%" y="133">4</text><text class="cnt hit" x="77.018%" y="133">e</text><text class="cnt hit" x="86.997%" y="133">&amp;</text><text class="cnt hit" x="92.313%" y="133">a</text></svg><span class="sr" id="bar-words-7">Bar 8. F#7. Bm on beat 3. Beat 1, low E string fret 2. The a of beat 1, G string fret 3 with B string fret 2 with high E string fret 2, downstroke. Beat 2, high E string fret 5. The e of beat 2, high E string fret 7, slide from the previous fret. The a of beat 2, G string fret 4 with B string fret 3. Beat 3, A string fret 2. The and of 3, D string fret 4. The a of beat 3, G string fret 4. Beat 4, B string fret 2. The e of beat 4, B string fret 3, hammer on. A thirty-second before the and of beat 4, B string fret 2, pull off. The and of 4, G string fret 4. The a of beat 4, D string fret 4.</span></button><button type="button" class="bar" data-bar="8" aria-pressed="false" aria-label="Loop bar 9" aria-describedby="bar-words-8"><svg width="100%" height="155" data-width="380" aria-hidden="true" focusable="false"><line class="guide" x1="7.895%" y1="33" x2="7.895%" y2="120"/><line class="guide" x1="30.329%" y1="33" x2="30.329%" y2="120"/><line class="guide" x1="52.763%" y1="33" x2="52.763%" y2="120"/><line class="guide" x1="75.197%" y1="33" x2="75.197%" y2="120"/><line class="sl" x1="15" y1="40" x2="100%" y2="40"/><text class="slab" x="2" y="43">e</text><line class="sl" x1="15" y1="53" x2="100%" y2="53"/><text class="slab" x="2" y="56">B</text><line class="sl" x1="15" y1="66" x2="100%" y2="66"/><text class="slab" x="2" y="69">G</text><line class="sl" x1="15" y1="79" x2="100%" y2="79"/><text class="slab" x="2" y="82">D</text><line class="sl" x1="15" y1="92" x2="100%" y2="92"/><text class="slab" x="2" y="95">A</text><line class="sl" x1="15" y1="105" x2="100%" y2="105"/><text class="slab" x="2" y="108">E</text><text class="bn" x="99%" y="15" text-anchor="end">09</text><text class="ch" x="2" y="15">D</text><text class="ch" x="52.763%" y="15">Em</text><line class="cursor" x1="7.895%" y1="33" x2="7.895%" y2="111"/><g class="step" data-step="0"><rect class="rhythm-block" x="7.895%" y="141" width="10.426%" height="7" rx="2"/><text class="fr" x="7.895%" y="83">0</text></g><g class="step" data-step="1"><rect class="rhythm-block" x="19.111%" y="141" width="4.821%" height="7" rx="2"/><text class="fr" x="19.111%" y="70">2</text></g><g class="step" data-step="2"><rect class="rhythm-block" x="24.721%" y="141" width="4.818%" height="7" rx="2"/><text class="fr" x="24.721%" y="57">3</text></g><g class="step" data-step="3"><rect class="rhythm-block" x="30.329%" y="141" width="10.429%" height="7" rx="2"/><text class="fr" x="30.329%" y="44">2</text></g><g class="step" data-step="4"><rect class="rhythm-block" x="41.547%" y="141" width="10.426%" height="7" rx="2"/><text class="fr" x="41.547%" y="44">5</text></g><g class="step" data-step="5"><rect class="rhythm-block" x="52.763%" y="141" width="16.037%" height="7" rx="2"/><text class="fr" x="52.763%" y="96">7</text><text class="fr" x="52.763%" y="57">8</text><text class="fr" x="52.763%" y="44">7</text></g><g class="step" data-step="6"><rect class="rhythm-block" x="69.589%" y="141" width="4.818%" height="7" rx="2"/><text class="fr" x="69.589%" y="57">8</text></g><g class="step" data-step="7"><rect class="rhythm-block" x="75.197%" y="141" width="10.429%" height="7" rx="2"/><text class="fr" x="75.197%" y="57">7</text><svg x="69.853%" y="35" width="5.082%" height="11" viewBox="0 0 100 11" preserveAspectRatio="none"><path class="slur" vector-effect="non-scaling-stroke" d="M0 10 Q50 1 100 10"/></svg><text class="tech" x="72.393%" y="39">P</text></g><g class="step" data-step="8"><rect class="rhythm-block" x="86.416%" y="141" width="10.426%" height="7" rx="2"/><text class="fr" x="86.416%" y="70">9</text></g><text class="cnt hit" x="7.895%" y="133">1</text><text class="cnt" x="13.503%" y="133">e</text><text class="cnt hit" x="19.111%" y="133">&amp;</text><text class="cnt hit" x="24.721%" y="133">a</text><text class="cnt hit" x="30.329%" y="133">2</text><text class="cnt" x="35.938%" y="133">e</text><text class="cnt hit" x="41.547%" y="133">&amp;</text><text class="cnt" x="47.155%" y="133">a</text><text class="cnt hit" x="52.763%" y="133">3</text><text class="cnt" x="58.372%" y="133">e</text><text class="cnt" x="63.981%" y="133">&amp;</text><text class="cnt hit" x="69.589%" y="133">a</text><text class="cnt hit" x="75.197%" y="133">4</text><text class="cnt" x="80.807%" y="133">e</text><text class="cnt hit" x="86.416%" y="133">&amp;</text><text class="cnt" x="92.024%" y="133">a</text></svg><span class="sr" id="bar-words-8">Bar 9. D. Em on beat 3. Beat 1, D string open. The and of 1, G string fret 2. The a of beat 1, B string fret 3. Beat 2, high E string fret 2. The and of 2, high E string fret 5. Beat 3, A string fret 7 with B string fret 8 with high E string fret 7. The a of beat 3, B string fret 8. Beat 4, B string fret 7, pull off. The and of 4, G string fret 9.</span></button><button type="button" class="bar" data-bar="9" aria-pressed="false" aria-label="Loop bar 10" aria-describedby="bar-words-9"><svg width="100%" height="155" data-width="380" aria-hidden="true" focusable="false"><line class="guide" x1="7.895%" y1="33" x2="7.895%" y2="120"/><line class="guide" x1="30.329%" y1="33" x2="30.329%" y2="120"/><line class="guide" x1="52.763%" y1="33" x2="52.763%" y2="120"/><line class="guide" x1="75.197%" y1="33" x2="75.197%" y2="120"/><line class="sl" x1="15" y1="40" x2="100%" y2="40"/><text class="slab" x="2" y="43">e</text><line class="sl" x1="15" y1="53" x2="100%" y2="53"/><text class="slab" x="2" y="56">B</text><line class="sl" x1="15" y1="66" x2="100%" y2="66"/><text class="slab" x="2" y="69">G</text><line class="sl" x1="15" y1="79" x2="100%" y2="79"/><text class="slab" x="2" y="82">D</text><line class="sl" x1="15" y1="92" x2="100%" y2="92"/><text class="slab" x="2" y="95">A</text><line class="sl" x1="15" y1="105" x2="100%" y2="105"/><text class="slab" x="2" y="108">E</text><text class="bn" x="99%" y="15" text-anchor="end">10</text><text class="ch" x="2" y="15">G</text><text class="ch" x="52.763%" y="15">A</text><line class="cursor" x1="7.895%" y1="33" x2="7.895%" y2="111"/><g class="step" data-step="0"><rect class="rhythm-block" x="7.895%" y="141" width="10.426%" height="7" rx="2"/><text class="fr" x="7.895%" y="109">3</text></g><g class="step" data-step="1"><rect class="rhythm-block" x="19.111%" y="141" width="4.821%" height="7" rx="2"/><text class="fr" x="19.111%" y="83">0</text></g><g class="step" data-step="2"><rect class="rhythm-block" x="24.721%" y="141" width="4.818%" height="7" rx="2"/><text class="fr" x="24.721%" y="70">0</text></g><g class="step" data-step="3"><rect class="rhythm-block" x="30.329%" y="141" width="10.429%" height="7" rx="2"/><text class="fr" x="30.329%" y="57">3</text></g><g class="step" data-step="4"><rect class="rhythm-block" x="41.547%" y="141" width="10.426%" height="7" rx="2"/><text class="fr" x="41.547%" y="57">3</text></g><g class="step" data-step="5"><rect class="rhythm-block" x="52.763%" y="141" width="4.818%" height="7" rx="2"/><text class="fr" x="52.763%" y="96">0</text><text class="fr" x="52.763%" y="57">2</text><text class="fr" x="52.763%" y="44">0</text></g><g class="step" data-step="6"><rect class="rhythm-block" x="58.371%" y="141" width="4.818%" height="7" rx="2"/><text class="fr" x="58.371%" y="83">2</text></g><g class="step" data-step="7"><rect class="rhythm-block" x="63.979%" y="141" width="4.821%" height="7" rx="2"/><text class="fr" x="63.979%" y="57">3</text></g><g class="step" data-step="8"><rect class="rhythm-block" x="69.589%" y="141" width="4.818%" height="7" rx="2"/><text class="fr" x="69.589%" y="57">2</text><svg x="64.242%" y="35" width="5.084%" height="11" viewBox="0 0 100 11" preserveAspectRatio="none"><path class="slur" vector-effect="non-scaling-stroke" d="M0 10 Q50 1 100 10"/></svg><text class="tech" x="66.784%" y="39">P</text></g><g class="step" data-step="9"><rect class="rhythm-block" x="75.197%" y="141" width="4.818%" height="7" rx="2"/><text class="fr" x="75.197%" y="70">4</text></g><g class="step" data-step="10"><rect class="rhythm-block" x="80.805%" y="141" width="4.821%" height="7" rx="2"/><text class="fr" x="80.805%" y="70">2</text><svg x="75.461%" y="48" width="5.082%" height="11" viewBox="0 0 100 11" preserveAspectRatio="none"><path class="slur" vector-effect="non-scaling-stroke" d="M0 10 Q50 1 100 10"/></svg><text class="tech" x="78.001%" y="52">P</text></g><g class="step" data-step="11"><rect class="rhythm-block" x="86.416%" y="141" width="4.818%" height="7" rx="2"/><text class="fr" x="86.416%" y="70">2</text><text class="fr" x="86.416%" y="57">2</text><text class="fr" x="86.416%" y="44">0</text><svg x="86.416%" y="116" overflow="visible" width="1" height="1"><path class="pick" d="M-3 -3l3 6 3-6"/></svg></g><g class="step" data-step="12"><rect class="rhythm-block" x="92.024%" y="141" width="4.818%" height="7" rx="2"/><text class="fr" x="92.024%" y="83">2</text><text class="fr" x="92.024%" y="70">2</text><text class="fr" x="92.024%" y="57">2</text><text class="fr" x="92.024%" y="44">0</text><svg x="92.024%" y="116" overflow="visible" width="1" height="1"><path class="pick" d="M-3 3v-6h6v6"/></svg></g><text class="cnt hit" x="7.895%" y="133">1</text><text class="cnt" x="13.503%" y="133">e</text><text class="cnt hit" x="19.111%" y="133">&amp;</text><text class="cnt hit" x="24.721%" y="133">a</text><text class="cnt hit" x="30.329%" y="133">2</text><text class="cnt" x="35.938%" y="133">e</text><text class="cnt hit" x="41.547%" y="133">&amp;</text><text class="cnt" x="47.155%" y="133">a</text><text class="cnt hit" x="52.763%" y="133">3</text><text class="cnt hit" x="58.371%" y="133">e</text><text class="cnt hit" x="63.979%" y="133">&amp;</text><text class="cnt hit" x="69.589%" y="133">a</text><text class="cnt hit" x="75.197%" y="133">4</text><text class="cnt hit" x="80.805%" y="133">e</text><text class="cnt hit" x="86.416%" y="133">&amp;</text><text class="cnt hit" x="92.024%" y="133">a</text></svg><span class="sr" id="bar-words-9">Bar 10. G. A on beat 3. Beat 1, low E string fret 3. The and of 1, D string open. The a of beat 1, G string open. Beat 2, B string fret 3. The and of 2, B string fret 3. Beat 3, A string open with B string fret 2 with high E string open. The e of beat 3, D string fret 2. The and of 3, B string fret 3. The a of beat 3, B string fret 2, pull off. Beat 4, G string fret 4. The e of beat 4, G string fret 2, pull off. The and of 4, G string fret 2 with B string fret 2 with high E string open, upstroke. The a of beat 4, D string fret 2 with G string fret 2 with B string fret 2 with high E string open, downstroke.</span></button></div>
+  <p class="note">Roll the high strings over <a href="../#chord-fsharp-7">F♯7</a>. Slide up to 7, then pinch G and B just before the bass lands on beat 3.</p>
+  <div class="linkrow"><a href="https://youtu.be/o3AstcWl7E8?t=646" data-t="646" data-part="Line 2">Line 2 · 10:46</a><a href="https://youtu.be/o3AstcWl7E8?t=715" data-t="715" data-part="Slide to Bm">Slide to Bm · 11:55</a><a href="https://youtu.be/o3AstcWl7E8?t=887" data-t="887" data-part="A ending">A ending · 14:47</a></div>
+</section><section class="passage" aria-labelledby="section-11">
+  <div class="passage-head"><h2 id="section-11">Second half · Line 1</h2><button type="button" class="section-loop" data-loop="11-14" aria-label="Loop Second half · Line 1"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 3-3 3 3 3M2 6h12a4 4 0 0 1 4 4v2m1 9 3-3-3-3m3 3H10a4 4 0 0 1-4-4v-2"/></svg>11–14</button></div>
+  <div class="tab"><button type="button" class="bar" data-bar="10" aria-pressed="false" aria-label="Loop bar 11" aria-describedby="bar-words-10"><svg width="100%" height="155" data-width="380" aria-hidden="true" focusable="false"><line class="guide" x1="7.895%" y1="33" x2="7.895%" y2="120"/><line class="guide" x1="30.329%" y1="33" x2="30.329%" y2="120"/><line class="guide" x1="52.763%" y1="33" x2="52.763%" y2="120"/><line class="guide" x1="75.197%" y1="33" x2="75.197%" y2="120"/><line class="sl" x1="15" y1="40" x2="100%" y2="40"/><text class="slab" x="2" y="43">e</text><line class="sl" x1="15" y1="53" x2="100%" y2="53"/><text class="slab" x="2" y="56">B</text><line class="sl" x1="15" y1="66" x2="100%" y2="66"/><text class="slab" x="2" y="69">G</text><line class="sl" x1="15" y1="79" x2="100%" y2="79"/><text class="slab" x="2" y="82">D</text><line class="sl" x1="15" y1="92" x2="100%" y2="92"/><text class="slab" x="2" y="95">A</text><line class="sl" x1="15" y1="105" x2="100%" y2="105"/><text class="slab" x="2" y="108">E</text><text class="bn" x="99%" y="15" text-anchor="end">11</text><text class="ch" x="2" y="15">D</text><text class="ch" x="52.763%" y="15">Gmaj7</text><line class="cursor" x1="7.895%" y1="33" x2="7.895%" y2="111"/><g class="step" data-step="0"><rect class="rhythm-block" x="7.895%" y="141" width="10.426%" height="7" rx="2"/><text class="fr" x="7.895%" y="83">0</text><text class="fr" x="7.895%" y="57">3</text><text class="fr" x="7.895%" y="44">2</text></g><g class="step" data-step="1"><rect class="rhythm-block" x="19.111%" y="141" width="10.429%" height="7" rx="2"/><text class="fr" x="19.111%" y="57">3</text><text class="fr" x="19.111%" y="44">2</text></g><g class="step" data-step="2"><rect class="rhythm-block" x="30.329%" y="141" width="4.818%" height="7" rx="2"/><text class="fr" x="30.329%" y="57">3</text><text class="fr" x="30.329%" y="44">2</text></g><g class="step" data-step="3"><rect class="rhythm-block" x="35.937%" y="141" width="4.821%" height="7" rx="2"/><text class="fr" x="35.937%" y="44">0</text><svg x="30.592%" y="22" width="5.082%" height="11" viewBox="0 0 100 11" preserveAspectRatio="none"><path class="slur" vector-effect="non-scaling-stroke" d="M0 10 Q50 1 100 10"/></svg><text class="tech" x="33.133%" y="26">P</text></g><g class="step" data-step="4"><rect class="rhythm-block" x="41.547%" y="141" width="10.426%" height="7" rx="2"/><text class="fr" x="41.547%" y="57">3</text><text class="fr" x="41.547%" y="44">2</text></g><g class="step" data-step="5"><rect class="rhythm-block" x="52.763%" y="141" width="4.818%" height="7" rx="2"/><text class="fr" x="52.763%" y="109">3</text></g><g class="step" data-step="6"><rect class="rhythm-block" x="58.371%" y="141" width="10.429%" height="7" rx="2"/><text class="fr" x="58.371%" y="57">3</text><text class="fr" x="58.371%" y="44">2</text></g><g class="step" data-step="7"><rect class="rhythm-block" x="69.589%" y="141" width="10.426%" height="7" rx="2"/><text class="fr" x="69.589%" y="57">3</text><text class="fr" x="69.589%" y="44">2</text></g><g class="step" data-step="8"><rect class="rhythm-block" x="80.805%" y="141" width="4.821%" height="7" rx="2"/><text class="fr" x="80.805%" y="44">0</text><svg x="69.853%" y="22" width="10.689%" height="11" viewBox="0 0 100 11" preserveAspectRatio="none"><path class="slur" vector-effect="non-scaling-stroke" d="M0 10 Q50 1 100 10"/></svg><text class="tech" x="75.197%" y="26">P</text></g><g class="step" data-step="9"><rect class="rhythm-block" x="86.416%" y="141" width="10.426%" height="7" rx="2"/><text class="fr" x="86.416%" y="57">3</text></g><text class="cnt hit" x="7.895%" y="133">1</text><text class="cnt" x="13.503%" y="133">e</text><text class="cnt hit" x="19.111%" y="133">&amp;</text><text class="cnt" x="24.720%" y="133">a</text><text class="cnt hit" x="30.329%" y="133">2</text><text class="cnt hit" x="35.937%" y="133">e</text><text class="cnt hit" x="41.547%" y="133">&amp;</text><text class="cnt" x="47.155%" y="133">a</text><text class="cnt hit" x="52.763%" y="133">3</text><text class="cnt hit" x="58.371%" y="133">e</text><text class="cnt" x="63.980%" y="133">&amp;</text><text class="cnt hit" x="69.589%" y="133">a</text><text class="cnt" x="75.197%" y="133">4</text><text class="cnt hit" x="80.805%" y="133">e</text><text class="cnt hit" x="86.416%" y="133">&amp;</text><text class="cnt" x="92.024%" y="133">a</text></svg><span class="sr" id="bar-words-10">Bar 11. D. Gmaj7 on beat 3. Beat 1, D string open with B string fret 3 with high E string fret 2. The and of 1, B string fret 3 with high E string fret 2. Beat 2, B string fret 3 with high E string fret 2. The e of beat 2, high E string open, pull off. The and of 2, B string fret 3 with high E string fret 2. Beat 3, low E string fret 3. The e of beat 3, B string fret 3 with high E string fret 2. The a of beat 3, B string fret 3 with high E string fret 2. The e of beat 4, high E string open, pull off. The and of 4, B string fret 3.</span></button><button type="button" class="bar" data-bar="11" aria-pressed="false" aria-label="Loop bar 12" aria-describedby="bar-words-11"><svg width="100%" height="155" data-width="380" aria-hidden="true" focusable="false"><line class="guide" x1="7.895%" y1="33" x2="7.895%" y2="120"/><line class="guide" x1="29.163%" y1="33" x2="29.163%" y2="120"/><line class="guide" x1="55.095%" y1="33" x2="55.095%" y2="120"/><line class="guide" x1="76.363%" y1="33" x2="76.363%" y2="120"/><line class="sl" x1="15" y1="40" x2="100%" y2="40"/><text class="slab" x="2" y="43">e</text><line class="sl" x1="15" y1="53" x2="100%" y2="53"/><text class="slab" x="2" y="56">B</text><line class="sl" x1="15" y1="66" x2="100%" y2="66"/><text class="slab" x="2" y="69">G</text><line class="sl" x1="15" y1="79" x2="100%" y2="79"/><text class="slab" x="2" y="82">D</text><line class="sl" x1="15" y1="92" x2="100%" y2="92"/><text class="slab" x="2" y="95">A</text><line class="sl" x1="15" y1="105" x2="100%" y2="105"/><text class="slab" x="2" y="108">E</text><text class="bn" x="99%" y="15" text-anchor="end">12</text><text class="ch" x="2" y="15">A/C♯</text><text class="ch" x="55.095%" y="15">F♯m7</text><line class="cursor" x1="7.895%" y1="33" x2="7.895%" y2="111"/><g class="step" data-step="0"><rect class="rhythm-block" x="7.895%" y="141" width="9.845%" height="7" rx="2"/><text class="fr" x="7.895%" y="96">4</text></g><g class="step" data-step="1"><rect class="rhythm-block" x="18.529%" y="141" width="4.529%" height="7" rx="2"/><text class="fr" x="18.529%" y="83">2</text></g><g class="step" data-step="2"><rect class="rhythm-block" x="23.847%" y="141" width="4.526%" height="7" rx="2"/><text class="fr" x="23.847%" y="70">2</text></g><g class="step" data-step="3"><rect class="rhythm-block" x="29.163%" y="141" width="4.529%" height="7" rx="2"/><text class="fr" x="29.163%" y="44">0</text></g><g class="step" data-step="4"><rect class="rhythm-block" x="34.482%" y="141" width="4.200%" height="7" rx="2"/><text class="fr" x="34.482%" y="44">5</text><svg x="29.426%" y="22" width="4.792%" height="11" viewBox="0 0 100 11" preserveAspectRatio="none"><path class="slur" vector-effect="non-scaling-stroke" d="M0 10 Q50 1 100 10"/></svg><text class="tech" x="31.822%" y="26">H</text></g><g class="step" data-step="5"><rect class="rhythm-block" x="39.471%" y="141" width="4.200%" height="7" rx="2"/><text class="fr" x="39.471%" y="44">0</text><svg x="34.745%" y="22" width="4.463%" height="11" viewBox="0 0 100 11" preserveAspectRatio="none"><path class="slur" vector-effect="non-scaling-stroke" d="M0 10 Q50 1 100 10"/></svg><text class="tech" x="36.976%" y="26">P</text></g><g class="step" data-step="6"><rect class="rhythm-block" x="44.461%" y="141" width="9.845%" height="7" rx="2"/><text class="fr" x="44.461%" y="57">2</text><text class="fr" x="44.461%" y="44">2</text></g><g class="step" data-step="7"><rect class="rhythm-block" x="55.095%" y="141" width="9.845%" height="7" rx="2"/><text class="fr" x="55.095%" y="109">2</text></g><g class="step" data-step="8"><rect class="rhythm-block" x="65.729%" y="141" width="9.845%" height="7" rx="2"/><text class="fr" x="65.729%" y="57">2</text><text class="fr" x="65.729%" y="44">2</text></g><g class="step" data-step="9"><rect class="rhythm-block" x="76.363%" y="141" width="15.161%" height="7" rx="2"/><text class="fr" x="76.363%" y="44">0</text></g><g class="step" data-step="10"><rect class="rhythm-block" x="92.313%" y="141" width="4.529%" height="7" rx="2"/><text class="fr" x="92.313%" y="70">4</text><text class="fr" x="92.313%" y="57">3</text></g><text class="cnt hit" x="7.895%" y="133">1</text><text class="cnt" x="13.212%" y="133">e</text><text class="cnt hit" x="18.529%" y="133">&amp;</text><text class="cnt hit" x="23.847%" y="133">a</text><text class="cnt hit" x="29.163%" y="133">2</text><text class="cnt hit" x="34.482%" y="133">e</text><text class="cnt hit" x="44.461%" y="133">&amp;</text><text class="cnt" x="49.778%" y="133">a</text><text class="cnt hit" x="55.095%" y="133">3</text><text class="cnt" x="60.412%" y="133">e</text><text class="cnt hit" x="65.729%" y="133">&amp;</text><text class="cnt" x="71.046%" y="133">a</text><text class="cnt hit" x="76.363%" y="133">4</text><text class="cnt" x="81.680%" y="133">e</text><text class="cnt" x="86.996%" y="133">&amp;</text><text class="cnt hit" x="92.313%" y="133">a</text></svg><span class="sr" id="bar-words-11">Bar 12. A/C#. F#m7 on beat 3. Beat 1, A string fret 4. The and of 1, D string fret 2. The a of beat 1, G string fret 2. Beat 2, high E string open. The e of beat 2, high E string fret 5, hammer on. A thirty-second before the and of beat 2, high E string open, pull off. The and of 2, B string fret 2 with high E string fret 2. Beat 3, low E string fret 2. The and of 3, B string fret 2 with high E string fret 2. Beat 4, high E string open. The a of beat 4, G string fret 4 with B string fret 3.</span></button><button type="button" class="bar" data-bar="12" aria-pressed="false" aria-label="Loop bar 13" aria-describedby="bar-words-12"><svg width="100%" height="155" data-width="380" aria-hidden="true" focusable="false"><line class="guide" x1="7.895%" y1="33" x2="7.895%" y2="120"/><line class="guide" x1="30.329%" y1="33" x2="30.329%" y2="120"/><line class="guide" x1="52.763%" y1="33" x2="52.763%" y2="120"/><line class="guide" x1="75.197%" y1="33" x2="75.197%" y2="120"/><line class="sl" x1="15" y1="40" x2="100%" y2="40"/><text class="slab" x="2" y="43">e</text><line class="sl" x1="15" y1="53" x2="100%" y2="53"/><text class="slab" x="2" y="56">B</text><line class="sl" x1="15" y1="66" x2="100%" y2="66"/><text class="slab" x="2" y="69">G</text><line class="sl" x1="15" y1="79" x2="100%" y2="79"/><text class="slab" x="2" y="82">D</text><line class="sl" x1="15" y1="92" x2="100%" y2="92"/><text class="slab" x="2" y="95">A</text><line class="sl" x1="15" y1="105" x2="100%" y2="105"/><text class="slab" x="2" y="108">E</text><text class="bn" x="99%" y="15" text-anchor="end">13</text><text class="ch" x="2" y="15">Bm</text><text class="ch" x="52.763%" y="15">Bm/A</text><line class="cursor" x1="7.895%" y1="33" x2="7.895%" y2="111"/><g class="step" data-step="0"><rect class="rhythm-block" x="7.895%" y="141" width="10.426%" height="7" rx="2"/><text class="fr" x="7.895%" y="96">2</text><text class="fr" x="7.895%" y="70">(4)</text><text class="fr" x="7.895%" y="57">(3)</text></g><g class="step" data-step="1"><rect class="rhythm-block" x="19.111%" y="141" width="4.821%" height="7" rx="2"/><text class="fr" x="19.111%" y="83">4</text></g><g class="step" data-step="2"><rect class="rhythm-block" x="24.721%" y="141" width="4.818%" height="7" rx="2"/><text class="fr" x="24.721%" y="96">2</text></g><g class="step" data-step="3"><rect class="rhythm-block" x="30.329%" y="141" width="4.818%" height="7" rx="2"/><text class="fr" x="30.329%" y="70">4</text><text class="fr" x="30.329%" y="57">3</text></g><g class="step" data-step="4"><rect class="rhythm-block" x="35.937%" y="141" width="4.821%" height="7" rx="2"/><text class="fr" x="35.937%" y="57">2</text><svg x="30.592%" y="35" width="5.082%" height="11" viewBox="0 0 100 11" preserveAspectRatio="none"><path class="slur" vector-effect="non-scaling-stroke" d="M0 10 Q50 1 100 10"/></svg><text class="tech" x="33.133%" y="39">P</text></g><g class="step" data-step="5"><rect class="rhythm-block" x="41.547%" y="141" width="10.426%" height="7" rx="2"/><text class="fr" x="41.547%" y="57">3</text></g><g class="step" data-step="6"><rect class="rhythm-block" x="52.763%" y="141" width="10.426%" height="7" rx="2"/><text class="fr" x="52.763%" y="96">0</text></g><g class="step" data-step="7"><rect class="rhythm-block" x="63.979%" y="141" width="4.821%" height="7" rx="2"/><text class="fr" x="63.979%" y="83">4</text></g><g class="step" data-step="8"><rect class="rhythm-block" x="69.589%" y="141" width="10.426%" height="7" rx="2"/><text class="fr" x="69.589%" y="70">4</text><text class="fr" x="69.589%" y="57">3</text></g><g class="step" data-step="9"><rect class="rhythm-block" x="80.805%" y="141" width="16.037%" height="7" rx="2"/><text class="fr" x="80.805%" y="70">4</text><text class="fr" x="80.805%" y="57">3</text></g><text class="cnt hit" x="7.895%" y="133">1</text><text class="cnt" x="13.503%" y="133">e</text><text class="cnt hit" x="19.111%" y="133">&amp;</text><text class="cnt hit" x="24.721%" y="133">a</text><text class="cnt hit" x="30.329%" y="133">2</text><text class="cnt hit" x="35.937%" y="133">e</text><text class="cnt hit" x="41.547%" y="133">&amp;</text><text class="cnt" x="47.155%" y="133">a</text><text class="cnt hit" x="52.763%" y="133">3</text><text class="cnt" x="58.371%" y="133">e</text><text class="cnt hit" x="63.979%" y="133">&amp;</text><text class="cnt hit" x="69.589%" y="133">a</text><text class="cnt" x="75.197%" y="133">4</text><text class="cnt hit" x="80.805%" y="133">e</text><text class="cnt" x="86.414%" y="133">&amp;</text><text class="cnt" x="92.023%" y="133">a</text></svg><span class="sr" id="bar-words-12">Bar 13. Bm. Bm/A on beat 3. Beat 1, A string fret 2, hold G string fret 4 and B string fret 3. The and of 1, D string fret 4. The a of beat 1, A string fret 2. Beat 2, G string fret 4 with B string fret 3. The e of beat 2, B string fret 2, pull off. The and of 2, B string fret 3. Beat 3, A string open. The and of 3, D string fret 4. The a of beat 3, G string fret 4 with B string fret 3. The e of beat 4, G string fret 4 with B string fret 3.</span></button><button type="button" class="bar" data-bar="13" aria-pressed="false" aria-label="Loop bar 14" aria-describedby="bar-words-13"><svg width="100%" height="155" data-width="380" aria-hidden="true" focusable="false"><line class="guide" x1="7.895%" y1="33" x2="7.895%" y2="120"/><line class="guide" x1="30.329%" y1="33" x2="30.329%" y2="120"/><line class="guide" x1="52.763%" y1="33" x2="52.763%" y2="120"/><line class="guide" x1="75.197%" y1="33" x2="75.197%" y2="120"/><line class="sl" x1="15" y1="40" x2="100%" y2="40"/><text class="slab" x="2" y="43">e</text><line class="sl" x1="15" y1="53" x2="100%" y2="53"/><text class="slab" x="2" y="56">B</text><line class="sl" x1="15" y1="66" x2="100%" y2="66"/><text class="slab" x="2" y="69">G</text><line class="sl" x1="15" y1="79" x2="100%" y2="79"/><text class="slab" x="2" y="82">D</text><line class="sl" x1="15" y1="92" x2="100%" y2="92"/><text class="slab" x="2" y="95">A</text><line class="sl" x1="15" y1="105" x2="100%" y2="105"/><text class="slab" x="2" y="108">E</text><text class="bn" x="99%" y="15" text-anchor="end">14</text><text class="ch" x="2" y="15">Bm/G♯</text><text class="ch" x="52.763%" y="15">G6</text><line class="cursor" x1="7.895%" y1="33" x2="7.895%" y2="111"/><g class="step" data-step="0"><rect class="rhythm-block" x="7.895%" y="141" width="10.426%" height="7" rx="2"/><text class="fr" x="7.895%" y="109">4</text></g><g class="step" data-step="1"><rect class="rhythm-block" x="19.111%" y="141" width="4.821%" height="7" rx="2"/><text class="fr" x="19.111%" y="83">4</text></g><g class="step" data-step="2"><rect class="rhythm-block" x="24.721%" y="141" width="10.426%" height="7" rx="2"/><text class="fr" x="24.721%" y="70">4</text></g><g class="step" data-step="3"><rect class="rhythm-block" x="35.937%" y="141" width="4.821%" height="7" rx="2"/><text class="fr" x="35.937%" y="57">3</text></g><g class="step" data-step="4"><rect class="rhythm-block" x="41.547%" y="141" width="4.818%" height="7" rx="2"/><text class="fr" x="41.547%" y="44">2</text></g><g class="step" data-step="5"><rect class="rhythm-block" x="47.155%" y="141" width="4.818%" height="7" rx="2"/><text class="fr" x="47.155%" y="57">3</text></g><g class="step" data-step="6"><rect class="rhythm-block" x="52.763%" y="141" width="10.426%" height="7" rx="2"/><text class="fr" x="52.763%" y="109">3</text><text class="fr" x="52.763%" y="57">0</text><text class="fr" x="52.763%" y="44">0</text></g><g class="step" data-step="7"><rect class="rhythm-block" x="63.979%" y="141" width="4.821%" height="7" rx="2"/><text class="fr" x="63.979%" y="57">3</text></g><g class="step" data-step="8"><rect class="rhythm-block" x="69.589%" y="141" width="4.818%" height="7" rx="2"/><text class="fr" x="69.589%" y="70">2</text></g><g class="step" data-step="9"><rect class="rhythm-block" x="75.197%" y="141" width="4.818%" height="7" rx="2"/><text class="fr" x="75.197%" y="70">4</text><svg x="69.853%" y="48" width="5.082%" height="11" viewBox="0 0 100 11" preserveAspectRatio="none"><path class="slur" vector-effect="non-scaling-stroke" d="M0 10 Q50 1 100 10"/></svg><text class="tech" x="72.393%" y="52">H</text></g><g class="step" data-step="10"><rect class="rhythm-block" x="80.805%" y="141" width="4.821%" height="7" rx="2"/><text class="fr" x="80.805%" y="57">3</text></g><g class="step" data-step="11"><rect class="rhythm-block" x="86.416%" y="141" width="10.426%" height="7" rx="2"/><text class="fr" x="86.416%" y="57">3</text></g><text class="cnt hit" x="7.895%" y="133">1</text><text class="cnt" x="13.503%" y="133">e</text><text class="cnt hit" x="19.111%" y="133">&amp;</text><text class="cnt hit" x="24.721%" y="133">a</text><text class="cnt" x="30.329%" y="133">2</text><text class="cnt hit" x="35.937%" y="133">e</text><text class="cnt hit" x="41.547%" y="133">&amp;</text><text class="cnt hit" x="47.155%" y="133">a</text><text class="cnt hit" x="52.763%" y="133">3</text><text class="cnt" x="58.371%" y="133">e</text><text class="cnt hit" x="63.979%" y="133">&amp;</text><text class="cnt hit" x="69.589%" y="133">a</text><text class="cnt hit" x="75.197%" y="133">4</text><text class="cnt hit" x="80.805%" y="133">e</text><text class="cnt hit" x="86.416%" y="133">&amp;</text><text class="cnt" x="92.024%" y="133">a</text></svg><span class="sr" id="bar-words-13">Bar 14. Bm/G#. G6 on beat 3. Beat 1, low E string fret 4. The and of 1, D string fret 4. The a of beat 1, G string fret 4. The e of beat 2, B string fret 3. The and of 2, high E string fret 2. The a of beat 2, B string fret 3. Beat 3, low E string fret 3 with B string open with high E string open. The and of 3, B string fret 3. The a of beat 3, G string fret 2. Beat 4, G string fret 4, hammer on. The e of beat 4, B string fret 3. The and of 4, B string fret 3.</span></button></div>
+  <p class="note">Start with the bass and melody together. Play the high e hammer-on and pull-off faster over <a href="../#chord-a-over-csharp">A/C♯</a>. Let the last pinch in bar 12 ring into bar 13.</p>
+  <div class="linkrow"><a href="https://youtu.be/o3AstcWl7E8?t=956" data-t="956" data-part="Second half">Second half · 15:56</a><a href="https://youtu.be/o3AstcWl7E8?t=1046" data-t="1046" data-part="Faster hammer-on">Faster hammer-on · 17:26</a><a href="https://youtu.be/o3AstcWl7E8?t=1318" data-t="1318" data-part="Slow second half">Slow second half · 21:58</a></div>
+</section><section class="passage" aria-labelledby="section-15">
+  <div class="passage-head"><h2 id="section-15">Second half · Line 2</h2><button type="button" class="section-loop" data-loop="15-18" aria-label="Loop Second half · Line 2"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 3-3 3 3 3M2 6h12a4 4 0 0 1 4 4v2m1 9 3-3-3-3m3 3H10a4 4 0 0 1-4-4v-2"/></svg>15–18</button></div>
+  <div class="tab"><button type="button" class="bar" data-bar="14" aria-pressed="false" aria-label="Loop bar 15" aria-describedby="bar-words-14"><svg width="100%" height="155" data-width="380" aria-hidden="true" focusable="false"><line class="guide" x1="7.895%" y1="33" x2="7.895%" y2="120"/><line class="guide" x1="30.329%" y1="33" x2="30.329%" y2="120"/><line class="guide" x1="52.763%" y1="33" x2="52.763%" y2="120"/><line class="guide" x1="75.197%" y1="33" x2="75.197%" y2="120"/><line class="sl" x1="15" y1="40" x2="100%" y2="40"/><text class="slab" x="2" y="43">e</text><line class="sl" x1="15" y1="53" x2="100%" y2="53"/><text class="slab" x="2" y="56">B</text><line class="sl" x1="15" y1="66" x2="100%" y2="66"/><text class="slab" x="2" y="69">G</text><line class="sl" x1="15" y1="79" x2="100%" y2="79"/><text class="slab" x="2" y="82">D</text><line class="sl" x1="15" y1="92" x2="100%" y2="92"/><text class="slab" x="2" y="95">A</text><line class="sl" x1="15" y1="105" x2="100%" y2="105"/><text class="slab" x="2" y="108">E</text><text class="bn" x="99%" y="15" text-anchor="end">15</text><text class="ch" x="2" y="15">D</text><text class="ch" x="52.763%" y="15">A</text><line class="cursor" x1="7.895%" y1="33" x2="7.895%" y2="111"/><g class="step" data-step="0"><rect class="rhythm-block" x="7.895%" y="141" width="10.426%" height="7" rx="2"/><text class="fr" x="7.895%" y="83">0</text></g><g class="step" data-step="1"><rect class="rhythm-block" x="19.111%" y="141" width="4.821%" height="7" rx="2"/><text class="fr" x="19.111%" y="70">2</text></g><g class="step" data-step="2"><rect class="rhythm-block" x="24.721%" y="141" width="10.426%" height="7" rx="2"/><text class="fr" x="24.721%" y="57">3</text></g><g class="step" data-step="3"><rect class="rhythm-block" x="35.937%" y="141" width="4.821%" height="7" rx="2"/><text class="fr" x="35.937%" y="70">2</text><text class="fr" x="35.937%" y="57">3</text><text class="fr" x="35.937%" y="44">2</text><svg x="35.937%" y="116" overflow="visible" width="1" height="1"><path class="pick" d="M-3 -3l3 6 3-6"/></svg></g><g class="step" data-step="4"><rect class="rhythm-block" x="41.547%" y="141" width="10.426%" height="7" rx="2"/><text class="fr" x="41.547%" y="83">0</text><text class="fr" x="41.547%" y="70">2</text><text class="fr" x="41.547%" y="57">3</text><text class="fr" x="41.547%" y="44">2</text><svg x="41.547%" y="116" overflow="visible" width="1" height="1"><path class="pick" d="M-3 3v-6h6v6"/></svg></g><g class="step" data-step="5"><rect class="rhythm-block" x="52.763%" y="141" width="10.426%" height="7" rx="2"/><text class="fr" x="52.763%" y="96">0</text><text class="fr" x="52.763%" y="57">2</text><text class="fr" x="52.763%" y="44">0</text></g><g class="step" data-step="6"><rect class="rhythm-block" x="63.979%" y="141" width="4.821%" height="7" rx="2"/><text class="fr" x="63.979%" y="57">3</text></g><g class="step" data-step="7"><rect class="rhythm-block" x="69.589%" y="141" width="10.426%" height="7" rx="2"/><text class="fr" x="69.589%" y="96">0</text></g><g class="step" data-step="8"><rect class="rhythm-block" x="80.805%" y="141" width="4.821%" height="7" rx="2"/><text class="fr" x="80.805%" y="57">3</text></g><g class="step" data-step="9"><rect class="rhythm-block" x="86.416%" y="141" width="10.426%" height="7" rx="2"/><text class="fr" x="86.416%" y="44">0</text></g><text class="cnt hit" x="7.895%" y="133">1</text><text class="cnt" x="13.503%" y="133">e</text><text class="cnt hit" x="19.111%" y="133">&amp;</text><text class="cnt hit" x="24.721%" y="133">a</text><text class="cnt" x="30.329%" y="133">2</text><text class="cnt hit" x="35.937%" y="133">e</text><text class="cnt hit" x="41.547%" y="133">&amp;</text><text class="cnt" x="47.155%" y="133">a</text><text class="cnt hit" x="52.763%" y="133">3</text><text class="cnt" x="58.371%" y="133">e</text><text class="cnt hit" x="63.979%" y="133">&amp;</text><text class="cnt hit" x="69.589%" y="133">a</text><text class="cnt" x="75.197%" y="133">4</text><text class="cnt hit" x="80.805%" y="133">e</text><text class="cnt hit" x="86.416%" y="133">&amp;</text><text class="cnt" x="92.024%" y="133">a</text></svg><span class="sr" id="bar-words-14">Bar 15. D. A on beat 3. Beat 1, D string open. The and of 1, G string fret 2. The a of beat 1, B string fret 3. The e of beat 2, G string fret 2 with B string fret 3 with high E string fret 2, upstroke. The and of 2, D string open with G string fret 2 with B string fret 3 with high E string fret 2, downstroke. Beat 3, A string open with B string fret 2 with high E string open. The and of 3, B string fret 3. The a of beat 3, A string open. The e of beat 4, B string fret 3. The and of 4, high E string open.</span></button><button type="button" class="bar" data-bar="15" aria-pressed="false" aria-label="Loop bar 16" aria-describedby="bar-words-15"><svg width="100%" height="155" data-width="380" aria-hidden="true" focusable="false"><line class="guide" x1="7.895%" y1="33" x2="7.895%" y2="120"/><line class="guide" x1="29.163%" y1="33" x2="29.163%" y2="120"/><line class="guide" x1="50.432%" y1="33" x2="50.432%" y2="120"/><line class="guide" x1="71.700%" y1="33" x2="71.700%" y2="120"/><line class="sl" x1="15" y1="40" x2="100%" y2="40"/><text class="slab" x="2" y="43">e</text><line class="sl" x1="15" y1="53" x2="100%" y2="53"/><text class="slab" x="2" y="56">B</text><line class="sl" x1="15" y1="66" x2="100%" y2="66"/><text class="slab" x="2" y="69">G</text><line class="sl" x1="15" y1="79" x2="100%" y2="79"/><text class="slab" x="2" y="82">D</text><line class="sl" x1="15" y1="92" x2="100%" y2="92"/><text class="slab" x="2" y="95">A</text><line class="sl" x1="15" y1="105" x2="100%" y2="105"/><text class="slab" x="2" y="108">E</text><text class="bn" x="99%" y="15" text-anchor="end">16</text><text class="ch" x="2" y="15">F♯7</text><text class="ch" x="50.432%" y="15">Bm</text><line class="cursor" x1="7.895%" y1="33" x2="7.895%" y2="111"/><g class="step" data-step="0"><rect class="rhythm-block" x="7.895%" y="141" width="4.529%" height="7" rx="2"/><text class="fr" x="7.895%" y="70">3</text><text class="fr" x="7.895%" y="57">2</text><text class="fr" x="7.895%" y="44">2</text></g><g class="step" data-step="1"><rect class="rhythm-block" x="13.213%" y="141" width="4.526%" height="7" rx="2"/><text class="fr" x="13.213%" y="109">2</text></g><g class="step" data-step="2"><rect class="rhythm-block" x="18.529%" y="141" width="9.845%" height="7" rx="2"/><text class="fr" x="18.529%" y="57">2</text><text class="fr" x="18.529%" y="44">2</text></g><g class="step" data-step="3"><rect class="rhythm-block" x="29.163%" y="141" width="4.529%" height="7" rx="2"/><text class="fr" x="29.163%" y="44">5</text></g><g class="step" data-step="4"><rect class="rhythm-block" x="34.482%" y="141" width="9.845%" height="7" rx="2"/><text class="fr" x="34.482%" y="44">7</text><text class="tech" x="34.482%" y="28">5↗7</text></g><g class="step" data-step="5"><rect class="rhythm-block" x="45.116%" y="141" width="4.526%" height="7" rx="2"/><text class="fr" x="45.116%" y="70">4</text><text class="fr" x="45.116%" y="57">3</text></g><g class="step" data-step="6"><rect class="rhythm-block" x="50.432%" y="141" width="9.845%" height="7" rx="2"/><text class="fr" x="50.432%" y="96">2</text></g><g class="step" data-step="7"><rect class="rhythm-block" x="61.066%" y="141" width="4.529%" height="7" rx="2"/><text class="fr" x="61.066%" y="83">4</text></g><g class="step" data-step="8"><rect class="rhythm-block" x="66.384%" y="141" width="4.526%" height="7" rx="2"/><text class="fr" x="66.384%" y="70">4</text></g><g class="step" data-step="9"><rect class="rhythm-block" x="71.700%" y="141" width="4.529%" height="7" rx="2"/><text class="fr" x="71.700%" y="57">2</text></g><g class="step" data-step="10"><rect class="rhythm-block" x="77.018%" y="141" width="4.200%" height="7" rx="2"/><text class="fr" x="77.018%" y="57">3</text><svg x="71.963%" y="35" width="4.792%" height="11" viewBox="0 0 100 11" preserveAspectRatio="none"><path class="slur" vector-effect="non-scaling-stroke" d="M0 10 Q50 1 100 10"/></svg><text class="tech" x="74.359%" y="39">H</text></g><g class="step" data-step="11"><rect class="rhythm-block" x="82.008%" y="141" width="4.200%" height="7" rx="2"/><text class="fr" x="82.008%" y="57">2</text><svg x="77.282%" y="35" width="4.463%" height="11" viewBox="0 0 100 11" preserveAspectRatio="none"><path class="slur" vector-effect="non-scaling-stroke" d="M0 10 Q50 1 100 10"/></svg><text class="tech" x="79.513%" y="39">P</text></g><g class="step" data-step="12"><rect class="rhythm-block" x="86.997%" y="141" width="4.526%" height="7" rx="2"/><text class="fr" x="86.997%" y="70">4</text></g><g class="step" data-step="13"><rect class="rhythm-block" x="92.313%" y="141" width="4.529%" height="7" rx="2"/><text class="fr" x="92.313%" y="83">4</text></g><text class="cnt hit" x="7.895%" y="133">1</text><text class="cnt hit" x="13.213%" y="133">e</text><text class="cnt hit" x="18.529%" y="133">&amp;</text><text class="cnt" x="23.846%" y="133">a</text><text class="cnt hit" x="29.163%" y="133">2</text><text class="cnt hit" x="34.482%" y="133">e</text><text class="cnt" x="39.799%" y="133">&amp;</text><text class="cnt hit" x="45.116%" y="133">a</text><text class="cnt hit" x="50.432%" y="133">3</text><text class="cnt" x="55.749%" y="133">e</text><text class="cnt hit" x="61.066%" y="133">&amp;</text><text class="cnt hit" x="66.384%" y="133">a</text><text class="cnt hit" x="71.700%" y="133">4</text><text class="cnt hit" x="77.018%" y="133">e</text><text class="cnt hit" x="86.997%" y="133">&amp;</text><text class="cnt hit" x="92.313%" y="133">a</text></svg><span class="sr" id="bar-words-15">Bar 16. F#7. Bm on beat 3. Beat 1, G string fret 3 with B string fret 2 with high E string fret 2. The e of beat 1, low E string fret 2. The and of 1, B string fret 2 with high E string fret 2. Beat 2, high E string fret 5. The e of beat 2, high E string fret 7, slide from the previous fret. The a of beat 2, G string fret 4 with B string fret 3. Beat 3, A string fret 2. The and of 3, D string fret 4. The a of beat 3, G string fret 4. Beat 4, B string fret 2. The e of beat 4, B string fret 3, hammer on. A thirty-second before the and of beat 4, B string fret 2, pull off. The and of 4, G string fret 4. The a of beat 4, D string fret 4.</span></button><button type="button" class="bar" data-bar="16" aria-pressed="false" aria-label="Loop bar 17" aria-describedby="bar-words-16"><svg width="100%" height="155" data-width="380" aria-hidden="true" focusable="false"><line class="guide" x1="7.895%" y1="33" x2="7.895%" y2="120"/><line class="guide" x1="30.329%" y1="33" x2="30.329%" y2="120"/><line class="guide" x1="52.763%" y1="33" x2="52.763%" y2="120"/><line class="guide" x1="75.197%" y1="33" x2="75.197%" y2="120"/><line class="sl" x1="15" y1="40" x2="100%" y2="40"/><text class="slab" x="2" y="43">e</text><line class="sl" x1="15" y1="53" x2="100%" y2="53"/><text class="slab" x="2" y="56">B</text><line class="sl" x1="15" y1="66" x2="100%" y2="66"/><text class="slab" x="2" y="69">G</text><line class="sl" x1="15" y1="79" x2="100%" y2="79"/><text class="slab" x="2" y="82">D</text><line class="sl" x1="15" y1="92" x2="100%" y2="92"/><text class="slab" x="2" y="95">A</text><line class="sl" x1="15" y1="105" x2="100%" y2="105"/><text class="slab" x="2" y="108">E</text><text class="bn" x="99%" y="15" text-anchor="end">17</text><text class="ch" x="2" y="15">D</text><text class="ch" x="52.763%" y="15">Em</text><line class="cursor" x1="7.895%" y1="33" x2="7.895%" y2="111"/><g class="step" data-step="0"><rect class="rhythm-block" x="7.895%" y="141" width="10.426%" height="7" rx="2"/><text class="fr" x="7.895%" y="83">0</text></g><g class="step" data-step="1"><rect class="rhythm-block" x="19.111%" y="141" width="4.821%" height="7" rx="2"/><text class="fr" x="19.111%" y="70">2</text></g><g class="step" data-step="2"><rect class="rhythm-block" x="24.721%" y="141" width="4.818%" height="7" rx="2"/><text class="fr" x="24.721%" y="57">3</text></g><g class="step" data-step="3"><rect class="rhythm-block" x="30.329%" y="141" width="10.429%" height="7" rx="2"/><text class="fr" x="30.329%" y="44">2</text></g><g class="step" data-step="4"><rect class="rhythm-block" x="41.547%" y="141" width="10.426%" height="7" rx="2"/><text class="fr" x="41.547%" y="44">5</text></g><g class="step" data-step="5"><rect class="rhythm-block" x="52.763%" y="141" width="16.037%" height="7" rx="2"/><text class="fr" x="52.763%" y="96">7</text><text class="fr" x="52.763%" y="57">8</text><text class="fr" x="52.763%" y="44">7</text></g><g class="step" data-step="6"><rect class="rhythm-block" x="69.589%" y="141" width="4.818%" height="7" rx="2"/><text class="fr" x="69.589%" y="57">8</text></g><g class="step" data-step="7"><rect class="rhythm-block" x="75.197%" y="141" width="10.429%" height="7" rx="2"/><text class="fr" x="75.197%" y="57">7</text><svg x="69.853%" y="35" width="5.082%" height="11" viewBox="0 0 100 11" preserveAspectRatio="none"><path class="slur" vector-effect="non-scaling-stroke" d="M0 10 Q50 1 100 10"/></svg><text class="tech" x="72.393%" y="39">P</text></g><g class="step" data-step="8"><rect class="rhythm-block" x="86.416%" y="141" width="10.426%" height="7" rx="2"/><text class="fr" x="86.416%" y="70">9</text></g><text class="cnt hit" x="7.895%" y="133">1</text><text class="cnt" x="13.503%" y="133">e</text><text class="cnt hit" x="19.111%" y="133">&amp;</text><text class="cnt hit" x="24.721%" y="133">a</text><text class="cnt hit" x="30.329%" y="133">2</text><text class="cnt" x="35.938%" y="133">e</text><text class="cnt hit" x="41.547%" y="133">&amp;</text><text class="cnt" x="47.155%" y="133">a</text><text class="cnt hit" x="52.763%" y="133">3</text><text class="cnt" x="58.372%" y="133">e</text><text class="cnt" x="63.981%" y="133">&amp;</text><text class="cnt hit" x="69.589%" y="133">a</text><text class="cnt hit" x="75.197%" y="133">4</text><text class="cnt" x="80.807%" y="133">e</text><text class="cnt hit" x="86.416%" y="133">&amp;</text><text class="cnt" x="92.024%" y="133">a</text></svg><span class="sr" id="bar-words-16">Bar 17. D. Em on beat 3. Beat 1, D string open. The and of 1, G string fret 2. The a of beat 1, B string fret 3. Beat 2, high E string fret 2. The and of 2, high E string fret 5. Beat 3, A string fret 7 with B string fret 8 with high E string fret 7. The a of beat 3, B string fret 8. Beat 4, B string fret 7, pull off. The and of 4, G string fret 9.</span></button><button type="button" class="bar" data-bar="17" aria-pressed="false" aria-label="Loop bar 18" aria-describedby="bar-words-17"><svg width="100%" height="155" data-width="380" aria-hidden="true" focusable="false"><line class="guide" x1="7.895%" y1="33" x2="7.895%" y2="120"/><line class="guide" x1="30.329%" y1="33" x2="30.329%" y2="120"/><line class="guide" x1="52.763%" y1="33" x2="52.763%" y2="120"/><line class="guide" x1="75.197%" y1="33" x2="75.197%" y2="120"/><line class="sl" x1="15" y1="40" x2="100%" y2="40"/><text class="slab" x="2" y="43">e</text><line class="sl" x1="15" y1="53" x2="100%" y2="53"/><text class="slab" x="2" y="56">B</text><line class="sl" x1="15" y1="66" x2="100%" y2="66"/><text class="slab" x="2" y="69">G</text><line class="sl" x1="15" y1="79" x2="100%" y2="79"/><text class="slab" x="2" y="82">D</text><line class="sl" x1="15" y1="92" x2="100%" y2="92"/><text class="slab" x="2" y="95">A</text><line class="sl" x1="15" y1="105" x2="100%" y2="105"/><text class="slab" x="2" y="108">E</text><text class="bn" x="99%" y="15" text-anchor="end">18</text><text class="ch" x="2" y="15">G</text><text class="ch" x="52.763%" y="15">D</text><line class="cursor" x1="7.895%" y1="33" x2="7.895%" y2="111"/><g class="step" data-step="0"><rect class="rhythm-block" x="7.895%" y="141" width="10.426%" height="7" rx="2"/><text class="fr" x="7.895%" y="109">3</text></g><g class="step" data-step="1"><rect class="rhythm-block" x="19.111%" y="141" width="4.821%" height="7" rx="2"/><text class="fr" x="19.111%" y="83">0</text></g><g class="step" data-step="2"><rect class="rhythm-block" x="24.721%" y="141" width="4.818%" height="7" rx="2"/><text class="fr" x="24.721%" y="70">0</text></g><g class="step" data-step="3"><rect class="rhythm-block" x="30.329%" y="141" width="10.429%" height="7" rx="2"/><text class="fr" x="30.329%" y="57">3</text></g><g class="step" data-step="4"><rect class="rhythm-block" x="41.547%" y="141" width="10.426%" height="7" rx="2"/><text class="fr" x="41.547%" y="57">3</text></g><g class="step" data-step="5"><rect class="rhythm-block" x="52.763%" y="141" width="10.426%" height="7" rx="2"/><text class="fr" x="52.763%" y="83">0</text><text class="fr" x="52.763%" y="70">2</text><text class="fr" x="52.763%" y="57">3</text><text class="fr" x="52.763%" y="44">2</text><svg x="52.763%" y="116" overflow="visible" width="1" height="1"><path class="pick" d="M-3 3v-6h6v6"/></svg></g><g class="step" data-step="6"><rect class="rhythm-block" x="63.979%" y="141" width="4.821%" height="7" rx="2"/><text class="fr" x="63.979%" y="83">0</text><text class="fr" x="63.979%" y="70">2</text><text class="fr" x="63.979%" y="57">3</text><text class="fr" x="63.979%" y="44">2</text><svg x="63.979%" y="116" overflow="visible" width="1" height="1"><path class="pick" d="M-3 3v-6h6v6"/></svg></g><g class="step" data-step="7"><rect class="rhythm-block" x="69.589%" y="141" width="4.818%" height="7" rx="2"/><text class="fr" x="69.589%" y="70">2</text><text class="fr" x="69.589%" y="57">3</text><text class="fr" x="69.589%" y="44">3</text><svg x="69.589%" y="116" overflow="visible" width="1" height="1"><path class="pick" d="M-3 -3l3 6 3-6"/></svg></g><g class="step" data-step="8"><rect class="rhythm-block" x="75.197%" y="141" width="4.818%" height="7" rx="2"/><text class="fr" x="75.197%" y="70">2</text><text class="fr" x="75.197%" y="57">3</text><text class="fr" x="75.197%" y="44">3</text><svg x="75.197%" y="116" overflow="visible" width="1" height="1"><path class="pick" d="M-3 -3l3 6 3-6"/></svg></g><g class="step" data-step="9"><rect class="rhythm-block" x="80.805%" y="141" width="16.037%" height="7" rx="2"/><text class="fr" x="80.805%" y="83">0</text><text class="fr" x="80.805%" y="70">2</text><text class="fr" x="80.805%" y="57">3</text><text class="fr" x="80.805%" y="44">2</text><svg x="80.805%" y="116" overflow="visible" width="1" height="1"><path class="pick" d="M-3 3v-6h6v6"/></svg></g><text class="cnt hit" x="7.895%" y="133">1</text><text class="cnt" x="13.503%" y="133">e</text><text class="cnt hit" x="19.111%" y="133">&amp;</text><text class="cnt hit" x="24.721%" y="133">a</text><text class="cnt hit" x="30.329%" y="133">2</text><text class="cnt" x="35.938%" y="133">e</text><text class="cnt hit" x="41.547%" y="133">&amp;</text><text class="cnt" x="47.155%" y="133">a</text><text class="cnt hit" x="52.763%" y="133">3</text><text class="cnt" x="58.371%" y="133">e</text><text class="cnt hit" x="63.979%" y="133">&amp;</text><text class="cnt hit" x="69.589%" y="133">a</text><text class="cnt hit" x="75.197%" y="133">4</text><text class="cnt hit" x="80.805%" y="133">e</text><text class="cnt" x="86.414%" y="133">&amp;</text><text class="cnt" x="92.023%" y="133">a</text></svg><span class="sr" id="bar-words-17">Bar 18. G. D on beat 3. Beat 1, low E string fret 3. The and of 1, D string open. The a of beat 1, G string open. Beat 2, B string fret 3. The and of 2, B string fret 3. Beat 3, D string open with G string fret 2 with B string fret 3 with high E string fret 2, downstroke. The and of 3, D string open with G string fret 2 with B string fret 3 with high E string fret 2, downstroke. The a of beat 3, G string fret 2 with B string fret 3 with high E string fret 3, upstroke. Beat 4, G string fret 2 with B string fret 3 with high E string fret 3, upstroke. The e of beat 4, D string open with G string fret 2 with B string fret 3 with high E string fret 2, downstroke.</span></button></div>
+  <p class="note">Move the Bm shape up to fret 7 for <a href="../#chord-em">Em</a>. Finish on D, adding your pinky at fret 3 on high e for Dsus4 and lifting it for the last downstroke.</p>
+  <div class="linkrow"><a href="https://youtu.be/o3AstcWl7E8?t=1195" data-t="1195" data-part="Light strums">Light strums · 19:55</a><a href="https://youtu.be/o3AstcWl7E8?t=1235" data-t="1235" data-part="F♯7 variation">F♯7 variation · 20:35</a><a href="https://youtu.be/o3AstcWl7E8?t=1285" data-t="1285" data-part="D ending">D ending · 21:25</a></div>
+</section>
+</div>
+<footer class="source">
+  <p>Pluck stacked notes together. A square mark below the strings means a downstroke, a V means an upstroke. Roll the marked pinches in bars 6 and 8. Parentheses carry notes over from the previous bar.</p>
+  <p>Music by Elton John · Words by Bernie Taupin · Fingerstyle arrangement by Chris Murrin of <a href="https://youtu.be/o3AstcWl7E8?t=8" data-t="8" data-part="Six String Fingerpicking">Six String Fingerpicking · 0:08</a>.</p>
+  <p>Bars 1–8 follow the printed tab. Bars 9–18 follow the lesson with timing and fills adapted for practice. Open the tempo settings to switch between capo 2 for the lesson and capo 1 for the recording.</p>
+</footer>
+</main>
+<script id="score-data" type="application/json">{"beat":24,"bars":[[{"at":0,"dur":12,"x":30,"endX":72.62,"notes":[[4,52]],"cut":true},{"at":12,"dur":6,"x":72.62,"endX":93.94,"notes":[[3,59]]},{"at":18,"dur":6,"x":93.94,"endX":115.25,"notes":[[2,64]]},{"at":24,"dur":6,"x":115.25,"endX":136.56,"notes":[[4,52]]},{"at":30,"dur":6,"x":136.56,"endX":157.88,"notes":[[1,68]]},{"at":36,"dur":12,"x":157.88,"endX":200.5,"notes":[[2,64]]},{"at":48,"dur":12,"x":200.5,"endX":243.12,"notes":[[4,52],[1,69]],"release":[1,2,3,4,5,6]},{"at":60,"dur":6,"x":243.12,"endX":264.44,"notes":[[2,64]]},{"at":66,"dur":6,"x":264.44,"endX":285.75,"notes":[[3,61]]},{"at":72,"dur":6,"x":285.75,"endX":307.06,"notes":[[4,52]]},{"at":78,"dur":6,"x":307.06,"endX":328.38,"notes":[[1,69]]},{"at":84,"dur":12,"x":328.38,"endX":371.0,"notes":[[2,64]]}],[{"at":0,"dur":6,"x":30,"endX":51.31,"notes":[[4,52],[3,61]],"cut":true},{"at":6,"dur":6,"x":51.31,"endX":72.62,"notes":[[3,63]],"tech":"slide","slideOffset":-2},{"at":12,"dur":6,"x":72.62,"endX":93.94,"notes":[[3,59]]},{"at":18,"dur":6,"x":93.94,"endX":115.25,"notes":[[2,66]]},{"at":24,"dur":6,"x":115.25,"endX":136.56,"notes":[[4,52]]},{"at":30,"dur":6,"x":136.56,"endX":157.88,"notes":[[3,63]]},{"at":36,"dur":12,"x":157.88,"endX":200.5,"notes":[[3,59]]},{"at":48,"dur":6,"x":200.5,"endX":221.81,"notes":[[4,52],[1,69]],"release":[1,2,3,4,5,6]},{"at":54,"dur":6,"x":221.81,"endX":243.12,"notes":[[2,64]]},{"at":60,"dur":6,"x":243.12,"endX":264.44,"notes":[[3,61]]},{"at":66,"dur":6,"x":264.44,"endX":285.75,"notes":[[1,73]]},{"at":72,"dur":6,"x":285.75,"endX":307.06,"notes":[[4,52]]},{"at":78,"dur":6,"x":307.06,"endX":328.38,"notes":[[1,69]]},{"at":84,"dur":12,"x":328.38,"endX":371.0,"notes":[[2,64]]}],[{"at":0,"dur":6,"x":30,"endX":51.31,"notes":[[4,52]],"cut":true},{"at":6,"dur":6,"x":51.31,"endX":72.62,"notes":[[3,59]]},{"at":12,"dur":6,"x":72.62,"endX":93.94,"notes":[[2,64],[1,68]]},{"at":18,"dur":6,"x":93.94,"endX":115.25,"notes":[[2,64],[1,66]]},{"at":24,"dur":6,"x":115.25,"endX":136.56,"notes":[[2,64],[1,68]]},{"at":30,"dur":6,"x":136.56,"endX":157.88,"notes":[[1,66]],"tech":"pull"},{"at":36,"dur":12,"x":157.88,"endX":200.5,"notes":[[2,64],[1,68]]},{"at":48,"dur":6,"x":200.5,"endX":221.81,"notes":[[6,45],[2,64],[1,68]],"release":[1,2,3,4,5,6]},{"at":54,"dur":12,"x":221.81,"endX":264.44,"notes":[[2,64],[1,68]]},{"at":66,"dur":12,"x":264.44,"endX":307.06,"notes":[[2,64],[1,68]]},{"at":78,"dur":6,"x":307.06,"endX":328.38,"notes":[[1,66]],"tech":"pull"},{"at":84,"dur":12,"x":328.38,"endX":371.0,"notes":[[2,64]]}],[{"at":0,"dur":12,"x":30,"endX":70.41,"notes":[[5,51]],"cut":true},{"at":12,"dur":6,"x":70.41,"endX":90.62,"notes":[[4,54]]},{"at":18,"dur":6,"x":90.62,"endX":110.82,"notes":[[3,59]]},{"at":24,"dur":6,"x":110.82,"endX":131.03,"notes":[[1,66]]},{"at":30,"dur":6,"x":131.03,"endX":151.23,"notes":[[1,71]],"tech":"hammer"},{"at":36,"dur":12,"x":151.23,"endX":191.64,"notes":[[1,66]],"tech":"pull"},{"at":48,"dur":18,"x":191.64,"endX":252.26,"notes":[[6,44],[2,63],[1,68]],"release":[1,2,3,4,5,6]},{"at":66,"dur":3,"x":252.26,"endX":271.22,"notes":[[1,69]],"tech":"hammer"},{"at":69,"dur":3,"x":271.22,"endX":290.18,"notes":[[1,68]],"tech":"pull"},{"at":72,"dur":12,"x":290.18,"endX":330.59,"notes":[[2,66]]},{"at":84,"dur":12,"x":330.59,"endX":371.0,"notes":[[2,63]]}],[{"at":0,"dur":12,"x":30,"endX":72.62,"notes":[[5,49],[2,64]],"cut":true},{"at":12,"dur":6,"x":72.62,"endX":93.94,"notes":[[4,56]]},{"at":18,"dur":6,"x":93.94,"endX":115.25,"notes":[[3,61]]},{"at":24,"dur":6,"x":115.25,"endX":136.56,"notes":[[2,64]]},{"at":30,"dur":6,"x":136.56,"endX":157.88,"notes":[[2,64]]},{"at":36,"dur":6,"x":157.88,"endX":179.19,"notes":[[2,63]],"tech":"pull"},{"at":42,"dur":6,"x":179.19,"endX":200.5,"notes":[[2,64]]},{"at":48,"dur":12,"x":200.5,"endX":243.12,"notes":[[5,47]],"release":[1,3,4,5,6]},{"at":60,"dur":6,"x":243.12,"endX":264.44,"notes":[[4,56]]},{"at":66,"dur":12,"x":264.44,"endX":307.06,"notes":[[3,61],[2,64]]},{"at":78,"dur":18,"x":307.06,"endX":371.0,"notes":[[3,61],[2,64]]}],[{"at":0,"dur":12,"x":30,"endX":72.62,"notes":[[6,46]],"cut":true},{"at":12,"dur":6,"x":72.62,"endX":93.94,"notes":[[3,61],[2,64]],"strum":"down","velocity":0.7},{"at":18,"dur":12,"x":93.94,"endX":136.56,"notes":[[1,68]]},{"at":30,"dur":12,"x":136.56,"endX":179.19,"notes":[[2,64]]},{"at":42,"dur":6,"x":179.19,"endX":200.5,"notes":[[2,61],[1,66]]},{"at":48,"dur":12,"x":200.5,"endX":243.12,"notes":[[6,45]],"release":[3,4,5,6]},{"at":60,"dur":6,"x":243.12,"endX":264.44,"notes":[[2,64]]},{"at":66,"dur":6,"x":264.44,"endX":285.75,"notes":[[3,59]]},{"at":72,"dur":6,"x":285.75,"endX":307.06,"notes":[[3,61]],"tech":"hammer"},{"at":78,"dur":6,"x":307.06,"endX":328.38,"notes":[[2,64]]},{"at":84,"dur":12,"x":328.38,"endX":371.0,"notes":[[2,64]]}],[{"at":0,"dur":12,"x":30,"endX":72.62,"notes":[[4,52]],"cut":true},{"at":12,"dur":6,"x":72.62,"endX":93.94,"notes":[[3,59]]},{"at":18,"dur":12,"x":93.94,"endX":136.56,"notes":[[2,64]]},{"at":30,"dur":6,"x":136.56,"endX":157.88,"notes":[[2,64]]},{"at":36,"dur":12,"x":157.88,"endX":200.5,"notes":[[2,64]]},{"at":48,"dur":6,"x":200.5,"endX":221.81,"notes":[[5,47],[2,63],[1,66]],"release":[1,2,3,4,5,6]},{"at":54,"dur":12,"x":221.81,"endX":264.44,"notes":[[1,66]]},{"at":66,"dur":12,"x":264.44,"endX":307.06,"notes":[[2,64]]},{"at":78,"dur":18,"x":307.06,"endX":371.0,"notes":[[1,66]]}],[{"at":0,"dur":18,"x":30,"endX":90.62,"notes":[[6,44]],"cut":true},{"at":18,"dur":6,"x":90.62,"endX":110.82,"notes":[[3,60],[2,63],[1,68]],"strum":"down","velocity":0.7},{"at":24,"dur":6,"x":110.82,"endX":131.03,"notes":[[1,71]]},{"at":30,"dur":12,"x":131.03,"endX":171.44,"notes":[[1,73]],"tech":"slide","slideOffset":-2},{"at":42,"dur":6,"x":171.44,"endX":191.64,"notes":[[3,61],[2,64]],"cut":true},{"at":48,"dur":12,"x":191.64,"endX":232.05,"notes":[[5,49]],"release":[1,4,5,6]},{"at":60,"dur":6,"x":232.05,"endX":252.26,"notes":[[4,56]]},{"at":66,"dur":6,"x":252.26,"endX":272.46,"notes":[[3,61]]},{"at":72,"dur":6,"x":272.46,"endX":292.67,"notes":[[2,63]]},{"at":78,"dur":3,"x":292.67,"endX":311.63,"notes":[[2,64]],"tech":"hammer"},{"at":81,"dur":3,"x":311.63,"endX":330.59,"notes":[[2,63]],"tech":"pull"},{"at":84,"dur":6,"x":330.59,"endX":350.79,"notes":[[3,61]]},{"at":90,"dur":6,"x":350.79,"endX":371.0,"notes":[[4,56]]}],[{"at":0,"dur":12,"x":30,"endX":72.62,"notes":[[4,52]],"cut":true},{"at":12,"dur":6,"x":72.62,"endX":93.94,"notes":[[3,59]]},{"at":18,"dur":6,"x":93.94,"endX":115.25,"notes":[[2,64]]},{"at":24,"dur":12,"x":115.25,"endX":157.88,"notes":[[1,68]]},{"at":36,"dur":12,"x":157.88,"endX":200.5,"notes":[[1,71]]},{"at":48,"dur":18,"x":200.5,"endX":264.44,"notes":[[5,54],[2,69],[1,73]],"release":[1,2,3,4,5,6]},{"at":66,"dur":6,"x":264.44,"endX":285.75,"notes":[[2,69]]},{"at":72,"dur":12,"x":285.75,"endX":328.38,"notes":[[2,68]],"tech":"pull"},{"at":84,"dur":12,"x":328.38,"endX":371.0,"notes":[[3,66]]}],[{"at":0,"dur":12,"x":30,"endX":72.62,"notes":[[6,45]],"cut":true},{"at":12,"dur":6,"x":72.62,"endX":93.94,"notes":[[4,52]]},{"at":18,"dur":6,"x":93.94,"endX":115.25,"notes":[[3,57]]},{"at":24,"dur":12,"x":115.25,"endX":157.88,"notes":[[2,64]]},{"at":36,"dur":12,"x":157.88,"endX":200.5,"notes":[[2,64]]},{"at":48,"dur":6,"x":200.5,"endX":221.81,"notes":[[5,47],[2,63],[1,66]],"release":[1,2,3,4,5,6]},{"at":54,"dur":6,"x":221.81,"endX":243.12,"notes":[[4,54]]},{"at":60,"dur":6,"x":243.12,"endX":264.44,"notes":[[2,64]]},{"at":66,"dur":6,"x":264.44,"endX":285.75,"notes":[[2,63]],"tech":"pull"},{"at":72,"dur":6,"x":285.75,"endX":307.06,"notes":[[3,61]]},{"at":78,"dur":6,"x":307.06,"endX":328.38,"notes":[[3,59]],"tech":"pull"},{"at":84,"dur":6,"x":328.38,"endX":349.69,"notes":[[1,66],[2,63],[3,59]],"strum":"up","velocity":0.7},{"at":90,"dur":6,"x":349.69,"endX":371.0,"notes":[[4,54],[3,59],[2,63],[1,66]],"strum":"down","velocity":0.7}],[{"at":0,"dur":12,"x":30,"endX":72.62,"notes":[[4,52],[2,64],[1,68]],"cut":true},{"at":12,"dur":12,"x":72.62,"endX":115.25,"notes":[[2,64],[1,68]]},{"at":24,"dur":6,"x":115.25,"endX":136.56,"notes":[[2,64],[1,68]]},{"at":30,"dur":6,"x":136.56,"endX":157.88,"notes":[[1,66]],"tech":"pull"},{"at":36,"dur":12,"x":157.88,"endX":200.5,"notes":[[2,64],[1,68]]},{"at":48,"dur":6,"x":200.5,"endX":221.81,"notes":[[6,45]],"release":[1,2,3,4,5,6]},{"at":54,"dur":12,"x":221.81,"endX":264.44,"notes":[[2,64],[1,68]]},{"at":66,"dur":12,"x":264.44,"endX":307.06,"notes":[[2,64],[1,68]]},{"at":78,"dur":6,"x":307.06,"endX":328.38,"notes":[[1,66]],"tech":"pull"},{"at":84,"dur":12,"x":328.38,"endX":371.0,"notes":[[2,64]]}],[{"at":0,"dur":12,"x":30,"endX":70.41,"notes":[[5,51]],"cut":true},{"at":12,"dur":6,"x":70.41,"endX":90.62,"notes":[[4,54]]},{"at":18,"dur":6,"x":90.62,"endX":110.82,"notes":[[3,59]]},{"at":24,"dur":6,"x":110.82,"endX":131.03,"notes":[[1,66]]},{"at":30,"dur":3,"x":131.03,"endX":149.99,"notes":[[1,71]],"tech":"hammer"},{"at":33,"dur":3,"x":149.99,"endX":168.95,"notes":[[1,66]],"tech":"pull"},{"at":36,"dur":12,"x":168.95,"endX":209.36,"notes":[[2,63],[1,68]]},{"at":48,"dur":12,"x":209.36,"endX":249.77,"notes":[[6,44]],"release":[3,4,5,6]},{"at":60,"dur":12,"x":249.77,"endX":290.18,"notes":[[2,63],[1,68]]},{"at":72,"dur":18,"x":290.18,"endX":350.79,"notes":[[1,66]]},{"at":90,"dur":6,"x":350.79,"endX":371.0,"notes":[[3,61],[2,64]],"cut":true}],[{"at":0,"dur":12,"x":30,"endX":72.62,"notes":[[5,49]],"ties":[[3,61],[2,64]]},{"at":12,"dur":6,"x":72.62,"endX":93.94,"notes":[[4,56]]},{"at":18,"dur":6,"x":93.94,"endX":115.25,"notes":[[5,49]]},{"at":24,"dur":6,"x":115.25,"endX":136.56,"notes":[[3,61],[2,64]]},{"at":30,"dur":6,"x":136.56,"endX":157.88,"notes":[[2,63]],"tech":"pull"},{"at":36,"dur":12,"x":157.88,"endX":200.5,"notes":[[2,64]]},{"at":48,"dur":12,"x":200.5,"endX":243.12,"notes":[[5,47]],"release":[1,3,4,5,6]},{"at":60,"dur":6,"x":243.12,"endX":264.44,"notes":[[4,56]]},{"at":66,"dur":12,"x":264.44,"endX":307.06,"notes":[[3,61],[2,64]]},{"at":78,"dur":18,"x":307.06,"endX":371.0,"notes":[[3,61],[2,64]]}],[{"at":0,"dur":12,"x":30,"endX":72.62,"notes":[[6,46]],"cut":true},{"at":12,"dur":6,"x":72.62,"endX":93.94,"notes":[[4,56]]},{"at":18,"dur":12,"x":93.94,"endX":136.56,"notes":[[3,61]]},{"at":30,"dur":6,"x":136.56,"endX":157.88,"notes":[[2,64]]},{"at":36,"dur":6,"x":157.88,"endX":179.19,"notes":[[1,68]]},{"at":42,"dur":6,"x":179.19,"endX":200.5,"notes":[[2,64]]},{"at":48,"dur":12,"x":200.5,"endX":243.12,"notes":[[6,45],[2,61],[1,66]],"release":[1,2,3,4,5,6]},{"at":60,"dur":6,"x":243.12,"endX":264.44,"notes":[[2,64]]},{"at":66,"dur":6,"x":264.44,"endX":285.75,"notes":[[3,59]]},{"at":72,"dur":6,"x":285.75,"endX":307.06,"notes":[[3,61]],"tech":"hammer"},{"at":78,"dur":6,"x":307.06,"endX":328.38,"notes":[[2,64]]},{"at":84,"dur":12,"x":328.38,"endX":371.0,"notes":[[2,64]]}],[{"at":0,"dur":12,"x":30,"endX":72.62,"notes":[[4,52]],"cut":true},{"at":12,"dur":6,"x":72.62,"endX":93.94,"notes":[[3,59]]},{"at":18,"dur":12,"x":93.94,"endX":136.56,"notes":[[2,64]]},{"at":30,"dur":6,"x":136.56,"endX":157.88,"notes":[[1,68],[2,64],[3,59]],"strum":"up","velocity":0.7},{"at":36,"dur":12,"x":157.88,"endX":200.5,"notes":[[4,52],[3,59],[2,64],[1,68]],"strum":"down","velocity":0.7},{"at":48,"dur":12,"x":200.5,"endX":243.12,"notes":[[5,47],[2,63],[1,66]],"release":[1,2,3,4,5,6]},{"at":60,"dur":6,"x":243.12,"endX":264.44,"notes":[[2,64]]},{"at":66,"dur":12,"x":264.44,"endX":307.06,"notes":[[5,47]]},{"at":78,"dur":6,"x":307.06,"endX":328.38,"notes":[[2,64]]},{"at":84,"dur":12,"x":328.38,"endX":371.0,"notes":[[1,66]]}],[{"at":0,"dur":6,"x":30,"endX":50.21,"notes":[[3,60],[2,63],[1,68]],"cut":true},{"at":6,"dur":6,"x":50.21,"endX":70.41,"notes":[[6,44]]},{"at":12,"dur":12,"x":70.41,"endX":110.82,"notes":[[2,63],[1,68]]},{"at":24,"dur":6,"x":110.82,"endX":131.03,"notes":[[1,71]]},{"at":30,"dur":12,"x":131.03,"endX":171.44,"notes":[[1,73]],"tech":"slide","slideOffset":-2},{"at":42,"dur":6,"x":171.44,"endX":191.64,"notes":[[3,61],[2,64]],"cut":true},{"at":48,"dur":12,"x":191.64,"endX":232.05,"notes":[[5,49]],"release":[1,4,5,6]},{"at":60,"dur":6,"x":232.05,"endX":252.26,"notes":[[4,56]]},{"at":66,"dur":6,"x":252.26,"endX":272.46,"notes":[[3,61]]},{"at":72,"dur":6,"x":272.46,"endX":292.67,"notes":[[2,63]]},{"at":78,"dur":3,"x":292.67,"endX":311.63,"notes":[[2,64]],"tech":"hammer"},{"at":81,"dur":3,"x":311.63,"endX":330.59,"notes":[[2,63]],"tech":"pull"},{"at":84,"dur":6,"x":330.59,"endX":350.79,"notes":[[3,61]]},{"at":90,"dur":6,"x":350.79,"endX":371.0,"notes":[[4,56]]}],[{"at":0,"dur":12,"x":30,"endX":72.62,"notes":[[4,52]],"cut":true},{"at":12,"dur":6,"x":72.62,"endX":93.94,"notes":[[3,59]]},{"at":18,"dur":6,"x":93.94,"endX":115.25,"notes":[[2,64]]},{"at":24,"dur":12,"x":115.25,"endX":157.88,"notes":[[1,68]]},{"at":36,"dur":12,"x":157.88,"endX":200.5,"notes":[[1,71]]},{"at":48,"dur":18,"x":200.5,"endX":264.44,"notes":[[5,54],[2,69],[1,73]],"release":[1,2,3,4,5,6]},{"at":66,"dur":6,"x":264.44,"endX":285.75,"notes":[[2,69]]},{"at":72,"dur":12,"x":285.75,"endX":328.38,"notes":[[2,68]],"tech":"pull"},{"at":84,"dur":12,"x":328.38,"endX":371.0,"notes":[[3,66]]}],[{"at":0,"dur":12,"x":30,"endX":72.62,"notes":[[6,45]],"cut":true},{"at":12,"dur":6,"x":72.62,"endX":93.94,"notes":[[4,52]]},{"at":18,"dur":6,"x":93.94,"endX":115.25,"notes":[[3,57]]},{"at":24,"dur":12,"x":115.25,"endX":157.88,"notes":[[2,64]]},{"at":36,"dur":12,"x":157.88,"endX":200.5,"notes":[[2,64]]},{"at":48,"dur":12,"x":200.5,"endX":243.12,"notes":[[4,52],[3,59],[2,64],[1,68]],"strum":"down","release":[1,2,3,4,5,6],"velocity":0.7},{"at":60,"dur":6,"x":243.12,"endX":264.44,"notes":[[4,52],[3,59],[2,64],[1,68]],"strum":"down","velocity":0.7},{"at":66,"dur":6,"x":264.44,"endX":285.75,"notes":[[1,69],[2,64],[3,59]],"strum":"up","velocity":0.7},{"at":72,"dur":6,"x":285.75,"endX":307.06,"notes":[[1,69],[2,64],[3,59]],"strum":"up","velocity":0.7},{"at":78,"dur":18,"x":307.06,"endX":371.0,"notes":[[4,52],[3,59],[2,64],[1,68]],"strum":"down","velocity":0.7}]],"ringBars":18,"sustainBeats":3,"allLabel":"Intro + verse"}</script>
+<script>// Inlined by build.py so the practice sheet also plays directly from disk.
+(() => {
+  'use strict';
+  const score = JSON.parse(document.getElementById('score-data').textContent);
+  const unit = score.unit || 'Bar';
+  const pattern = score.patterns && document.getElementById('pattern');
+  const bars = Array.from(document.querySelectorAll('.bar'));
+  const groups = bars.map(bar => bar.querySelectorAll('.step'));
+  const words = score.hasLyrics ? bars.map(bar => Array.from(bar.querySelectorAll('[data-vocal-at]'))) : null;
+  const cursors = bars.map(bar => bar.querySelector('.cursor'));
+  const widths = cursors.map(cursor => Number(cursor.ownerSVGElement.dataset.width));
+  const go = document.getElementById('go');
+  const goText = document.getElementById('go-text');
+  const tempo = document.getElementById('tempo');
+  const tuning = document.getElementById('tuning');
+  const tempoOut = document.getElementById('tempo-out');
+  const clickBox = document.getElementById('click');
+  const loop = document.getElementById('loop');
+  const position = document.getElementById('position');
+  const controls = document.querySelector('.controls');
+  const restart = document.getElementById('restart');
+  const countIn = document.getElementById('count-in');
+  const selectBars = document.getElementById('select-bars');
+  const selectionStatus = document.getElementById('selection-status');
+  const settingsToggle = document.getElementById('settings-toggle');
+  const clearLoop = document.getElementById('clear-loop');
+  const rangeNameLabel = document.getElementById('range-name');
+  const menus = Array.from(controls.querySelectorAll('details'));
+  const practice = controls.closest('.practice');
+  const settingsPath = score.settingsPath ? new URL(score.settingsPath, location.href).pathname : location.pathname;
+  const storageKey = 'setlist.practice.v1:' + settingsPath.replace(/index\.html$/, '');
+  const Audio = window.AudioContext || window.webkitAudioContext;
+
+  const buffers = new Map();
+  const ringing = new Map();
+  let ctx, master, run, timer, frame, muteBuffer, playRequest;
+  let selecting = false, endpoint = null, anchor = 0;
+  let first = 0, last = bars.length - 1;
+  let queue = [], activeBar = -1, activeStep = null, activeWord = null;
+
+  // Steel-string voice from Woodshed's js/audio.js (b7265be).
+  function fundamentalDecay(midi) {
+    if (midi <= 50) return 2.6;
+    if (midi <= 57) return 2.6 + ((midi - 50) / 7) * 8.4;
+    return 11 + (midi - 57) * 0.15;
+  }
+
+  function stringBuffer(midi) {
+    if (buffers.has(midi)) return buffers.get(midi);
+    const sr = ctx.sampleRate, f0 = 440 * 2 ** ((midi - 69) / 12);
+    // Include any sustain across barlines, even at the slowest slider setting.
+    const seconds = (score.sustainBeats ?? 4) * 60 / Number(tempo.min) + 0.2;
+    const sound = ctx.createBuffer(1, Math.ceil(sr * seconds), sr);
+    const samples = sound.getChannelData(0);
+    const pickPosition = 0.19 + 0.035 * Math.sin(midi * 1.9);
+    const baseDecay = fundamentalDecay(midi);
+    const top = Math.min(5200, sr * 0.45);
+    const tilt = 1.55 - 0.45 * Math.min(1, Math.max(0, (midi - 50) / 14));
+    for (let k = 1; k * f0 < top; k++) {
+      const hz = k * f0 * Math.sqrt(1 + 0.00005 * k * k);
+      const body = hz * hz / (hz * hz + 115 * 115) / Math.sqrt(1 + (hz / 4200) ** 4);
+      const amp = Math.max(Math.abs(Math.sin(k * Math.PI * pickPosition)), 0.14) / k ** tilt * body;
+      const decay = baseDecay + 24 * (hz - f0) / 1000;
+      // The lower partials have a strong attack and a quieter, lingering component.
+      const parts = k <= 12 ? [[0.72, 1, -0.00014], [0.28, 0.5, 0.00036]] : [[1, 1, 0]];
+      for (const [share, speed, detune] of parts) {
+        const r = 10 ** (-(decay * speed) / 20 / sr);
+        const w = 2 * Math.PI * hz * (1 + detune) / sr;
+        const length = Math.min(samples.length, Math.ceil(60 / (decay * speed) * sr));
+        const c1 = 2 * r * Math.cos(w), c2 = r * r;
+        let last = 0, previous = -amp * share * Math.sin(w) / r;
+        for (let i = 0; i < length; i++) {
+          const sample = c1 * last - c2 * previous;
+          samples[i] += sample;
+          previous = last;
+          last = sample;
+        }
+      }
+    }
+
+    // A repeatable, twelve-millisecond pick transient.
+    let seed = midi * 9301 + 49297, noise = 0, peak = 0;
+    for (let i = 0; i < samples.length; i++) peak = Math.max(peak, Math.abs(samples[i]));
+    const attack = Math.floor(sr * 0.012);
+    for (let i = 0; i < attack; i++) {
+      seed = (seed * 1103515245 + 12345) & 0x7fffffff;
+      noise += 0.35 * (seed / 0x3fffffff - 1 - noise);
+      samples[i] += noise * peak * 0.22 * (1 - i / attack) ** 2;
+    }
+    const windowLength = Math.floor(sr * 0.3);
+    let energy = 0;
+    for (let i = 0; i < windowLength; i++) energy += samples[i] ** 2;
+    const level = 0.16 / Math.sqrt(energy / windowLength);
+    const fade = Math.floor(sr * 0.2);
+    for (let i = 0; i < samples.length; i++) {
+      samples[i] *= level * Math.min(1, (samples.length - i) / fade);
+    }
+    buffers.set(midi, sound);
+    return sound;
+  }
+
+  function damp(time, strings = ringing.keys()) {
+    for (const string of strings) {
+      const voice = ringing.get(string);
+      if (!voice) continue;
+      voice.gain.gain.setTargetAtTime(0, time, 0.004);
+      voice.source.stop(time + 0.025);
+      ringing.delete(string);
+    }
+  }
+
+  function pluck(string, midi, event, time, duration) {
+    const source = ctx.createBufferSource();
+    const gain = ctx.createGain();
+    const filter = ctx.createBiquadFilter();
+    const soft = ['hammer', 'pull', 'slide'].includes(event.tech);
+    const velocity = event.velocity ?? (event.ghosts?.includes(string) ? 0.35 : soft ? 0.55 : 0.85);
+    source.buffer = stringBuffer(midi + run.transpose);
+    filter.type = 'lowpass';
+    filter.frequency.value = 1800 + velocity * 5200;
+    gain.gain.value = velocity * 0.8 / (event.strum ? Math.sqrt(event.notes.length) : 1);
+    if (soft) {
+      gain.gain.setValueAtTime(0, time);
+      gain.gain.linearRampToValueAtTime(velocity * 0.8, time + 0.006);
+    }
+    source.connect(filter).connect(gain).connect(master);
+    let vibrato, depth;
+    if (event.tech === 'slide' || event.tech === 'slide in') {
+      // The approach mark before fret 10 gives direction only.
+      source.detune.setValueAtTime(100 * (event.slideOffset ?? -2), time);
+      source.detune.linearRampToValueAtTime(0, time + Math.min(0.10, duration * 0.45));
+    } else if (event.slideBy?.[string]) {
+      const end = time + duration;
+      source.detune.setValueAtTime(0, end - Math.min(0.12, duration / 2));
+      source.detune.linearRampToValueAtTime(100 * event.slideBy[string], end);
+    } else if (event.tech === 'bend') {
+      source.detune.setValueAtTime(0, time);
+      source.detune.linearRampToValueAtTime(100, time + duration * 0.85);
+    } else if (event.tech === 'vibrato') {
+      vibrato = ctx.createOscillator();
+      depth = ctx.createGain();
+      vibrato.frequency.value = 5.5;
+      depth.gain.value = 16;
+      vibrato.connect(depth).connect(source.detune);
+      vibrato.start(time);
+    }
+    source.onended = () => {
+      if (vibrato) {
+        vibrato.stop();
+        vibrato.disconnect();
+        depth.disconnect();
+      }
+      source.disconnect();
+      filter.disconnect();
+      gain.disconnect();
+    };
+    source.start(time, soft ? 0.012 : 0);
+    ringing.set(string, { source, gain });
+  }
+
+  function tick(time, downbeat) {
+    const osc = ctx.createOscillator(), gain = ctx.createGain();
+    osc.frequency.value = downbeat ? 1568 : 1047;
+    gain.gain.setValueAtTime(0.0001, time);
+    gain.gain.exponentialRampToValueAtTime(downbeat ? 0.5 : 0.32, time + 0.002);
+    gain.gain.exponentialRampToValueAtTime(0.0001, time + 0.06);
+    osc.connect(gain).connect(master);
+    osc.start(time);
+    osc.stop(time + 0.08);
+  }
+
+  function mutedStroke(time) {
+    if (!muteBuffer) {
+      const rate = ctx.sampleRate;
+      muteBuffer = ctx.createBuffer(1, Math.ceil(rate * 0.065), rate);
+      const samples = muteBuffer.getChannelData(0);
+      let seed = 813, noise = 0;
+      for (let i = 0; i < samples.length; i++) {
+        seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+        noise += 0.48 * (2 * seed / 4294967296 - 1 - noise);
+        const t = i / rate;
+        samples[i] = (0.65 * noise + 0.2 * Math.sin(2 * Math.PI * 160 * t))
+          * Math.min(1, t / 0.001) * Math.exp(-100 * t);
+      }
+    }
+    const source = ctx.createBufferSource();
+    source.buffer = muteBuffer;
+    source.connect(master);
+    source.onended = () => source.disconnect();
+    source.start(time);
+  }
+
+  // Wake at every beat and every written onset. Rests advance the same clock
+  // as notes, including the full-bar rests and the two half rests in bar 59.
+  function pump() {
+    while (run && run.time < ctx.currentTime + 0.15) {
+      const tempoRatio = score.tempos ? score.tempos[run.bar] / Number(tempo.defaultValue) : 1;
+      const beatSeconds = 60 / (Number(tempo.value) * tempoRatio);
+      const time = run.time;
+      if (run.count < 4) {
+        tick(time, run.count === 0);
+        run.count++;
+        run.time += beatSeconds;
+        queue.push({ time, end: run.time, bar: -1, count: run.count });
+        continue;
+      }
+      const steps = score.bars[run.bar], event = steps[run.step];
+      const beatOffset = run.at % score.beat;
+      const ticks = Math.min(event.at + event.dur - run.at, score.beat - beatOffset);
+      if (run.at === event.at) {
+        const entering = run.step === 0 && run.entry;
+        const letRing = run.bar < score.ringBars && event.notes.length && !event.cut;
+        const release = event.release ?? (letRing ? event.notes.map(([string]) => string) : undefined);
+        damp(time, entering ? undefined : release);
+        if (event.tech === 'mute') mutedStroke(time);
+        const spread = event.strum ? 0.004 : 0;
+        // Supply a tied note when a practice loop starts in the middle of its sustain.
+        if (entering && run.index === 0 && event.ties) {
+          for (const [string, midi] of event.ties) pluck(string, midi, event, time, beatSeconds);
+        }
+        for (const [i, [string, midi]] of event.notes.entries()) {
+          pluck(string, midi, event, time + i * spread, event.dur * beatSeconds / score.beat);
+        }
+      }
+      // A chord guide can split a measure across several diagrams.
+      if (clickBox.checked && beatOffset === 0) tick(time, run.at === 0 && event.downbeat !== false);
+      const dx = (event.endX - event.x) / event.dur;
+      const x = event.x + (run.at - event.at) * dx;
+      run.time += ticks * beatSeconds / score.beat;
+      queue.push({ time, end: run.time, bar: run.bar, step: run.step, at: run.at, ticks, x, endX: x + dx * ticks });
+      run.at += ticks;
+      if (run.at === event.at + event.dur) run.step++;
+      if (run.step === steps.length) {
+        run.step = run.at = 0;
+        const previous = run.bar;
+        run.index = (run.index + 1) % run.order.length;
+        run.bar = run.order[run.index];
+        run.entry = run.index === 0 || run.bar !== previous + 1;
+      }
+    }
+  }
+
+  function reveal(element, force = false) {
+    const rect = element.getBoundingClientRect();
+    const top = controls.offsetHeight + 20;
+    if (force || rect.top < top || rect.bottom > window.innerHeight - 10) {
+      window.scrollBy(0, rect.top - top);
+    }
+  }
+
+  function draw() {
+    const now = ctx.currentTime;
+    while (queue.length && queue[0].end <= now) queue.shift();
+    const q = queue[0];
+    if (q && q.time <= now) {
+      if (q.bar < 0) {
+        position.textContent = 'Count-in · ' + q.count;
+      } else {
+        const bar = bars[q.bar], step = groups[q.bar][q.step];
+        if (activeBar !== q.bar) {
+          if (activeBar >= 0) bars[activeBar].classList.remove('now');
+          activeBar = q.bar;
+          bar.classList.add('now');
+          position.textContent = positionLabel(q.bar);
+          reveal(bar);
+        }
+        if (activeStep !== step) {
+          if (activeStep) activeStep.classList.remove('on');
+          activeStep = step;
+          step.classList.add('on');
+        }
+        const progress = (now - q.time) / (q.end - q.time);
+        const x = q.x + (q.endX - q.x) * progress;
+        if (words) {
+          const tick = q.at + q.ticks * progress;
+          const word = words[q.bar].find(el =>
+            +el.dataset.vocalAt <= tick && tick < +el.dataset.vocalEnd && !el.closest('[hidden]'));
+          if (word !== activeWord) {
+            activeWord?.classList.remove('singing');
+            word?.classList.add('singing');
+            activeWord = word;
+          }
+        }
+        const cursor = cursors[q.bar];
+        const percent = (100 * x / widths[q.bar]).toFixed(3) + '%';
+        cursor.setAttribute('x1', percent);
+        cursor.setAttribute('x2', percent);
+      }
+    }
+    if (playRequest) frame = requestAnimationFrame(draw);
+  }
+
+  function setAudioSessionType(type) {
+    try {
+      if (navigator.audioSession) navigator.audioSession.type = type;
+    } catch {
+      // Audio session hints are optional. Web Audio can still play without one.
+    }
+  }
+
+  function initialSession() {
+    const order = loop.selectedIndex === 0 && score.order
+      ? score.order : Array.from({ length: last - first + 1 }, (_, i) => first + i);
+    return { order, index: 0, bar: order[0], entry: true, step: 0, at: 0, time: 0,
+      count: countIn.checked ? 0 : 4, transpose: Number(tuning?.value || 0) };
+  }
+
+  function positionLabel(index) {
+    return unit + ' ' + String(index + 1).padStart(2, '0') + ' / ' + bars.length;
+  }
+
+  function showTransport() {
+    go.classList.toggle('playing', !!playRequest);
+    goText.textContent = !Audio ? 'Audio unavailable' : playRequest ? 'Pause' : run ? 'Resume' : 'Play';
+    if (!run) position.textContent = positionLabel(first);
+  }
+
+  async function play() {
+    if (!Audio || playRequest) return;
+    document.dispatchEvent(new Event('setlist:practice-play'));
+    if (!run) run = initialSession();
+    // A new click can pause, resume or replace a session while Web Audio wakes.
+    const request = playRequest = {};
+    showTransport();
+    try {
+      setAudioSessionType('playback');
+      if (!ctx) ctx = new Audio();
+      await ctx.resume();
+      if (playRequest !== request) return;
+      bars[first].classList.remove('at-start');
+      reveal(bars[activeBar >= 0 ? activeBar : first]);
+      if (!master) {
+        master = ctx.createGain();
+        master.gain.value = 0.5;
+        master.connect(ctx.destination);
+        const pitches = run.order.flatMap(i => score.bars[i].flatMap(event =>
+          event.notes.concat(event.ties || []).map(([, midi]) => midi + run.transpose)));
+        run.toWarm = [...new Set(pitches)].filter(midi => !buffers.has(midi));
+        run.time = ctx.currentTime + 0.07;
+      }
+      pump();
+      timer = setInterval(() => {
+        pump();
+        if (run.toWarm.length) stringBuffer(run.toWarm.shift());
+      }, 25);
+      draw();
+    } catch {
+      if (playRequest === request) {
+        reset();
+        goText.textContent = 'Retry audio';
+      }
+    }
+  }
+
+  function haltScheduler() {
+    playRequest = null;
+    clearInterval(timer);
+    cancelAnimationFrame(frame);
+  }
+
+  async function pause() {
+    if (!playRequest) return;
+    haltScheduler();
+    showTransport();
+    const session = run;
+    try {
+      // Suspend the audio clock itself. Queued notes, ringing strings, count-in
+      // clicks and the cursor all continue from the same instant on resume.
+      await ctx.suspend();
+      if (run === session && !playRequest) {
+        draw();
+        setAudioSessionType('auto');
+      }
+    } catch {
+      if (run === session && !playRequest) reset();
+    }
+  }
+
+  function reset() {
+    haltScheduler();
+    run = null;
+    if (master) {
+      const output = master;
+      output.gain.setTargetAtTime(0, ctx.currentTime, 0.006);
+      damp(ctx.currentTime);
+      if (ctx.state === 'running') setTimeout(() => output.disconnect(), 80);
+      else output.disconnect();
+      master = null;
+    }
+    queue = [];
+    if (activeBar >= 0) bars[activeBar].classList.remove('now');
+    if (activeStep) activeStep.classList.remove('on');
+    activeWord?.classList.remove('singing');
+    activeWord = null;
+    activeBar = -1;
+    activeStep = null;
+    showTransport();
+    setAudioSessionType('auto');
+  }
+
+  function rangeName(a, b) {
+    return unit + (a === b ? ' ' + (a + 1) : 's ' + (a + 1) + '–' + (b + 1));
+  }
+
+  function finishSelection() {
+    selecting = false;
+    if (endpoint !== null) bars[endpoint].classList.remove('anchor');
+    endpoint = null;
+    practice.classList.remove('picking');
+    selectBars.textContent = 'Mark phrase';
+    selectBars.setAttribute('aria-pressed', 'false');
+    selectionStatus.textContent = '';
+    clearLoop.hidden = loop.selectedIndex === 0;
+  }
+
+  function setRange(a, b, custom, jump) {
+    const wasPlaying = !!playRequest;
+    finishSelection();
+    first = a;
+    last = b;
+    anchor = a;
+    reset();
+    document.getElementById('custom-loop')?.remove();
+    if (custom) {
+      const option = new Option(rangeName(a, b), 'custom');
+      option.id = 'custom-loop';
+      loop.add(option);
+    }
+    loop.value = custom ? 'custom' : (a + 1) + '-' + (b + 1);
+    const subset = custom || a > 0 || b < bars.length - 1;
+    rangeNameLabel.textContent = subset ? rangeName(a, b) : (score.allLabel || 'Whole score');
+    clearLoop.hidden = !subset;
+    bars.forEach((bar, i) => {
+      const inside = a <= i && i <= b;
+      bar.classList.toggle('out', !inside);
+      bar.classList.toggle('at-start', i === a);
+      bar.setAttribute('aria-pressed', String(subset && inside));
+    });
+    const startX = (100 * score.bars[a][0].x / widths[a]).toFixed(3) + '%';
+    cursors[a].setAttribute('x1', startX);
+    cursors[a].setAttribute('x2', startX);
+    if (jump) reveal(document.getElementById('section-' + (a + 1)) || bars[a], true);
+    selectionStatus.textContent = 'Loop set to ' + rangeName(a, b).toLowerCase() + '.';
+    if (wasPlaying) play();
+  }
+
+  function remember() {
+    const settings = { first, last, custom: loop.value === 'custom', tempo: Number(tempo.value),
+      click: clickBox.checked, countIn: countIn.checked, tuning: tuning?.value, pattern: pattern?.value };
+    try { localStorage.setItem(storageKey, JSON.stringify(settings)); } catch {}
+  }
+
+  function updateTempo() {
+    const label = tempo.value + ' bpm';
+    tempoOut.textContent = label;
+    document.getElementById('tempo-summary').textContent = label;
+    settingsToggle.setAttribute('aria-label', 'Tempo and click settings, ' + label);
+  }
+
+  function applyPreset(jump) {
+    const [a, b] = loop.value.split('-').map(Number);
+    setRange(a - 1, b - 1, false, jump);
+  }
+
+  // Each pattern uses the same diagrams and beat counts, with its own
+  // attacks. Switch the audio and the highlighted strings together.
+  function applyPattern() {
+    score.bars = score.patterns[pattern.value];
+    bars.forEach((bar, i) => {
+      for (const strip of bar.querySelectorAll('[data-pattern]')) {
+        const selected = strip.dataset.pattern === pattern.value;
+        strip.toggleAttribute('hidden', !selected);
+        if (selected) groups[i] = strip.querySelectorAll('.step');
+      }
+    });
+  }
+
+  function restore() {
+    let saved;
+    try { saved = JSON.parse(localStorage.getItem(storageKey)); } catch {}
+    if (saved?.tempo >= Number(tempo.min) && saved.tempo <= Number(tempo.max)) tempo.value = saved.tempo;
+    if (typeof saved?.click === 'boolean') clickBox.checked = saved.click;
+    if (typeof saved?.countIn === 'boolean') countIn.checked = saved.countIn;
+    if (tuning && Array.from(tuning.options).some(o => o.value === saved?.tuning)) tuning.value = saved.tuning;
+    if (pattern) {
+      if (Array.from(pattern.options).some(o => o.value === saved?.pattern)) pattern.value = saved.pattern;
+      applyPattern();
+    }
+    updateTempo();
+    if (Number.isInteger(saved?.first) && Number.isInteger(saved.last)
+        && saved.first >= 0 && saved.first <= saved.last && saved.last < bars.length) {
+      const value = (saved.first + 1) + '-' + (saved.last + 1);
+      if (saved.custom || Array.from(loop.options).some(o => o.value === value)) {
+        setRange(saved.first, saved.last, saved.custom, false);
+        return;
+      }
+    }
+    applyPreset(false);
+  }
+
+  function toggle() {
+    finishSelection();
+    if (playRequest) pause();
+    else play();
+  }
+
+  go.addEventListener('click', toggle);
+  document.addEventListener('setlist:lesson-play', pause);
+  restart.addEventListener('click', () => {
+    finishSelection();
+    reset();
+    play();
+  });
+
+  for (const menu of menus) {
+    menu.addEventListener('toggle', () => {
+      if (menu.open) for (const other of menus) if (other !== menu) other.open = false;
+    });
+  }
+  document.addEventListener('pointerdown', event => {
+    for (const menu of menus) if (!menu.contains(event.target)) menu.open = false;
+  });
+  function closeMenu(menu) {
+    menu.open = false;
+    menu.querySelector('summary').focus({ preventScroll: true });
+  }
+  controls.querySelector('.contents').addEventListener('click', event => {
+    const item = event.target.closest('[data-jump]');
+    if (!item) return;
+    pause();
+    closeMenu(item.closest('details'));
+    reveal(document.getElementById(item.dataset.jump), true);
+  });
+  function chooseLoop(value, jump) {
+    loop.value = value;
+    applyPreset(jump);
+    remember();
+  }
+  clearLoop.addEventListener('click', () => {
+    selectBars.focus({ preventScroll: true });
+    chooseLoop(loop.options[0].value, false);
+  });
+  for (const button of practice.querySelectorAll('.section-loop')) {
+    button.addEventListener('click', () => chooseLoop(button.dataset.loop, false));
+  }
+  const verse = practice.querySelector('#lyric-verse');
+  if (verse) {
+    const versions = practice.querySelectorAll('[data-verse]');
+    const showVerse = () => {
+      for (const element of versions) element.hidden = element.dataset.verse !== verse.value;
+      if (run && !playRequest) draw();
+    };
+    verse.addEventListener('change', showVerse);
+    showVerse();
+  }
+  tuning?.addEventListener('change', () => {
+    const wasPlaying = !!playRequest;
+    reset();
+    if (wasPlaying) play();
+    remember();
+  });
+  pattern?.addEventListener('change', () => {
+    applyPattern();
+    setRange(first, last, loop.value === 'custom', false);
+    remember();
+  });
+  tempo.addEventListener('input', updateTempo);
+  for (const setting of [tempo, countIn, clickBox]) setting.addEventListener('change', remember);
+  loop.addEventListener('change', () => {
+    closeMenu(loop.closest('details'));
+    chooseLoop(loop.value, true);
+  });
+
+  selectBars.addEventListener('click', () => {
+    if (selecting) { finishSelection(); return; }
+    pause();
+    selecting = true;
+    clearLoop.hidden = true;
+    practice.classList.add('picking');
+    selectBars.textContent = 'Cancel';
+    selectBars.setAttribute('aria-pressed', 'true');
+    selectionStatus.textContent = 'Tap one end of the phrase.';
+  });
+
+  bars.forEach((bar, i) => bar.addEventListener('click', event => {
+    if (selecting && endpoint === null) {
+      endpoint = i;
+      bar.classList.add('anchor');
+      selectionStatus.textContent = unit + ' ' + (i + 1) + ' selected. Tap the other end of your loop.';
+      return;
+    }
+    if (selecting || event.shiftKey) {
+      const start = selecting ? endpoint : anchor;
+      setRange(Math.min(start, i), Math.max(start, i), true, false);
+      anchor = start;
+    } else if (first === i && last === i) {
+      setRange(0, bars.length - 1, false, false);
+    } else {
+      setRange(i, i, true, false);
+    }
+    remember();
+  }));
+
+  function followPassageLink() {
+    const hash = location.hash.slice(1);
+    const barLink = /^bar-([1-9]\d*)$/.exec(hash);
+    if (barLink) {
+      const i = Number(barLink[1]) - 1;
+      if (i < bars.length) setRange(i, i, true, true);
+      return;
+    }
+    const option = Array.from(loop.options).find(o => o.dataset.anchor === hash);
+    if (option) {
+      loop.value = option.value;
+      applyPreset(true);
+    }
+  }
+
+  restore();
+  followPassageLink();
+  window.addEventListener('hashchange', followPassageLink);
+  document.addEventListener('keydown', event => {
+    const menu = menus.find(item => item.open);
+    if (event.key === 'Escape' && menu) {
+      closeMenu(menu);
+      return;
+    }
+    if (event.key === 'Escape' && selecting) {
+      finishSelection();
+      selectBars.focus({ preventScroll: true });
+      return;
+    }
+    if (event.key !== ' ' || event.repeat || event.metaKey || event.ctrlKey || event.altKey) return;
+    if (selecting && event.target.closest('.bar')) return;
+    if (event.target.closest('button:not(.bar), input, select, summary, a, textarea, [contenteditable]')) return;
+    event.preventDefault();
+    toggle();
+  });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
+  if (!Audio) go.disabled = restart.disabled = true;
+})();
+</script>
+<script>(() => {
+  const dock = document.getElementById('player');
+  if (!dock || location.protocol === 'file:') return;
+
+  const title = document.getElementById('player-title');
+  const message = document.getElementById('player-msg');
+  const messageText = document.getElementById('player-msg-text');
+  const external = document.getElementById('player-msg-link');
+  const speed = document.getElementById('player-speed');
+  const loop = document.getElementById('player-loop');
+  const close = document.getElementById('player-close');
+  const page = document.querySelector('main');
+  const speeds = [1, 0.75, 0.5];
+  let player, opener, timeout, polling;
+  let requested = 0, loading = false, ready = false, failed = false;
+  let start = null, end = null;
+
+  function timestamp(t) {
+    return Math.floor(t / 60) + ':' + String(Math.floor(t) % 60).padStart(2, '0');
+  }
+
+  function bandHeight() {
+    return !dock.hidden && getComputedStyle(dock).position === 'sticky' ? dock.offsetHeight : 0;
+  }
+
+  function setOpen(open, anchor) {
+    const top = anchor.getBoundingClientRect().top;
+    dock.hidden = !open;
+    document.documentElement.classList.toggle('dock-open', open);
+    window.scrollBy(0, anchor.getBoundingClientRect().top - top);
+  }
+
+  function clearLoop() {
+    clearInterval(polling);
+    start = end = null;
+    loop.textContent = 'Loop from here';
+    loop.setAttribute('aria-pressed', 'false');
+    loop.removeAttribute('aria-label');
+  }
+
+  function showMessage(text) {
+    messageText.textContent = text;
+    message.hidden = false;
+  }
+
+  function unavailable() {
+    failed = true;
+    ready = false;
+    clearLoop();
+    clearTimeout(timeout);
+    speed.disabled = loop.disabled = true;
+    showMessage('The video could not be played here.');
+  }
+
+  function showRate(rate) {
+    speed.textContent = rate + '×';
+    speed.setAttribute('aria-label', 'Playback speed ' + rate + '×. Change speed.');
+  }
+
+  function practiceRates() {
+    const available = player.getAvailablePlaybackRates();
+    return speeds.filter(rate => available.includes(rate));
+  }
+
+  function playRequested() {
+    player.seekTo(requested, true);
+    player.playVideo();
+  }
+
+  function build() {
+    player = new YT.Player('player-video', {
+      host: 'https://www.youtube-nocookie.com',
+      videoId: dock.dataset.video,
+      playerVars: {start: requested, playsinline: 1, rel: 0, origin: location.origin},
+      events: {
+        onReady() {
+          if (failed) return;
+          clearTimeout(timeout);
+          ready = true;
+          message.hidden = true;
+          player.getIframe().title = dock.getAttribute('aria-label');
+          speed.disabled = practiceRates().length < 2;
+          loop.disabled = false;
+          if (!dock.hidden) playRequested();
+        },
+        onError: unavailable,
+        onStateChange(event) {
+          if (ready && event.data === YT.PlayerState.PLAYING) {
+            speed.disabled = practiceRates().length < 2;
+            if (dock.hidden) player.pauseVideo();
+          }
+        },
+        onPlaybackRateChange(event) { showRate(event.data); }
+      }
+    });
+  }
+
+  function load() {
+    loading = true;
+    showMessage('Loading the video…');
+    timeout = setTimeout(() => showMessage('The video is taking a while to load.'), 10000);
+    if (window.YT?.Player) { build(); return; }
+    window.onYouTubeIframeAPIReady = build;
+    const script = document.createElement('script');
+    script.src = 'https://www.youtube.com/iframe_api';
+    script.onerror = unavailable;
+    document.head.appendChild(script);
+  }
+
+  document.addEventListener('click', event => {
+    if (failed || event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+    const link = event.target.closest('a[data-t]');
+    if (!link) return;
+    event.preventDefault();
+    document.dispatchEvent(new Event('setlist:lesson-play'));
+    if (!dock.contains(link)) opener = link;
+    const anchor = link.closest('.grip') || link;
+    if (dock.hidden) setOpen(true, anchor);
+    if (!dock.contains(link)) {
+      const offset = anchor.getBoundingClientRect().top - bandHeight() - 8;
+      if (offset < 0) window.scrollBy(0, offset);
+      if (event.detail === 0) close.focus({preventScroll: true});
+    }
+    requested = Number(link.dataset.t);
+    title.textContent = link.dataset.part + ' · ' + timestamp(requested);
+    external.href = link.href;
+    clearLoop();
+    if (ready) playRequested();
+    else if (!loading) load();
+  });
+
+  speed.addEventListener('click', () => {
+    const rates = practiceRates();
+    if (rates.length) player.setPlaybackRate(rates[(rates.indexOf(player.getPlaybackRate()) + 1) % rates.length]);
+  });
+
+  loop.addEventListener('click', () => {
+    if (!ready) return;
+    if (end !== null) { clearLoop(); return; }
+    const t = player.getCurrentTime();
+    if (start === null) {
+      start = t;
+      loop.textContent = 'Loop to here';
+      return;
+    }
+    end = Math.max(start, t);
+    start = Math.min(start, t);
+    end = Math.min(player.getDuration(), Math.max(end, start + 2));
+    start = Math.max(0, Math.min(start, end - 2));
+    loop.textContent = timestamp(start) + '–' + timestamp(end);
+    loop.setAttribute('aria-pressed', 'true');
+    loop.setAttribute('aria-label', 'Looping ' + loop.textContent + '. Stop loop.');
+    player.seekTo(start, true);
+    player.playVideo();
+    polling = setInterval(() => {
+      const ended = player.getPlayerState() === YT.PlayerState.ENDED;
+      const t = player.getCurrentTime();
+      if (ended || t >= end || t < start - 1) {
+        player.seekTo(start, true);
+        if (ended) player.playVideo();
+      }
+    }, 200);
+  });
+
+  function closeDock(restoreFocus = true) {
+    clearLoop();
+    if (ready) player.pauseVideo();
+    // Keep the diagram the reader is looking at steady when the dock disappears.
+    const x = page.getBoundingClientRect().left + 36;
+    const visible = document.elementFromPoint(x, bandHeight() + 12);
+    setOpen(false, visible && page.contains(visible) ? visible : opener);
+    if (restoreFocus) opener.focus({preventScroll: true});
+  }
+  close.addEventListener('click', () => closeDock());
+  document.addEventListener('setlist:practice-play', () => {
+    if (!dock.hidden) closeDock(false);
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !dock.hidden) closeDock();
+  });
+})();
+</script>
+<script>
+const capo = document.getElementById('tuning');
+function showCapo() {
+  document.getElementById('capo').textContent = capo.selectedOptions[0].textContent.split(' · ')[0];
+}
+capo.addEventListener('change', showCapo);
+showCapo();
+if (location.protocol === 'file:') {
+  for (const link of document.links) {
+    if (link.protocol === 'file:' && link.pathname.endsWith('/')) link.pathname += 'index.html';
+  }
+}
+</script>
+</body>
+</html>

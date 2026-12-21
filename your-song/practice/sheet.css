@@ -1,0 +1,33 @@
+.key { margin-top: 12px; color: var(--muted); font-size: .85rem; }
+.key span { display: inline-block; }
+.key b, .bar .tech { color: var(--green); fill: var(--green); }
+.bar .tech { font-weight: 700; }
+.bar .guide { opacity: .55; stroke-dasharray: 2 3; }
+.bar .step.on .fr { font-size: 15px; }
+.bar .step.on .rhythm-block { height: 9px; }
+.passage .note { max-width: none; margin: 9px 0 3px; }
+.linkrow { gap: 0 18px; }
+.linkrow a { display: inline-flex; align-items: center; min-height: 36px; gap: 6px; color: var(--green); font-size: .84rem; font-weight: 600; text-decoration: none; }
+.linkrow a::before { content: ""; border: 5px solid transparent; border-left: 7px solid currentColor; border-right: 0; }
+.linkrow a:hover { text-decoration: underline; }
+.player { z-index: 6; }
+@media screen and (max-width: 760px) {
+  .tab { grid-template-columns: 1fr; }
+}
+@media (max-width: 1099px), (max-height: 499px) {
+  .dock-open .controls { position: relative; }
+}
+@media (max-width: 650px) {
+  .meta { font-size: .77rem; text-align: right; }
+  .loop-row { flex-wrap: wrap; }
+}
+@media (max-width: 357px) {
+  .meta { text-align: left; }
+  .position { font-size: .7rem; }
+  .go { padding: 0 6px; gap: 4px; font-size: .86rem; }
+  .loop-row { gap: 5px; }
+  .ink-link, .loop-badge { font-size: .85rem; }
+}
+@media (pointer: coarse) {
+  .linkrow a { min-height: 44px; }
+}

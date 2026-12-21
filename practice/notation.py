@@ -196,6 +196,8 @@ def count_spoken(at):
         return f"triplet {offset // TRIPLET + 1} of beat {beat + 1}"
     if offset in (6, 18):
         return f"the {'e' if offset == 6 else 'a'} of beat {beat + 1}"
+    if offset == 9:
+        return f"a thirty-second before the and of beat {beat + 1}"
     if offset == 21:
         return f"the last thirty-second of beat {beat + 1}"
     return f"a thirty-second after beat {beat + 1}"
@@ -252,7 +254,8 @@ def passage_heading(first, last, name):
             f'aria-label="Loop {escape(name)}">{LOOP_ICON}{section_range(first, last)}</button></div>')
 
 
-def practice_controls(bpm, sections, whole_label, *, drills=(), tuning=False, unit="Bar", patterns=()):
+def practice_controls(bpm, sections, whole_label, *, drills=(), tuning=False, unit="Bar", patterns=(),
+                      capo_options=()):
     total = sections[-1][1]
     presets = [f'<option value="1-{total}">{escape(whole_label)}</option>']
     jumps = []
@@ -268,6 +271,12 @@ def practice_controls(bpm, sections, whole_label, *, drills=(), tuning=False, un
         presets.append(f'<optgroup label="Practice phrases">{options}</optgroup>')
     tuning_control = ('''<label>Playback tuning <select id="tuning"><option value="0">Standard · lesson</option>
       <option value="-1">Half-step down · recording</option></select></label>''' if tuning else "")
+    if capo_options:
+        # The score is already pitched at the first capo position.
+        base = capo_options[0][0]
+        options = ''.join(f'<option value="{fret - base}">{escape(name)}</option>'
+                          for fret, name in capo_options)
+        tuning_control = f'<label>Playback capo <select id="tuning">{options}</select></label>'
     pattern_control = ""
     if patterns:
         options = "".join(f'<option value="{escape(key)}">{escape(name)}</option>' for key, name in patterns)

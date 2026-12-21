@@ -472,6 +472,8 @@ section { display: grid; gap: 16px; }
 .lede { font-size: 1.0625rem; color: var(--muted); }
 .eyebrow { font-size: .8125rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
 header.top { display: grid; gap: 12px; }
+.practice-link { justify-self: start; padding: 10px 16px; border-radius: 8px; background: var(--open); color: var(--on-dot); font-weight: 700; text-decoration: none; }
+.practice-link:hover { text-decoration: underline; }
 
 .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1px; margin: 4px 0 0; background: var(--line); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
 .facts div { background: var(--surface); padding: 10px 12px; }
@@ -935,7 +937,8 @@ def page():
 <header class="top">
   <p class="eyebrow">Fingerstyle lesson notes</p>
   <h1>Your Song: {NUMBER_WORDS[n]} chord shapes</h1>
-  <p class="lede">Every fretting-hand shape in the intro and verse of a fingerstyle arrangement, worked out from Six String Fingerpicking's 23-minute lesson on the Elton John song. Tap any time on this page to play that moment of the lesson. The video stays on screen while you read.</p>
+  <p class="lede">Learn the shapes for the intro and verse of Elton John’s song. Tap a timestamp to see how Chris Murrin plays it in the Six String Fingerpicking lesson.</p>
+  <a class="practice-link" href="practice/">Play the 18-bar interactive tab →</a>
   <dl class="facts">
     <div><dt>Tuning</dt><dd>Standard</dd></div>
     <div><dt>Capo</dt><dd>Fret 2 in the lesson. The instructor calls it optional and says fret 1 matches the original.</dd></div>
@@ -994,7 +997,7 @@ def page():
 
 <section aria-labelledby="h-bass">
   <h2 id="h-bass">Where the thumb finds the bass note</h2>
-  <p>This arrangement has no single picking pattern to loop. Each chord gets its own short figure: the thumb plays the bass note and the fingers carry the tune on the upper strings. Those figures are the lesson itself, so this page does not write them out. What it can show is where each one starts.</p>
+  <p>The thumb plays the bass while the fingers carry the tune on the upper strings. Start with the bass notes below, then <a href="practice/#section-3">loop the first line of the verse</a> to add the melody.</p>
   <figure>
     <div class="panel">{bassmap()}</div>
     <figcaption>The number in each dot is the fret of the bass note, counted from the capo, on the string named at the left. A ring with 0 is an open string. In line 1 the bass under the Bm shape steps down one note per chord: B, A, G#, then G.</figcaption>
@@ -1020,7 +1023,7 @@ def page():
     <li>Hold the barre at fret 2 and switch between F#m7 and F#7 by adding and lifting the middle finger.</li>
     <li>Drill the one big move: D, up to Em at fret 7, back down to G.</li>
     <li>Run line 1 in order with the thumb only, one bass note per chord. Then line 2.</li>
-    <li>Add the picking from the video, one chord at a time.</li>
+    <li>Add the picking one bar at a time in the <a href="practice/#section-1">interactive tab</a>.</li>
   </ol>
 </section>
 
@@ -1037,6 +1040,11 @@ def page():
 </main>
 <script>{JS}</script>
 <script>{PLAYER_JS}</script>
+<script>
+if (location.protocol === 'file:') {{
+  for (const link of document.querySelectorAll('a[href^="practice/"]')) link.pathname += 'index.html';
+}}
+</script>
 </body>
 </html>
 '''
