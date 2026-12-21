@@ -143,7 +143,7 @@ def singalong_body(strings):
 <details><summary>Chord shapes</summary><p>1 index · 2 middle · 3 ring · 4 pinky. ○ open · × skip.</p><p>For A6 → Em/A, slide the three fretted notes two frets toward the nut. Keep the open A and high e ringing.</p><div class="vocal-shapes">{''.join(diagrams)}</div></details>
 </div>
 <section class="vocal-section pickup" aria-labelledby="intro-title">{album_heading("intro", "Intro", 0)}
-<div><p class="section-cue">Start with the <a href="index.html#bar-4">opening lick</a>. Then play these three shapes three times, giving each shape two slow beats.</p>
+<div><p class="section-cue">Start with the <a href="./#bar-4">opening lick</a>. Then play these three shapes three times, giving each shape two slow beats.</p>
 <p class="intro-bars"><span>Dmaj7</span><span>Amaj7</span><span>Bm7</span></p>
 <p class="count">End passes 1 and 3 with the lick. End pass 2 with A13 → A7, one slow beat each.</p></div></section>
 {''.join(sections)}

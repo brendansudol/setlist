@@ -74,7 +74,7 @@ def page():
 <style>{(ASSETS / "songbook.css").read_text(encoding="utf-8")}</style>
 </head>
 <body>
-<nav class="breadcrumb" aria-label="Song navigation"><a href="../index.html">Setlist</a><span aria-hidden="true"> / </span><a href="chords.html">Chord guide</a></nav>
+<nav class="breadcrumb" aria-label="Song navigation"><a href="../">Setlist</a><span aria-hidden="true"> / </span><a href="chords.html">Chord guide</a></nav>
 <main>
 <header class="top">
   <div><p class="artist">Tupac Shakur</p><h1>Thugz Mansion</h1></div>

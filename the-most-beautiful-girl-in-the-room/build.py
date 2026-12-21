@@ -32,12 +32,12 @@ def lesson_dock():
     return video_dock(VIDEO_ID, "Zebechek’s guitar lesson", jumps)
 
 
-SONG_PAGES = {"Practice sheet": "index.html", "Full-song tab + lyrics": "album-tab.html",
+SONG_PAGES = {"Practice sheet": "./", "Full-song tab + lyrics": "album-tab.html",
               "Chord guide": "chords.html", "Sing-along": "sing-along.html"}
 
 
 def page(kind, body, scripts="", dock=""):
-    links = ['<a href="../index.html">Setlist</a>']
+    links = ['<a href="../">Setlist</a>']
     links.extend(f'<a href="{url}">{name}</a>' for name, url in SONG_PAGES.items() if name != kind)
     crumb = '<span aria-hidden="true"> / </span>'.join(links)
     styles = (ASSETS / 'songbook.css').read_text()
@@ -133,7 +133,7 @@ def build():
         passages.append(f'''<section class="passage" aria-labelledby="section-{first}">
 {passage_heading(first, last, name)}<div class="tab">{''.join(buttons)}</div>
 <p class="lesson">{escape(note)} {lesson_link(seconds)}</p></section>''')
-        links.append(f'<li><a href="index.html#section-{first}">{escape(name)} · bars {first}–{last}</a>'
+        links.append(f'<li><a href="./#section-{first}">{escape(name)} · bars {first}–{last}</a>'
                      f'{lesson_link(seconds, name)}</li>')
 
     scripts = player_script(scores)
@@ -157,9 +157,9 @@ def build():
         cards.append(f'''<article class="grip">
 <header><h3>{escape(name)}</h3><span class="frets" aria-label="Frets from low E to high e">{frets}</span></header>
 <div class="shape-body">{chordbox(chord, STRINGS, capo=False)}<p>{escape(grip.tip)}</p></div>
-<div class="shape-links"><a href="index.html#bar-{bar}">Loop bar {bar}</a>{lesson_link(grip.seconds, name)}</div></article>''')
+<div class="shape-links"><a href="./#bar-{bar}">Loop bar {bar}</a>{lesson_link(grip.seconds, name)}</div></article>''')
     guide = f'''<section><h2>Shape by shape</h2>
-<p>Start with Dmaj7, Amaj7 and Bm11/A. Strum each one once. Listen for the bass moving from open D to open A, then keep that A ringing as your fretting hand slides down two frets. <a href="index.html#section-1">Practice the opening</a>.</p>
+<p>Start with Dmaj7, Amaj7 and Bm11/A. Strum each one once. Listen for the bass moving from open D to open A, then keep that A ringing as your fretting hand slides down two frets. <a href="./#section-1">Practice the opening</a>.</p>
 <p>{lesson_link(0, "Zebechek’s lesson", "Watch the video lesson")} or choose the timestamp on a chord below.</p>
 <p class="note">Read each box from low E to high e. The finger numbers are 1 for index, 2 for middle, 3 for ring and 4 for pinky. An open circle means play the open string. Skip strings marked ×.</p>
 <div class="grips">{''.join(cards)}</div></section>

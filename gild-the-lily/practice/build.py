@@ -146,7 +146,7 @@ def page():
 </style>
 </head>
 <body>
-<nav class="breadcrumb" aria-label="Song navigation"><a href="../../index.html">Setlist</a><span aria-hidden="true"> / </span><a href="../index.html">Chord guide</a></nav>
+<nav class="breadcrumb" aria-label="Song navigation"><a href="../../">Setlist</a><span aria-hidden="true"> / </span><a href="../">Chord guide</a></nav>
 <main>
 <header class="top">
   <div><p class="artist">Billy Strings</p><h1>Gild the Lily</h1></div>
@@ -160,7 +160,7 @@ def page():
 
 <section aria-labelledby="h-bridge">
   <h2 id="h-bridge">Bridge</h2>
-  <p class="note">After the second chorus, sing these lines over the <a href="../index.html#bridge-chords">bridge chords</a>. {recording_link(166, "Listen to the bridge")}</p>
+  <p class="note">After the second chorus, sing these lines over the <a href="../#bridge-chords">bridge chords</a>. {recording_link(166, "Listen to the bridge")}</p>
   <p class="bridge-lyrics">{bridge_lyrics}</p>
 </section>
 

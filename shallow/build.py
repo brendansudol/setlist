@@ -168,7 +168,7 @@ def page():
 {(HERE / "sheet.css").read_text()}</style></head>
 <body><a class="skip-link" href="#intro">Skip to song</a>
 <div class="shell">
-<nav class="toplinks" aria-label="Sheet navigation"><a href="../index.html">← Setlist</a><a href="tab.pdf">Original PDF ↗</a></nav>
+<nav class="toplinks" aria-label="Sheet navigation"><a href="../">← Setlist</a><a href="tab.pdf">Original PDF ↗</a></nav>
 <main>
 <header class="mast"><div><p class="artist">Lady Gaga &amp; Bradley Cooper</p><h1>Shallow</h1></div>
 <dl class="setup"><div><dt>Key</dt><dd>E minor</dd></div><div><dt>Time</dt><dd>4/4</dd></div>

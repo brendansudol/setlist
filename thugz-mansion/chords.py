@@ -42,7 +42,7 @@ def shape(name, slug, voicing, fingers, first_barred, tip):
 
 
 def loop_bar(n):
-    return f'<a href="index.html#bar-{n}">Loop bar {n}</a>'
+    return f'<a href="./#bar-{n}">Loop bar {n}</a>'
 
 
 def guide():
@@ -72,13 +72,13 @@ def guide():
 <body>
 <main>
 <header class="top">
-  <p class="eyebrow"><a href="../index.html">Setlist</a> · <a href="index.html">Thugz Mansion tab player</a></p>
+  <p class="eyebrow"><a href="../">Setlist</a> · <a href="./">Thugz Mansion tab player</a></p>
   <h1>Thugz Mansion <span>Chord shapes &amp; fingering</span></h1>
   <p class="lede">Put the capo on fret {CAPO} and count from there. Fret 1 is the first fret beyond the capo. The names here describe your hand shapes.</p>
 </header>
 
 <section aria-labelledby="progression">
-  <div class="section-head"><h2 id="progression">The four-bar progression</h2><a href="index.html#section-9">Loop the strumming pattern</a></div>
+  <div class="section-head"><h2 id="progression">The four-bar progression</h2><a href="./#section-9">Loop the strumming pattern</a></div>
   <div class="map">
     <div><span>First bar</span><a href="#g">G</a><small>Four beats</small></div>
     <div><span>Second bar</span><a href="#bm7">Bm7</a><small>Four beats</small></div>

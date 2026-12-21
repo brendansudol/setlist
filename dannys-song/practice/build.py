@@ -83,7 +83,7 @@ def page():
 <style>{(ASSETS / "songbook.css").read_text(encoding="utf-8")}</style>
 </head>
 <body>
-<nav class="breadcrumb" aria-label="Song navigation"><a href="../../index.html">Setlist</a><span aria-hidden="true"> / </span><a href="../index.html">Chord guide</a></nav>
+<nav class="breadcrumb" aria-label="Song navigation"><a href="../../">Setlist</a><span aria-hidden="true"> / </span><a href="../">Chord guide</a></nav>
 <main>
 <header class="top">
   <div><p class="artist">Loggins &amp; Messina</p><h1>Danny’s Song</h1></div>
@@ -102,7 +102,7 @@ def page():
   </dl>
   <p class="note">Whole-song playback follows the lesson form. Play the intro once, bars 2–17 twice, and bars 18–33 twice. Return to 18–21 for the instrumental verse, then finish with 34–38. The numbers above the tab match the PDF.</p>
 </section>
-<footer class="source"><p>Tab from the Jerry’s Guitar Bar lesson for <i>Danny’s Song</i>. <a href="../index.html">Chord shapes, picking patterns and lesson timestamps</a></p></footer>
+<footer class="source"><p>Tab from the Jerry’s Guitar Bar lesson for <i>Danny’s Song</i>. <a href="../">Chord shapes, picking patterns and lesson timestamps</a></p></footer>
 </main>
 <script id="score-data" type="application/json">{payload}</script>
 <script>{(ASSETS / "player.js").read_text(encoding="utf-8")}</script>

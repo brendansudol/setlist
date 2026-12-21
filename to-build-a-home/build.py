@@ -118,7 +118,7 @@ def page():
 <meta name="description" content="Play the Acoustic Academy arrangement of To Build a Home. Loop the chord shapes, picking patterns and closing melody, or watch each passage in the lesson.">
 <style>{styles}</style></head><body>
 {video_dock(VIDEO_ID, "Acoustic Academy guitar lesson", jumps)}
-<nav class="breadcrumb" aria-label="Sheet navigation"><a href="../index.html">← Setlist</a><a href="tab.pdf">Original PDF ↗</a></nav>
+<nav class="breadcrumb" aria-label="Sheet navigation"><a href="../">← Setlist</a><a href="tab.pdf">Original PDF ↗</a></nav>
 <main><header class="mast"><p class="artist">The Cinematic Orchestra</p><h1>To Build a Home</h1>
 <p class="byline">Fingerstyle arrangement from <a href="{SOURCE}">Acoustic Academy</a></p></header>
 <nav class="chapter-links" aria-label="Sheet contents"><a href="#fingerings">Chord fingerings</a>{toc}</nav>
