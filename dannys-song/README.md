@@ -2,6 +2,8 @@
 
 **Live page:** https://brendansudol.github.io/setlist/dannys-song/
 
+[Practice the chord changes](chords.html) · [Play the 38-bar tab](practice/index.html)
+
 [`index.html`](index.html) is a one-file explainer for the guitar part to
 "Danny's Song" by Loggins & Messina: a bar-by-bar map of the song, the Travis
 pick used for its first half, the strum used for its second, and eight chord
@@ -194,6 +196,16 @@ Built around what this lesson teaches, which is the picking hand.
 - **Three families:** open chords, the one barre chord, and D over a moving
   bass note.
 
+## Playable chord guide
+
+[Practice the chord changes](chords.html) starts at 60 bpm. Select a shape, a short change or a whole section, then press **Play**. The 30 numbered diagrams show when to change shapes. The string labels light up as you play. The eight shapes and beat counts come from the lesson notes.
+
+- **Strum** sounds the full shape once on each change.
+- **Travis pick** repeats a four-note exercise on every beat, beginning with the bass. It leaves out melody variations and fills.
+- **Bass only** plays the lowest note of each shape on every beat. Try the **Four-beat walk** loop to hear D, C♯, B and A.
+
+**Song order** repeats the verse line twice and plays the first two choruses with both walks. The later two choruses use the held Bm ending twice. The selected playing pattern continues throughout, including the instrumental verse line and outro. The final D lasts four beats here. The full tab adds a tied measure.
+
 ## Interactive practice sheet
 
 [Play the 38-bar tab](practice/index.html). The sheet keeps the PDF’s numbering for its six sections. The whole-song loop follows the lesson form, including the instrumental verse before the outro. The guitar plays the two written voices independently. Parentheses mark notes carried across barlines, including the final D.
@@ -207,8 +219,7 @@ python3 -B dannys-song/build.py
 python3 -B dannys-song/practice/build.py
 ```
 
-Standard library only. Edit the data at the top of `build.py`, not
-`index.html`; the next build overwrites the HTML.
+Standard library only. The first command regenerates the lesson notes and chord guide. Edit the data at the top of [build.py](build.py) and the exercises in [chords.py](chords.py). The second command regenerates the full tab.
 
 ## What is not in this repository
 

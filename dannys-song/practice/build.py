@@ -83,7 +83,7 @@ def page():
 <style>{(ASSETS / "songbook.css").read_text(encoding="utf-8")}</style>
 </head>
 <body>
-<nav class="breadcrumb" aria-label="Song navigation"><a href="../../">Setlist</a><span aria-hidden="true"> / </span><a href="../">Chord guide</a></nav>
+<nav class="breadcrumb" aria-label="Song navigation"><a href="../../">Setlist</a><span aria-hidden="true"> / </span><a href="../">Lesson notes</a><span aria-hidden="true"> / </span><a href="../chords.html">Chord practice</a></nav>
 <main>
 <header class="top">
   <div><p class="artist">Loggins &amp; Messina</p><h1>Danny’s Song</h1></div>

@@ -1,13 +1,10 @@
 """Chord changes to practice alongside the Acoustic Academy tab."""
 from html import escape
 
-from practice.chordbox import chordbox
-from practice.notation import Bar, LOOP_ICON, STRINGS, WHOLE, hit, practice_controls, timeline
+from practice.chordguide import shape_button
+from practice.notation import Bar, LOOP_ICON, WHOLE, hit, practice_controls, timeline
 from score import CHAPTERS, CLOSING, D_WALK, HIGH_A, HIGH_D, LOW_D, LOWER_ENDING, MOVING_BASS
 from score import OPEN_A, OPEN_E, OPENING, OVER_A, SOURCE
-
-FINGERS = ("open", "index", "middle", "ring", "pinky")
-LABELS = [STRINGS[s][0] for s in range(6, 0, -1)]
 
 # Finger assignments follow the played strings from low E to high e.
 MAIN_GRIPS = ((OPENING[0], (0, 1, 2)), (OPENING[1], (0, 1, 2)),
@@ -28,14 +25,14 @@ def hold(name, steps, fingers):
     return Bar(name, (hit(WHOLE, *notes_in(steps)),)), fingers
 
 
-def diagram(bar, fingers):
+def chord_data(bar, fingers):
     notes = notes_in(bar.steps)
     assert len(notes) == len(fingers)
     frets, numbers = [None] * 6, [None] * 6
     for (string, fret), finger in zip(notes, fingers):
         assert (fret == 0) == (finger == 0) and finger in range(5)
         frets[6 - string], numbers[6 - string] = fret, finger
-    return chordbox(dict(name=bar.chord, frets=frets, fingers=numbers), LABELS, capo=False)
+    return dict(name=bar.chord, frets=frets, fingers=numbers)
 
 
 # The first row keeps the separate open B in the last Eadd9. Later rows
@@ -54,35 +51,6 @@ PICKING = (
 FINISH = (hold("D bass", MOVING_BASS[0].steps, (0, 1, 4)),
           hold("F♯ bass", MOVING_BASS[2].steps, (3, 1, 4)),
           hold("E5", CLOSING[0].steps, (0, 1, 0)), A, E)
-
-
-def shape_button(number, bar, fingers, events):
-    """Give the shared player a beat strip beneath each chord diagram."""
-    assert sum(step.ticks for step in bar.steps) == WHOLE
-    codes, placements = [], []
-    for (string, fret), finger in zip(notes_in(bar.steps), fingers):
-        codes.append(f'<span class="s{string}">{STRINGS[string][0]}{fret}</span>')
-        where = f"fret {fret} with {FINGERS[finger]}" if fret else "open"
-        placements.append(f"{STRINGS[string][1]} {where}")
-
-    # Use score ticks as the cursor coordinates. The strip spans one whole bar.
-    marks = []
-    for step, event in zip(bar.steps, events):
-        event["x"] = event["at"]
-        event["endX"] = event["at"] + event["dur"]
-        x = 100 * event["at"] / WHOLE
-        length = 100 * event["dur"] / WHOLE
-        strings = " ".join(f"s{s}" for s, _ in step.notes)
-        marks.append(f'<rect class="step {strings}" x="{x:g}%" y="5" width="{length:g}%" height="4"/>')
-    ticks = ''.join(f'<line x1="{x}%" x2="{x}%" y1="4" y2="10"/>' for x in (25, 50, 75))
-    return f'''<button type="button" class="bar" aria-pressed="false" aria-label="Loop bar {number}, {bar.chord}"
- aria-describedby="grip-{number}">
-<span class="number" aria-hidden="true">{number:02}</span><span class="chord-name">{bar.chord}</span>
-{diagram(bar, fingers)}
-<span class="frets">{" ".join(codes)}</span>
-<svg class="beats" width="100%" height="14" data-width="{WHOLE}" aria-hidden="true">
-{"".join(marks)}{ticks}<line class="cursor" x1="0" x2="0" y1="1" y2="13"/></svg>
-<span class="sr" id="grip-{number}">{", ".join(placements)}.</span></button>'''
 
 
 def guide(lesson_link):
@@ -114,7 +82,7 @@ def guide(lesson_link):
             events = timeline(bar, None)
             events[0]["cut"] = True
             bars.append(events)
-            buttons.append(shape_button(len(bars), bar, fingers, events))
+            buttons.append(shape_button(len(bars), chord_data(bar, fingers), {"": events}))
         last = len(bars)
         sections.append((first, last, title))
         sequence = " → ".join(bar.chord for bar, _ in grips)

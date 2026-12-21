@@ -7,6 +7,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
+from practice.chordguide import FINGERS, diagram
 from practice.lesson import video_dock
 from practice.notation import ASSETS, EIGHTH, LOOP_ICON, QUARTER, STRINGS, WHOLE
 from practice.notation import bar_button, practice_controls, section_range, timeline
@@ -19,10 +20,10 @@ def fingering_guide():
     for bar, grip in chords.MAIN_GRIPS:
         lines = []
         for (string, fret), finger in zip(bar.steps[0].notes, grip):
-            placement = f'fret {fret}, {chords.FINGERS[finger]}' if fret else 'open'
+            placement = f'fret {fret}, {FINGERS[finger]}' if fret else 'open'
             lines.append(f'<li><b>{STRINGS[string][1]}</b> {placement}</li>')
-        diagram = chords.diagram(bar, grip)
-        cards.append(f'<div class="grip">{diagram}<div><h3>{bar.chord}</h3>'
+        box = diagram(chords.chord_data(bar, grip))
+        cards.append(f'<div class="grip">{box}<div><h3>{bar.chord}</h3>'
                      f'<ul>{"".join(lines)}</ul></div></div>')
     return f'''<section class="finger-guide" id="fingerings" aria-labelledby="fingering-title">
 <h2 id="fingering-title">Chord fingerings</h2>
@@ -156,7 +157,7 @@ def chord_page():
                     "slow loops and fingering tips for Acoustic Academy’s fingerstyle lesson.",
                     '<a href="./">Interactive tab</a>',
                     '<strong>Chord shapes &amp; progressions</strong> <span>Standard tuning · No capo</span>',
-                    body, bars, "All changes", extra_css=(HERE / "chords.css",))
+                    body, bars, "All changes", extra_css=(ASSETS / "chord-guide.css",))
 
 
 if __name__ == "__main__":

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build dannys-song/index.html from the data in this file.
+"""Build the lesson notes and interactive chord guide from the data in this file.
 
     python3 dannys-song/build.py
 
@@ -11,8 +11,13 @@ not on this site and the page cannot play them, so every time on the page is
 plain text: which video, and how far in. Each time here is a (video, seconds)
 pair. There is no capo, so fret numbers are ordinary fret numbers.
 """
+import sys
 from html import escape
 from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent))
+from chords import chord_page
 
 VIDEOS = {
     0: dict(name="Play-through", file="01_dannys_song_playthru.mp4", length=260,
@@ -668,7 +673,10 @@ def page():
 <header class="top">
   <p class="eyebrow">Guitar lesson notes</p>
   <h1>Danny's Song: a Travis pick, a strum, {NUMBER_WORDS[n]} shapes</h1>
-  <p><a href="practice/">Play and loop the 38-bar guitar tab →</a></p>
+  <nav class="linkrow" aria-label="Practice Danny’s Song">
+    <a href="chords.html">Practice chord shapes and progressions →</a>
+    <a href="practice/">Play and loop the 38-bar guitar tab →</a>
+  </nav>
   <p class="lede">The guitar part to the Loggins &amp; Messina song as Jerry's Guitar Bar teaches it: Travis picking for the first two verses and choruses, an optional strummed version for the last two, and the chords under both. The lesson is a paid download, so this page cannot play it. Every time is written out for you to find in your own copy.</p>
   <dl class="facts">
     <div><dt>Key</dt><dd>D, in standard tuning. The lesson names the key but not the tuning; the chord shapes are the ordinary open ones.</dd></div>
@@ -828,7 +836,7 @@ def page():
 
 if __name__ == "__main__":
     check()
-    out = Path(__file__).resolve().parent / "index.html"
-    html = page()
-    out.write_text(html, encoding="utf-8")
-    print(f"checked {len(CHORDS)} shapes, wrote {out.name} ({len(html.encode('utf-8'))} bytes)")
+    guide = chord_page(C, INTRO, VERSE, CHORUS, OUTRO, PICK_BEAT)
+    (HERE / "index.html").write_text(page(), encoding="utf-8")
+    (HERE / "chords.html").write_text(guide, encoding="utf-8")
+    print(f"Checked {len(CHORDS)} shapes and wrote index.html and chords.html.")

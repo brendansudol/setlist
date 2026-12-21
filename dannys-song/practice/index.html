@@ -162,7 +162,7 @@ main > section { display: grid; gap: 12px; }
 </style>
 </head>
 <body>
-<nav class="breadcrumb" aria-label="Song navigation"><a href="../../">Setlist</a><span aria-hidden="true"> / </span><a href="../">Chord guide</a></nav>
+<nav class="breadcrumb" aria-label="Song navigation"><a href="../../">Setlist</a><span aria-hidden="true"> / </span><a href="../">Lesson notes</a><span aria-hidden="true"> / </span><a href="../chords.html">Chord practice</a></nav>
 <main>
 <header class="top">
   <div><p class="artist">Loggins &amp; Messina</p><h1>Danny’s Song</h1></div>
@@ -212,8 +212,11 @@ main > section { display: grid; gap: 12px; }
 (() => {
   'use strict';
   const score = JSON.parse(document.getElementById('score-data').textContent);
+  const unit = score.unit || 'Bar';
+  const pattern = score.patterns && document.getElementById('pattern');
   const bars = Array.from(document.querySelectorAll('.bar'));
   const groups = bars.map(bar => bar.querySelectorAll('.step'));
+  const words = score.hasLyrics ? bars.map(bar => Array.from(bar.querySelectorAll('[data-vocal-at]'))) : null;
   const cursors = bars.map(bar => bar.querySelector('.cursor'));
   const widths = cursors.map(cursor => Number(cursor.ownerSVGElement.dataset.width));
   const go = document.getElementById('go');
@@ -234,7 +237,8 @@ main > section { display: grid; gap: 12px; }
   const rangeNameLabel = document.getElementById('range-name');
   const menus = Array.from(controls.querySelectorAll('details'));
   const practice = controls.closest('.practice');
-  const storageKey = 'setlist.practice.v1:' + location.pathname.replace(/index\.html$/, '');
+  const settingsPath = score.settingsPath ? new URL(score.settingsPath, location.href).pathname : location.pathname;
+  const storageKey = 'setlist.practice.v1:' + settingsPath.replace(/index\.html$/, '');
   const Audio = window.AudioContext || window.webkitAudioContext;
 
   const buffers = new Map();
@@ -242,7 +246,7 @@ main > section { display: grid; gap: 12px; }
   let ctx, master, run, timer, frame, muteBuffer, playRequest;
   let selecting = false, endpoint = null, anchor = 0;
   let first = 0, last = bars.length - 1;
-  let queue = [], activeBar = -1, activeStep = null;
+  let queue = [], activeBar = -1, activeStep = null, activeWord = null;
 
   // Steel-string voice from Woodshed's js/audio.js (b7265be).
   function fundamentalDecay(midi) {
@@ -320,7 +324,7 @@ main > section { display: grid; gap: 12px; }
     const gain = ctx.createGain();
     const filter = ctx.createBiquadFilter();
     const soft = ['hammer', 'pull', 'slide'].includes(event.tech);
-    const velocity = soft ? 0.55 : 0.85;
+    const velocity = event.velocity ?? (event.ghosts?.includes(string) ? 0.35 : soft ? 0.55 : 0.85);
     source.buffer = stringBuffer(midi + run.transpose);
     filter.type = 'lowpass';
     filter.frequency.value = 1800 + velocity * 5200;
@@ -335,6 +339,10 @@ main > section { display: grid; gap: 12px; }
       // The approach mark before fret 10 gives direction only.
       source.detune.setValueAtTime(100 * (event.slideOffset ?? -2), time);
       source.detune.linearRampToValueAtTime(0, time + Math.min(0.10, duration * 0.45));
+    } else if (event.slideBy?.[string]) {
+      const end = time + duration;
+      source.detune.setValueAtTime(0, end - Math.min(0.12, duration / 2));
+      source.detune.linearRampToValueAtTime(100 * event.slideBy[string], end);
     } else if (event.tech === 'bend') {
       source.detune.setValueAtTime(0, time);
       source.detune.linearRampToValueAtTime(100, time + duration * 0.85);
@@ -396,7 +404,8 @@ main > section { display: grid; gap: 12px; }
   // as notes, including the full-bar rests and the two half rests in bar 59.
   function pump() {
     while (run && run.time < ctx.currentTime + 0.15) {
-      const beatSeconds = 60 / Number(tempo.value);
+      const tempoRatio = score.tempos ? score.tempos[run.bar] / Number(tempo.defaultValue) : 1;
+      const beatSeconds = 60 / (Number(tempo.value) * tempoRatio);
       const time = run.time;
       if (run.count < 4) {
         tick(time, run.count === 0);
@@ -423,11 +432,12 @@ main > section { display: grid; gap: 12px; }
           pluck(string, midi, event, time + i * spread, event.dur * beatSeconds / score.beat);
         }
       }
-      if (clickBox.checked && beatOffset === 0) tick(time, run.at === 0);
+      // A chord guide can split a measure across several diagrams.
+      if (clickBox.checked && beatOffset === 0) tick(time, run.at === 0 && event.downbeat !== false);
       const dx = (event.endX - event.x) / event.dur;
       const x = event.x + (run.at - event.at) * dx;
       run.time += ticks * beatSeconds / score.beat;
-      queue.push({ time, end: run.time, bar: run.bar, step: run.step, x, endX: x + dx * ticks });
+      queue.push({ time, end: run.time, bar: run.bar, step: run.step, at: run.at, ticks, x, endX: x + dx * ticks });
       run.at += ticks;
       if (run.at === event.at + event.dur) run.step++;
       if (run.step === steps.length) {
@@ -469,7 +479,18 @@ main > section { display: grid; gap: 12px; }
           activeStep = step;
           step.classList.add('on');
         }
-        const x = q.x + (q.endX - q.x) * (now - q.time) / (q.end - q.time);
+        const progress = (now - q.time) / (q.end - q.time);
+        const x = q.x + (q.endX - q.x) * progress;
+        if (words) {
+          const tick = q.at + q.ticks * progress;
+          const word = words[q.bar].find(el =>
+            +el.dataset.vocalAt <= tick && tick < +el.dataset.vocalEnd && !el.closest('[hidden]'));
+          if (word !== activeWord) {
+            activeWord?.classList.remove('singing');
+            word?.classList.add('singing');
+            activeWord = word;
+          }
+        }
         const cursor = cursors[q.bar];
         const percent = (100 * x / widths[q.bar]).toFixed(3) + '%';
         cursor.setAttribute('x1', percent);
@@ -495,7 +516,7 @@ main > section { display: grid; gap: 12px; }
   }
 
   function positionLabel(index) {
-    return 'Bar ' + String(index + 1).padStart(2, '0') + ' / ' + bars.length;
+    return unit + ' ' + String(index + 1).padStart(2, '0') + ' / ' + bars.length;
   }
 
   function showTransport() {
@@ -506,6 +527,7 @@ main > section { display: grid; gap: 12px; }
 
   async function play() {
     if (!Audio || playRequest) return;
+    document.dispatchEvent(new Event('setlist:practice-play'));
     if (!run) run = initialSession();
     // A new click can pause, resume or replace a session while Web Audio wakes.
     const request = playRequest = {};
@@ -578,6 +600,8 @@ main > section { display: grid; gap: 12px; }
     queue = [];
     if (activeBar >= 0) bars[activeBar].classList.remove('now');
     if (activeStep) activeStep.classList.remove('on');
+    activeWord?.classList.remove('singing');
+    activeWord = null;
     activeBar = -1;
     activeStep = null;
     showTransport();
@@ -585,7 +609,7 @@ main > section { display: grid; gap: 12px; }
   }
 
   function rangeName(a, b) {
-    return a === b ? 'Bar ' + (a + 1) : 'Bars ' + (a + 1) + '–' + (b + 1);
+    return unit + (a === b ? ' ' + (a + 1) : 's ' + (a + 1) + '–' + (b + 1));
   }
 
   function finishSelection() {
@@ -614,7 +638,7 @@ main > section { display: grid; gap: 12px; }
     }
     loop.value = custom ? 'custom' : (a + 1) + '-' + (b + 1);
     const subset = custom || a > 0 || b < bars.length - 1;
-    rangeNameLabel.textContent = subset ? rangeName(a, b) : 'Whole score';
+    rangeNameLabel.textContent = subset ? rangeName(a, b) : (score.allLabel || 'Whole score');
     clearLoop.hidden = !subset;
     bars.forEach((bar, i) => {
       const inside = a <= i && i <= b;
@@ -632,7 +656,7 @@ main > section { display: grid; gap: 12px; }
 
   function remember() {
     const settings = { first, last, custom: loop.value === 'custom', tempo: Number(tempo.value),
-      click: clickBox.checked, countIn: countIn.checked, tuning: tuning?.value };
+      click: clickBox.checked, countIn: countIn.checked, tuning: tuning?.value, pattern: pattern?.value };
     try { localStorage.setItem(storageKey, JSON.stringify(settings)); } catch {}
   }
 
@@ -648,6 +672,19 @@ main > section { display: grid; gap: 12px; }
     setRange(a - 1, b - 1, false, jump);
   }
 
+  // Each pattern uses the same diagrams and beat counts, with its own
+  // attacks. Switch the audio and the highlighted strings together.
+  function applyPattern() {
+    score.bars = score.patterns[pattern.value];
+    bars.forEach((bar, i) => {
+      for (const strip of bar.querySelectorAll('[data-pattern]')) {
+        const selected = strip.dataset.pattern === pattern.value;
+        strip.toggleAttribute('hidden', !selected);
+        if (selected) groups[i] = strip.querySelectorAll('.step');
+      }
+    });
+  }
+
   function restore() {
     let saved;
     try { saved = JSON.parse(localStorage.getItem(storageKey)); } catch {}
@@ -655,6 +692,10 @@ main > section { display: grid; gap: 12px; }
     if (typeof saved?.click === 'boolean') clickBox.checked = saved.click;
     if (typeof saved?.countIn === 'boolean') countIn.checked = saved.countIn;
     if (tuning && Array.from(tuning.options).some(o => o.value === saved?.tuning)) tuning.value = saved.tuning;
+    if (pattern) {
+      if (Array.from(pattern.options).some(o => o.value === saved?.pattern)) pattern.value = saved.pattern;
+      applyPattern();
+    }
     updateTempo();
     if (Number.isInteger(saved?.first) && Number.isInteger(saved.last)
         && saved.first >= 0 && saved.first <= saved.last && saved.last < bars.length) {
@@ -674,6 +715,7 @@ main > section { display: grid; gap: 12px; }
   }
 
   go.addEventListener('click', toggle);
+  document.addEventListener('setlist:lesson-play', pause);
   restart.addEventListener('click', () => {
     finishSelection();
     reset();
@@ -711,10 +753,25 @@ main > section { display: grid; gap: 12px; }
   for (const button of practice.querySelectorAll('.section-loop')) {
     button.addEventListener('click', () => chooseLoop(button.dataset.loop, false));
   }
+  const verse = practice.querySelector('#lyric-verse');
+  if (verse) {
+    const versions = practice.querySelectorAll('[data-verse]');
+    const showVerse = () => {
+      for (const element of versions) element.hidden = element.dataset.verse !== verse.value;
+      if (run && !playRequest) draw();
+    };
+    verse.addEventListener('change', showVerse);
+    showVerse();
+  }
   tuning?.addEventListener('change', () => {
     const wasPlaying = !!playRequest;
     reset();
     if (wasPlaying) play();
+    remember();
+  });
+  pattern?.addEventListener('change', () => {
+    applyPattern();
+    setRange(first, last, loop.value === 'custom', false);
     remember();
   });
   tempo.addEventListener('input', updateTempo);
@@ -739,7 +796,7 @@ main > section { display: grid; gap: 12px; }
     if (selecting && endpoint === null) {
       endpoint = i;
       bar.classList.add('anchor');
-      selectionStatus.textContent = 'Bar ' + (i + 1) + ' selected. Tap the other end of your loop.';
+      selectionStatus.textContent = unit + ' ' + (i + 1) + ' selected. Tap the other end of your loop.';
       return;
     }
     if (selecting || event.shiftKey) {

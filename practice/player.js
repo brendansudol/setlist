@@ -2,6 +2,8 @@
 (() => {
   'use strict';
   const score = JSON.parse(document.getElementById('score-data').textContent);
+  const unit = score.unit || 'Bar';
+  const pattern = score.patterns && document.getElementById('pattern');
   const bars = Array.from(document.querySelectorAll('.bar'));
   const groups = bars.map(bar => bar.querySelectorAll('.step'));
   const words = score.hasLyrics ? bars.map(bar => Array.from(bar.querySelectorAll('[data-vocal-at]'))) : null;
@@ -220,7 +222,8 @@
           pluck(string, midi, event, time + i * spread, event.dur * beatSeconds / score.beat);
         }
       }
-      if (clickBox.checked && beatOffset === 0) tick(time, run.at === 0);
+      // A chord guide can split a measure across several diagrams.
+      if (clickBox.checked && beatOffset === 0) tick(time, run.at === 0 && event.downbeat !== false);
       const dx = (event.endX - event.x) / event.dur;
       const x = event.x + (run.at - event.at) * dx;
       run.time += ticks * beatSeconds / score.beat;
@@ -303,7 +306,7 @@
   }
 
   function positionLabel(index) {
-    return 'Bar ' + String(index + 1).padStart(2, '0') + ' / ' + bars.length;
+    return unit + ' ' + String(index + 1).padStart(2, '0') + ' / ' + bars.length;
   }
 
   function showTransport() {
@@ -396,7 +399,7 @@
   }
 
   function rangeName(a, b) {
-    return a === b ? 'Bar ' + (a + 1) : 'Bars ' + (a + 1) + '–' + (b + 1);
+    return unit + (a === b ? ' ' + (a + 1) : 's ' + (a + 1) + '–' + (b + 1));
   }
 
   function finishSelection() {
@@ -443,7 +446,7 @@
 
   function remember() {
     const settings = { first, last, custom: loop.value === 'custom', tempo: Number(tempo.value),
-      click: clickBox.checked, countIn: countIn.checked, tuning: tuning?.value };
+      click: clickBox.checked, countIn: countIn.checked, tuning: tuning?.value, pattern: pattern?.value };
     try { localStorage.setItem(storageKey, JSON.stringify(settings)); } catch {}
   }
 
@@ -459,6 +462,19 @@
     setRange(a - 1, b - 1, false, jump);
   }
 
+  // Each pattern uses the same diagrams and beat counts, with its own
+  // attacks. Switch the audio and the highlighted strings together.
+  function applyPattern() {
+    score.bars = score.patterns[pattern.value];
+    bars.forEach((bar, i) => {
+      for (const strip of bar.querySelectorAll('[data-pattern]')) {
+        const selected = strip.dataset.pattern === pattern.value;
+        strip.toggleAttribute('hidden', !selected);
+        if (selected) groups[i] = strip.querySelectorAll('.step');
+      }
+    });
+  }
+
   function restore() {
     let saved;
     try { saved = JSON.parse(localStorage.getItem(storageKey)); } catch {}
@@ -466,6 +482,10 @@
     if (typeof saved?.click === 'boolean') clickBox.checked = saved.click;
     if (typeof saved?.countIn === 'boolean') countIn.checked = saved.countIn;
     if (tuning && Array.from(tuning.options).some(o => o.value === saved?.tuning)) tuning.value = saved.tuning;
+    if (pattern) {
+      if (Array.from(pattern.options).some(o => o.value === saved?.pattern)) pattern.value = saved.pattern;
+      applyPattern();
+    }
     updateTempo();
     if (Number.isInteger(saved?.first) && Number.isInteger(saved.last)
         && saved.first >= 0 && saved.first <= saved.last && saved.last < bars.length) {
@@ -539,6 +559,11 @@
     if (wasPlaying) play();
     remember();
   });
+  pattern?.addEventListener('change', () => {
+    applyPattern();
+    setRange(first, last, loop.value === 'custom', false);
+    remember();
+  });
   tempo.addEventListener('input', updateTempo);
   for (const setting of [tempo, countIn, clickBox]) setting.addEventListener('change', remember);
   loop.addEventListener('change', () => {
@@ -561,7 +586,7 @@
     if (selecting && endpoint === null) {
       endpoint = i;
       bar.classList.add('anchor');
-      selectionStatus.textContent = 'Bar ' + (i + 1) + ' selected. Tap the other end of your loop.';
+      selectionStatus.textContent = unit + ' ' + (i + 1) + ' selected. Tap the other end of your loop.';
       return;
     }
     if (selecting || event.shiftKey) {

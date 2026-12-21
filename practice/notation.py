@@ -252,7 +252,7 @@ def passage_heading(first, last, name):
             f'aria-label="Loop {escape(name)}">{LOOP_ICON}{section_range(first, last)}</button></div>')
 
 
-def practice_controls(bpm, sections, whole_label, *, drills=(), tuning=False):
+def practice_controls(bpm, sections, whole_label, *, drills=(), tuning=False, unit="Bar", patterns=()):
     total = sections[-1][1]
     presets = [f'<option value="1-{total}">{escape(whole_label)}</option>']
     jumps = []
@@ -268,11 +268,15 @@ def practice_controls(bpm, sections, whole_label, *, drills=(), tuning=False):
         presets.append(f'<optgroup label="Practice phrases">{options}</optgroup>')
     tuning_control = ('''<label>Playback tuning <select id="tuning"><option value="0">Standard · lesson</option>
       <option value="-1">Half-step down · recording</option></select></label>''' if tuning else "")
+    pattern_control = ""
+    if patterns:
+        options = "".join(f'<option value="{escape(key)}">{escape(name)}</option>' for key, name in patterns)
+        pattern_control = f'<select id="pattern" aria-label="Playing pattern">{options}</select>'
     return f'''<div class="controls" role="group" aria-label="Practice player">
     <div class="transport">
       <button type="button" class="go" id="go" aria-keyshortcuts="Space">{PLAY_ICON}{PAUSE_ICON}<span id="go-text">Play</span></button>
       <button type="button" class="restart" id="restart" aria-label="Restart loop" title="Restart loop">{RESTART_ICON}</button>
-      <span class="position" id="position">Bar 01 / {total}</span>
+      <span class="position" id="position">{escape(unit)} 01 / {total}</span>{pattern_control}
       <details class="settings-menu"><summary id="settings-toggle" aria-label="Tempo and playback settings"><span id="tempo-summary">{bpm} bpm</span>{SETTINGS_ICON}</summary>
         <div class="popup settings" id="settings">
           <label class="tempo"><span>Tempo</span><output id="tempo-out" for="tempo">{bpm} bpm</output><input type="range" id="tempo" min="40" max="130" value="{bpm}"></label>

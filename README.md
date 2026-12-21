@@ -20,7 +20,7 @@ each shape appears in the video.
 | Gild the Lily (Billy Strings), verse, chorus and bridge | [gild-the-lily/](https://brendansudol.github.io/setlist/gild-the-lily/) | [gild-the-lily/README.md](gild-the-lily/README.md) |
 | Thugz Mansion (Tupac Shakur), intro and three verse/chorus patterns | [Interactive tab](thugz-mansion/index.html) · [Chord shapes and fingering](thugz-mansion/chords.html) | [thugz-mansion/README.md](thugz-mansion/README.md) |
 | Banana Pancakes (Jack Johnson), the whole song | [banana-pancakes/](https://brendansudol.github.io/setlist/banana-pancakes/) | [banana-pancakes/README.md](banana-pancakes/README.md) |
-| Danny's Song (Loggins & Messina), the whole song | [Chord guide](dannys-song/index.html) · [Interactive tab](dannys-song/practice/index.html) | [dannys-song/README.md](dannys-song/README.md) |
+| Danny's Song (Loggins & Messina), the whole song | [Lesson notes](dannys-song/index.html) · [Chord shapes and progressions](dannys-song/chords.html) · [Interactive tab](dannys-song/practice/index.html) | [dannys-song/README.md](dannys-song/README.md) |
 
 ## Layout
 
@@ -57,14 +57,17 @@ gild-the-lily/
     score.py            the transcribed measures and practice passages
     README.md           source, prompt, process and data for that sheet
 thugz-mansion/          Daniel Chavez’s four tab examples and their generator
-practice/               notation renderer, styles and audio shared by the tab sheets
+practice/               notation, chord diagrams, styles and audio shared by practice pages
 banana-pancakes/
   index.html            the explainer page, generated
   build.py              the data and the generator for that page
   README.md             source, prompt, process and data for that page
 dannys-song/
-  index.html            the explainer page, generated
-  build.py              the data and the generator for that page
+  index.html            the lesson notes, generated
+  chords.html           playable chord progressions, generated
+  build.py              chord data and generator for both pages
+  chords.py             exercises and three playing patterns
+  practice/             the 38-bar tab and its generator
   README.md             source, prompt, process and data for that page
 .nojekyll               tells GitHub Pages to serve the files as they are
 ```
@@ -89,8 +92,8 @@ text in all four `build.py` files and in `heart-of-life/index.html`, so a
 change to it has to be made in all five. A lesson can be split across
 videos, as Gild the Lily's is: the player loads whichever one a timestamp
 belongs to. `dannys-song` is the exception. Its lesson is a paid download of
-video files. Its chord guide lists the video timestamps, and its separate
-practice sheet synthesizes the guitar part.
+video files. Its lesson notes list the video timestamps. Its chord guide and
+practice sheet synthesize the guitar part.
 
 ## Adding a song
 
