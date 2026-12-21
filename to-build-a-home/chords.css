@@ -1,0 +1,125 @@
+.mast { padding: clamp(20px, 3vw, 34px) 0 18px; }
+h1 { font-size: clamp(2.45rem, 7vw, 4.75rem); }
+.byline, .key, .exercise header {
+  display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 12px;
+}
+.byline strong { color: var(--green); font-size: 1.12rem; }
+.byline span { font-size: .93rem; }
+.key { padding: 12px 0; border-block: 1px solid var(--line); font-size: .9rem; }
+.key b {
+  display: inline-grid; place-items: center; background: var(--green); color: var(--on-green);
+  border-radius: 50%; width: 1.45em; height: 1.45em; font: bold .9em var(--mono);
+}
+.key b + b { margin-left: .75em; }
+.controls { padding: 2px 0; }
+.exercise { padding: 22px 0 24px; }
+.exercise + .exercise { border-top: 1px solid var(--line); }
+.exercise header { align-items: center; column-gap: 20px; }
+.exercise h2 { font-size: clamp(1.55rem, 3.7vw, 2rem); scroll-margin-top: 114px; }
+.sequence { flex: 1; font-weight: 600; color: var(--green); text-wrap: balance; }
+.section-loop { padding: 6px 12px; font: 600 .88rem var(--body); color: var(--green); }
+.pair { display: flex; margin-bottom: 6px; }
+.instruction { margin: 7px 0 15px; }
+.refs { color: var(--muted); font-size: .87rem; }
+.reference { display: inline-block; }
+.refs a { color: var(--green); font-weight: 600; text-decoration-thickness: 1px; }
+.instruction .refs { margin-left: .4em; white-space: nowrap; }
+.changes { display: grid; grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); gap: 6px; }
+.changes[data-length="7"] { --columns: 7; }
+.changes[data-length="6"] { --columns: 6; }
+.changes[data-length="5"] { --columns: 5; }
+.changes[data-length="4"] { --columns: 4; }
+.changes .bar {
+  display: flex; flex-direction: column; align-items: center; padding: 10px 6px 6px; position: relative;
+  border: 1px solid var(--line); border-radius: 6px;
+}
+.number { position: absolute; left: 7px; top: 8px; color: var(--muted); font: .68rem var(--mono); }
+.chord-name { font: 600 1.16rem/1.2 var(--body); letter-spacing: -.03em; color: var(--green); }
+.bar .chordbox { width: min(100%, 139px); margin: -3px 0 6px; }
+.chordbox .startfret { text-anchor: end; font-size: 10px; fill: var(--muted); }
+.frets { font: .83rem/1.4 var(--mono); white-space: nowrap; }
+.bar:has(.step.s1.on) .frets .s1, .bar:has(.step.s2.on) .frets .s2,
+.bar:has(.step.s3.on) .frets .s3, .bar:has(.step.s4.on) .frets .s4,
+.bar:has(.step.s5.on) .frets .s5, .bar:has(.step.s6.on) .frets .s6 {
+  background: var(--green); color: var(--on-green); box-shadow: 0 0 0 2px var(--green); border-radius: 1px;
+}
+.beats { margin-top: 5px; max-width: 146px; }
+.beats .step { fill: var(--line); }
+.beats .step.on { fill: var(--rhythm); }
+.beats line { stroke: var(--bar-paper); stroke-width: 3px; }
+.beats .cursor { stroke: var(--green); stroke-width: 4px; }
+.changes .bar[aria-pressed="true"] { border-color: var(--green); }
+.changes .bar:is(.now, .at-start) { border-color: var(--green); box-shadow: inset 0 3px var(--green); --bar-paper: var(--pencil); }
+.bar:is(.now, .at-start) .cursor { opacity: 1; }
+.bar:focus-visible { outline-offset: 1px; }
+.tips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; margin-top: 15px; font-size: .94rem; }
+.tips b, .tips span.refs { display: block; }
+.tips b { margin-bottom: 4px; }
+.tips span.refs { margin-top: 6px; }
+.bridge { padding: 16px 20px; background: var(--chapter); border-left: 3px solid var(--green); }
+.bridge p { margin-top: 6px; font-size: .94rem; }
+.compact { display: grid; grid-template-columns: 3fr 2fr; column-gap: 24px; }
+.compact header, .compact .instruction { grid-column: 1 / -1; }
+.compact .tips { display: flex; flex-direction: column; gap: 10px; margin: 0; align-self: center; }
+@media (max-width: 980px) {
+  .sequence { order: 1; flex-basis: 100%; font-size: .93rem; }
+  .changes[data-length="7"] { --columns: 4; }
+  .compact { display: block; }
+  .compact .tips { margin-top: 12px; }
+}
+@media (min-width: 1100px) {
+  .dock-open .sequence { order: 1; flex-basis: 100%; }
+  .dock-open .compact { display: block; }
+  .dock-open .compact .tips { margin-top: 12px; }
+  .dock-open .changes[data-length="7"] { --columns: 4; }
+  .dock-open .changes[data-length="6"] { --columns: 3; }
+}
+@media (max-width: 860px) {
+  .changes[data-length="6"] { --columns: 3; }
+}
+@media (max-width: 760px) {
+  .tips { grid-template-columns: 1fr; gap: 12px; }
+  .tips b { display: inline; margin-right: .45em; }
+  .key, .byline { font-size: .85rem; }
+  .exercise { padding: 16px 0; }
+  .instruction { font-size: .95rem; }
+  .instruction .refs { display: block; margin: 6px 0 0; }
+  .bridge { padding: 12px; }
+}
+@media (max-width: 690px) {
+  .changes[data-length="5"] { --columns: 3; }
+  .number { font-size: .61rem; top: 6px; left: 5px; }
+  .changes .bar { padding-top: 16px; }
+  .chord-name { font-size: 1.05rem; }
+  .frets { font-size: .75rem; }
+}
+@media (max-width: 510px) {
+  .exercise header { column-gap: 6px; }
+  .sequence { font-size: .88rem; }
+  .changes[data-length="7"], .changes[data-length="4"] { --columns: 2; }
+  .bar .chordbox { width: min(100%, 124px); }
+  .section-loop { padding: 4px 8px; font-size: .8rem; }
+  .key b + b { margin-left: .24em; }
+}
+@media (max-width: 405px) {
+  .changes[data-length] { --columns: 2; }
+  .key { font-size: .8rem; }
+}
+@media print {
+  .mast { padding: 0 0 6pt; }
+  h1 { font-size: 26pt; }
+  .exercise, .bridge { break-inside: avoid; padding: 7pt 0; }
+  .exercise h2 { font-size: 17pt; }
+  .exercise header, .compact { display: block; }
+  .instruction, .tips, .compact .tips, .bridge p { font-size: 9pt; margin: 4pt 0; gap: 6pt; }
+  .tips { grid-template-columns: repeat(3, 1fr); }
+  .changes[data-length] { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 1fr; }
+  .changes .bar { border: 0; box-shadow: none !important; padding: 2pt 0; }
+  .bar .chordbox { width: 64pt; }
+  .chord-name { font-size: 11pt; }
+  .number, .beats, .refs, .tips .refs { display: none; }
+  .tips .pair { display: block; padding: 0; min-height: 0; border: 0; color: black; }
+  .pair .ico { display: none; }
+  .bridge { padding-left: 8pt; }
+  .chordbox .fn { fill: white; }
+}

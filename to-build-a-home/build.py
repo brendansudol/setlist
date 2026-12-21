@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the playable Acoustic Academy lesson sheet."""
+"""Build the playable Acoustic Academy lesson sheet and chord guide."""
 import json
 import sys
 from html import escape
@@ -7,36 +7,26 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
-from practice.chordbox import chordbox
 from practice.lesson import video_dock
 from practice.notation import ASSETS, EIGHTH, LOOP_ICON, QUARTER, STRINGS, WHOLE
 from practice.notation import bar_button, practice_controls, section_range, timeline
-from score import BPM, CHAPTERS, CLOSING, OPENING, SOURCE, TRIPLET_MELODY, VIDEO_ID
+import chords
+from score import BPM, CHAPTERS, SOURCE, TRIPLET_MELODY, VIDEO_ID
 
 
 def fingering_guide():
-    # Match each finger to a note of the printed chord, in score order.
-    grips = ((OPENING[0], (0, 1, 2)), (OPENING[1], (0, 1, 2)),
-             (OPENING[2], (0, 4, 1)), (OPENING[3], (1, 4, 2)),
-             (OPENING[4], (0, 1, 0)), (CLOSING[-1], (0, 2, 3, 1)))
-    fingers = ("open", "index", "middle", "ring", "pinky")
-    labels = [STRINGS[s][0] for s in range(6, 0, -1)]
     cards = []
-    for bar, grip in grips:
-        frets = [None] * 6
-        numbers = [None] * 6
+    for bar, grip in chords.MAIN_GRIPS:
         lines = []
-        assert len(bar.steps[0].notes) == len(grip)
         for (string, fret), finger in zip(bar.steps[0].notes, grip):
-            assert (fret == 0) == (finger == 0)
-            frets[6 - string], numbers[6 - string] = fret, finger
-            placement = f'fret {fret}, {fingers[finger]}' if fret else 'open'
+            placement = f'fret {fret}, {chords.FINGERS[finger]}' if fret else 'open'
             lines.append(f'<li><b>{STRINGS[string][1]}</b> {placement}</li>')
-        diagram = chordbox(dict(name=bar.chord, frets=frets, fingers=numbers), labels, capo=False)
+        diagram = chords.diagram(bar, grip)
         cards.append(f'<div class="grip">{diagram}<div><h3>{bar.chord}</h3>'
                      f'<ul>{"".join(lines)}</ul></div></div>')
     return f'''<section class="finger-guide" id="fingerings" aria-labelledby="fingering-title">
 <h2 id="fingering-title">Chord fingerings</h2>
+<p><a href="chords.html">Practice the chord shapes and progressions →</a></p>
 <p>These suggested grips use the strings in the tab. On each dot, <b>1</b> means index, <b>2</b> middle,
 <b>3</b> ring and <b>4</b> pinky. An open circle means pluck the open string. Skip strings marked ×.</p>
 <div class="grip-grid">{''.join(cards)}</div>
@@ -102,26 +92,46 @@ def prepare_score():
     return chapters, sections, bars, order
 
 
-def page():
-    chapters, sections, bars, order = prepare_score()
+SHORT_TITLES = ("Opening chords", "Picking patterns", "Closing variations")
+
+
+def document(title, description, other_page, byline, body, bars, all_label, *, order=None, extra_css=()):
     payload = json.dumps(dict(beat=QUARTER, bars=bars, order=order, ringBars=len(bars),
-                              allLabel="Lesson order"), separators=(",", ":"))
-    short_titles = ("Opening chords", "Picking patterns", "Closing variations")
+                              allLabel=all_label), separators=(",", ":"))
     jumps = [lesson_link(passages[0], passages[0].times[0], short)
-             for (_, _, passages), short in zip(CHAPTERS, short_titles)]
-    toc = ''.join(f'<a href="#{anchor}">{short}</a>' for (anchor, _, _), short in zip(CHAPTERS, short_titles))
+             for (_, _, passages), short in zip(CHAPTERS, SHORT_TITLES)]
     styles = '\n'.join(path.read_text(encoding="utf-8") for path in
-                       (ASSETS / "songbook.css", ASSETS / "lesson-player.css", HERE / "sheet.css"))
+                       (ASSETS / "songbook.css", ASSETS / "lesson-player.css", HERE / "sheet.css", *extra_css))
     return f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>To Build a Home · Guitar practice sheet</title>
-<meta name="description" content="Play the Acoustic Academy arrangement of To Build a Home. Loop the chord shapes, picking patterns and closing melody, or watch each passage in the lesson.">
+<title>To Build a Home · {escape(title)}</title>
+<meta name="description" content="{escape(description)}">
 <style>{styles}</style></head><body>
 {video_dock(VIDEO_ID, "Acoustic Academy guitar lesson", jumps)}
-<nav class="breadcrumb" aria-label="Sheet navigation"><a href="../">← Setlist</a><a href="tab.pdf">Original PDF ↗</a></nav>
+<nav class="breadcrumb" aria-label="Song navigation"><a href="../">← Setlist</a>{other_page}<a href="tab.pdf">Original PDF ↗</a></nav>
 <main><header class="mast"><p class="artist">The Cinematic Orchestra</p><h1>To Build a Home</h1>
-<p class="byline">Fingerstyle arrangement from <a href="{SOURCE}">Acoustic Academy</a></p></header>
-<nav class="chapter-links" aria-label="Sheet contents"><a href="#fingerings">Chord fingerings</a>{toc}</nav>
+<p class="byline">{byline}</p></header>
+{body}
+</main>
+<script id="score-data" type="application/json">{payload}</script>
+<script>
+// Folder links need an explicit index when opened without a web server.
+if (location.protocol === 'file:') {{
+  for (const link of document.links) {{
+    if (link.protocol === 'file:' && link.pathname.endsWith('/')) link.pathname += 'index.html';
+  }}
+}}
+</script>
+<script>{(ASSETS / "player.js").read_text(encoding="utf-8")}</script>
+<script>{(ASSETS / "lesson-player.js").read_text(encoding="utf-8")}</script>
+</body></html>
+'''
+
+
+def page():
+    chapters, sections, bars, order = prepare_score()
+    toc = ''.join(f'<a href="#{anchor}">{short}</a>' for (anchor, _, _), short in zip(CHAPTERS, SHORT_TITLES))
+    body = f'''<nav class="chapter-links" aria-label="Sheet contents"><a href="#fingerings">Chord fingerings</a>{toc}</nav>
 <div class="practice" role="region" aria-label="Interactive tablature">
 {practice_controls(BPM, sections, "Lesson order · with repeats")}{''.join(chapters)}</div>
 {fingering_guide()}
@@ -130,14 +140,25 @@ def page():
 In “The tied open B,” let the note ring through the parenthesized 0.</p>
 <p>Playback uses standard tuning and starts at {BPM} bpm for practice. Repeated passages share one tab.
 Choose <b>Lesson order</b> to play the repeats as they appear in the PDF, or select a timestamp to hear the instructor’s phrasing.</p>
-<p><a href="tab.pdf">Original three-page tab</a> · <a href="{SOURCE}">Acoustic Academy video lesson</a></p></footer>
-</main>
-<script id="score-data" type="application/json">{payload}</script>
-<script>{(ASSETS / "player.js").read_text(encoding="utf-8")}</script>
-<script>{(ASSETS / "lesson-player.js").read_text(encoding="utf-8")}</script>
-</body></html>
-'''
+<p><a href="tab.pdf">Original three-page tab</a> · <a href="{SOURCE}">Acoustic Academy video lesson</a></p></footer>'''
+    return document("Guitar practice sheet",
+                    "Play the Acoustic Academy arrangement of To Build a Home. Loop the chord shapes, picking patterns "
+                    "and closing melody, or watch each passage in the lesson.",
+                    '<a href="chords.html">Chord guide</a>',
+                    f'Fingerstyle arrangement from <a href="{SOURCE}">Acoustic Academy</a>',
+                    body, bars, "Lesson order", order=order)
+
+
+def chord_page():
+    body, bars = chords.guide(lesson_link)
+    return document("Chord shapes & progressions",
+                    "Practice the guitar shapes for To Build a Home with playable chord diagrams, "
+                    "slow loops and fingering tips for Acoustic Academy’s fingerstyle lesson.",
+                    '<a href="./">Interactive tab</a>',
+                    '<strong>Chord shapes &amp; progressions</strong> <span>Standard tuning · No capo</span>',
+                    body, bars, "All changes", extra_css=(HERE / "chords.css",))
 
 
 if __name__ == "__main__":
     (HERE / "index.html").write_text(page(), encoding="utf-8")
+    (HERE / "chords.html").write_text(chord_page(), encoding="utf-8")

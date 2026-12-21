@@ -1,6 +1,6 @@
 # To Build a Home
 
-[Practice sheet](index.html) · [Supplied three-page tab](tab.pdf) · [Acoustic Academy lesson](https://www.youtube.com/watch?v=5p2-_xA-_zU)
+[Practice sheet](index.html) · [Chord shapes and progressions](chords.html) · [Supplied three-page tab](tab.pdf) · [Acoustic Academy lesson](https://www.youtube.com/watch?v=5p2-_xA-_zU)
 
 The sheet follows the three chapters of Acoustic Academy’s guitar lesson for The Cinematic Orchestra’s song. The original track appears on *Ma Fleur*. [Ninja Tune release](https://ninjatune.net/release/the-cinematic-orchestra/ma-fleur)
 
@@ -12,6 +12,12 @@ Frets and simultaneous notes come from the six strings in the supplied tab. Chor
 
 The PDF gives no tempo or tuning instruction. Playback uses standard tuning at an adjustable 72 bpm. Stemless chords last four practice beats. The bracketed groups at 2:20 and 5:00 use two thirds of the printed note values. The metronome counts from the first attack of each displayed bar. For the instructor’s pacing, use the timestamp links.
 
+## Chord guide
+
+The [guide](chords.html) starts at 60 bpm. Tap a diagram to repeat one shape, or select a pair such as **Eadd9 → Bm** to practice just that change. Press **Play** and follow the highlighted string and fret labels.
+
+The guide has its own 26 practice bars. It keeps the seven opening bars intact, reduces the two endings and final bass changes to held shapes, and plays each repeating picking pattern once. The diagrams show the strings used in each exercise. Chord names for partial shapes and suggested fingerings are practice aids. The tab links take you to the corresponding passages with the melody and original timing.
+
 ## Rebuilding
 
-Run `python3 -B to-build-a-home/build.py` from the repository root. [score.py](score.py) holds the frets, durations and timestamps. The generator uses the shared notation, practice player and video dock to write the standalone HTML.
+Run `python3 -B to-build-a-home/build.py` from the repository root to regenerate both HTML files. [score.py](score.py) holds the frets, durations and timestamps. [chords.py](chords.py) builds the exercises from that score and supplies the fingerings for both pages. Both use the shared practice player and video dock.
