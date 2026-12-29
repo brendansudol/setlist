@@ -9,6 +9,7 @@ returns to the start of the loop. The browser remembers your loop and playback s
 
 | Song | Practice online | How it was made |
 |---|---|---|
+| I Want It That Way (Backstreet Boys), Kenneth Acoustic’s fingerstyle arrangement | [Interactive tab, lyrics and chord fingerings](https://bsudol.com/setlist/i-want-it-that-way/) | [Transcription notes](i-want-it-that-way/README.md) |
 | To Build a Home (The Cinematic Orchestra), Acoustic Academy lesson | [Interactive tab with lesson timestamps](https://bsudol.com/setlist/to-build-a-home/) · [Chord shapes and progressions](https://bsudol.com/setlist/to-build-a-home/chords.html) · [Original tab (PDF)](to-build-a-home/tab.pdf) | [Transcription notes](to-build-a-home/README.md) |
 | Shallow (Lady Gaga & Bradley Cooper), the whole song | [Tab, chorded lyrics and strum patterns](https://bsudol.com/setlist/shallow/) · [Original chart (PDF)](shallow/tab.pdf) | [Transcription notes](shallow/README.md) |
 | Blackbird (The Beatles), the whole song | [Interactive tab with lyrics](https://bsudol.com/setlist/blackbird/) · [Original tab (PDF)](blackbird/tab.pdf) | [Transcription notes](blackbird/README.md) |

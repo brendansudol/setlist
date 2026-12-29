@@ -1,0 +1,140 @@
+.controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 210px;
+  column-gap: 24px;
+  align-items: center;
+}
+.controls > :not(#show-shapes) { grid-column: 1; }
+.controls :is(button, summary) { -webkit-tap-highlight-color: transparent; }
+.transport { align-self: end; }
+.loop-row { align-self: start; }
+#show-shapes {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  display: grid;
+  grid-template-columns: 84px 1fr;
+  column-gap: 13px;
+  align-items: center;
+  text-align: left;
+  margin: 5px 0;
+  padding-left: 8px;
+  border-left: 1px solid var(--line);
+}
+#diagram { grid-row: 1 / span 2; }
+#diagram .chordbox { height: 100px; }
+#diagram :is(.nn, .capolab, .startfret) { visibility: hidden; }
+#diagram .fn { font-size: 16px; }
+.grip-name { align-self: end; }
+.grip-name strong { font: 600 1.2rem var(--body); color: var(--green); }
+#variant { margin-left: 6px; color: var(--muted); font-size: .76rem; }
+code { display: block; font: .85rem/1.45 var(--mono); letter-spacing: .13em; }
+.show-all, .stamp { text-decoration: underline; text-underline-offset: 3px; }
+.show-all { align-self: start; font-size: .84rem; font-weight: 600; }
+.passage-head { gap: 16px; }
+.section-loop { margin-left: auto; }
+.stamp, .tempo-mark { color: var(--muted); font: .78rem var(--mono); }
+.stamp { padding: 7px 0; text-decoration-thickness: 1px; }
+.pick-tip { color: var(--muted); line-height: 1.6; }
+.pick-tip a { display: block; margin-top: 6px; color: var(--green); }
+.bar { container-type: inline-size; scroll-margin-top: 132px; }
+.bar .tech { font-weight: 600; font-size: 11px; }
+.bar-lyrics {
+  font-size: clamp(.875rem, 4.6cqi, 1.07rem);
+  grid-template-columns: repeat(4, minmax(max-content, 1fr));
+  column-gap: .42em;
+}
+.lyric-beat { padding-right: 0; white-space: nowrap; }
+@container (max-width: 345px) {
+  .bar .fr { font-size: 12px; }
+}
+
+/* The live grip is a copy of its numbered diagram in the reference. */
+.chordbox { width: 100%; display: block; }
+.chordbox :is(.nut, .fret, .string) { stroke: var(--ink); }
+.chordbox .nut { stroke-width: 3; }
+.chordbox :is(.fret, .string-off) { opacity: .42; }
+.chordbox .openring { stroke: var(--green); stroke-width: 2; fill: none; }
+.chordbox .dot { fill: var(--green); }
+.chordbox text { fill: var(--ink); text-anchor: middle; font: 13px var(--mono); }
+.chordbox .fn { fill: var(--on-green); font-weight: 700; }
+.chordbox :is(.capolab, .startfret) { text-anchor: end; font-size: 10px; fill: var(--muted); }
+#fingerings {
+  width: min(760px, 100% - 22px);
+  max-height: 89dvh;
+  padding: 0 18px 16px;
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overscroll-behavior: contain;
+}
+#fingerings::backdrop { background: rgb(14 23 19 / .44); }
+#fingerings header {
+  position: sticky;
+  top: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 0;
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+}
+#fingerings button { font-weight: 600; color: var(--green); min-height: 40px; }
+.finger-key { margin: 12px 0 5px; }
+.finger-key b { color: var(--green); }
+.shape-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(114px, 1fr));
+  gap: 10px;
+  margin-top: 16px;
+}
+.shape-grid article { text-align: center; padding-top: 9px; border-top: 1px solid var(--line); }
+@media screen {
+  .shape-grid [aria-current] { background: var(--pencil); border-color: var(--green); }
+}
+.shape-grid h3 { margin: 0; font-size: 1.05rem; }
+.shape-grid small { display: block; min-height: 1.4em; color: var(--muted); }
+.shape-grid svg { max-width: 114px; margin-inline: auto; }
+.shape-grid a { display: block; color: var(--green); padding: 10px 0; font-size: .9rem; }
+@media screen and (max-width: 650px) {
+  .controls { display: block; }
+  #show-shapes {
+    width: 100%;
+    grid-template-columns: 75px minmax(0, 1fr) auto;
+    padding: 0 4px 0 0;
+    margin: 0;
+    border: 0;
+    border-top: 1px solid var(--line);
+  }
+  #diagram { grid-row: 1; }
+  #diagram .chordbox { height: 88px; }
+  .grip-name, .show-all { align-self: center; }
+  .bar { scroll-margin-top: 206px; }
+  .pick-tip { padding: 0 6px 10px; }
+  .pick-tip a { display: inline; }
+  .passage-head { gap: 10px; }
+}
+@media screen and (max-width: 359px) {
+  .go { padding: 0 7px; }
+  .go .ico { display: none; }
+  .loop-row { gap: 6px; }
+  .ink-link, .loop-badge { font-size: .85rem; }
+  .finger-key { font-size: .88rem; }
+}
+@media screen and (max-height: 500px) and (max-width: 650px) {
+  #diagram { display: none; }
+  #show-shapes { grid-template-columns: 1fr auto; min-height: 36px; }
+  #frets { display: inline; margin-left: 10px; }
+}
+@media print {
+  .controls, .stamp, .pick-tip, .section-loop .ico, .shape-grid a, #fingerings form { display: none; }
+  .tab { gap: 0; }
+  .bar { padding-block: 0; }
+  .bar-lyrics { font-size: 10pt; }
+  #fingerings { display: block; position: static; width: 100%; max-height: none; padding: 0; border: 0; break-before: page; }
+  #fingerings header { position: static; }
+  .shape-grid { grid-template-columns: repeat(5, 1fr); }
+  .shape-grid article { break-inside: avoid; }
+  .shape-grid svg { max-width: 86px; }
+  #playing, .source { break-inside: avoid; }
+}

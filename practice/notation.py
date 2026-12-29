@@ -58,6 +58,7 @@ TECHNIQUES = {
     "slide": "slide from the previous fret", "slide in": "slide in from below",
     "slide up": "slide up to the next shape", "slide out": "slide down and off",
     "vibrato": "vibrato", "mute": "muted stroke", "staccato": "play short",
+    "roll": "roll from bass to treble", "slide from above": "slide in from above",
 }
 
 
@@ -150,12 +151,33 @@ def bar_svg(i, bar, events, sixteenths, meter="", triplet_grid=False):
         if st.tech in ("hammer", "pull"):
             x1, x2 = events[j-1]["x"] + 1, x - 1
             mid = (x1 + x2) / 2
-            for string, *_ in st.notes:
+            for string, fret, *_ in st.notes:
+                # The moving voice can land together with a bass note or a slap.
+                if fret == "x" or not any(s == string and f != "x" for s, f, *_ in bar.steps[j-1].notes):
+                    continue
                 y = y_of(string) - 8
                 o.append(f'<svg x="{pct(x1)}" y="{y-10}" width="{pct(x2-x1)}" height="11" '
                          f'viewBox="0 0 100 11" preserveAspectRatio="none"><path class="slur" '
                          f'vector-effect="non-scaling-stroke" d="M0 10 Q50 1 100 10"/></svg>'
                          f'<text class="tech" x="{pct(mid)}" y="{y-6}">{st.tech[0].upper()}</text>')
+        elif st.tech == "roll":
+            top = min(y_of(s) for s, *_ in st.notes) - 5
+            bottom = max(y_of(s) for s, *_ in st.notes) + 5
+            wave = "q4 3 0 6t0 6" * round((bottom - top) / 12)
+            o.append(f'<svg x="{pct(x)}" y="{top}" width="1" height="1" overflow="visible">'
+                     f'<path class="slur" d="M-10 0{wave}"/></svg>')
+        elif st.tech == "slide" and events[j-1].get("slideBy"):
+            # Show each moving string when the bass stays put or a pair
+            # slides together. The fret numbers mask the ends of the line.
+            start = events[j-1]["x"]
+            slides = events[j-1]["slideBy"]
+            for string, delta in slides.items():
+                y = y_of(string)
+                rise = 4 if delta > 0 else -4
+                o.append(f'<line class="slur" x1="{pct(start + (x-start)*.24)}" y1="{y+rise}" '
+                         f'x2="{pct(x - (x-start)*.24)}" y2="{y-rise}"/>')
+            arrow = "↗" if next(iter(slides.values())) > 0 else "↘"
+            o.append(f'<text class="tech" x="{pct((start+x)/2)}" y="28">{arrow}</text>')
         elif st.tech and st.tech != "mute":
             if st.tech == "slide":
                 fret = st.notes[0][1]
@@ -163,7 +185,8 @@ def bar_svg(i, bar, events, sixteenths, meter="", triplet_grid=False):
                 mark = f'{fret + e["slideOffset"]}{arrow}{fret}'
             else:
                 mark = {"slide in": "sl. ↗", "slide up": "sl. ↗", "slide out": "sl. ↘",
-                        "vibrato": "vib.", "bend": "½ bend", "staccato": "•"}[st.tech]
+                        "vibrato": "vib.", "bend": "½ bend", "staccato": "•",
+                        "slide from above": "sl. ↘"}[st.tech]
             o.append(f'<text class="tech" x="{pct(x)}" y="28">{mark}</text>')
         if st.pick:
             path = "M-3 3v-6h6v6" if st.pick == "down" else "M-3 -3l3 6 3-6"
@@ -275,7 +298,7 @@ def passage_heading(first, last, name):
 
 
 def practice_controls(bpm, sections, whole_label, *, drills=(), tuning=False, unit="Bar", patterns=(),
-                      capo_options=(), variation_label=""):
+                      capo_options=(), variation_label="", count_in=True, accessory=""):
     total = sections[-1][1]
     presets = [f'<option value="1-{total}">{escape(whole_label)}</option>']
     jumps = []
@@ -314,7 +337,7 @@ def practice_controls(bpm, sections, whole_label, *, drills=(), tuning=False, un
         <div class="popup settings" id="settings">
           <label class="tempo"><span>Tempo</span><output id="tempo-out" for="tempo">{bpm} bpm</output><input type="range" id="tempo" min="40" max="130" value="{bpm}"></label>
           <label class="check"><input type="checkbox" id="click" checked> Metronome</label>
-          <label class="check"><input type="checkbox" id="count-in" checked> Four-click count-in</label>{tuning_control}
+          <label class="check"><input type="checkbox" id="count-in"{' checked' if count_in else ''}> Four-click count-in</label>{tuning_control}
           <label>Practice loop <select id="loop">{''.join(presets)}</select></label>
         </div>
       </details>
@@ -328,7 +351,7 @@ def practice_controls(bpm, sections, whole_label, *, drills=(), tuning=False, un
         <div class="popup contents">{''.join(jumps)}</div>
       </details>
     </div>
-    <p class="selection-status" id="selection-status" role="status"></p>
+    <p class="selection-status" id="selection-status" role="status"></p>{accessory}
   </div>'''
 
 
