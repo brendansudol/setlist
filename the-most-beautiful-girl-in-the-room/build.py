@@ -9,9 +9,11 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 from practice.chordbox import chordbox
 from practice.lesson import video_dock
-from practice.notation import ASSETS, QUARTER, WHOLE, bar_button, passage_heading, practice_controls, timeline
+from practice.notation import (ASSETS, LOOP_ICON, QUARTER, WHOLE, bar_button, passage_heading,
+                               practice_controls, section_range, timeline)
 from practice.vocals import lyric_underlay
 import album
+import video_fills
 from score import BPM, GRIPS, PASSAGES, SOURCE, VIDEO_ID
 from singalong import ALBUM, RECORDING, singalong_body
 
@@ -69,25 +71,138 @@ def player_script(scores, **options):
     return f'<script id="score-data" type="application/json">{payload}</script>\n<script>{(ASSETS / "player.js").read_text()}</script>'
 
 
+def guitar_events(bar):
+    events = timeline(bar, None, strummed=True)
+    changes = {0, *(tick for tick, _ in bar.changes)}
+    # Let a picked line over a chord keep its bass. A solo lead must release
+    # the high e string when the last hammer-on pair moves to B.
+    solo = len(bar.steps[0].notes) == 1
+    if bar is video_fills.pickup:
+        changes.add(events[-2]["at"])
+    for index, (step, event) in enumerate(zip(bar.steps, events)):
+        if step.tech == "slide":
+            # Clear the thinner strings when the slide starts. Leave the open
+            # A under the D-string descent and the open G under the B ascent.
+            string, _ = step.notes[0]
+            events[index - 1]["release"] = list(range(1, string + 1))
+        if step.ties:
+            event["release"] = []
+        elif event["at"] in changes or (solo and len(step.notes) == 1):
+            event["cut"] = True
+    return events
+
+
+INTRO_LOOPS = (
+    (5, 5, "Hammer-ons"),
+    (4, 6, "Lead into Dmaj7"),
+    (8, 10, "Chords into Dmaj7"),
+)
+ROOM_LOOPS = (
+    (18, 18, "First “room”"),
+    (17, 18, "With lead-in"),
+)
+
+
+def fill_loops(drills):
+    buttons = ''.join(
+        f'<button type="button" class="section-loop" data-loop="{first}-{last}" '
+        f'aria-label="Loop {name}, {section_range(first, last)}">'
+        f'{LOOP_ICON}<span>{name}</span> {section_range(first, last)}</button>'
+        for first, last, name in drills)
+    return f'<div class="fill-loops" role="group" aria-label="Choose a practice loop, then press Play">{buttons}</div>'
+
+
+def intro_fills():
+    return f'''<details class="intro-fills">
+<summary>Practice the two intro endings</summary>
+<div id="intro-endings">
+<p><strong>Lead · bars 5 and 13.</strong> Pick on <b>1 &amp; 2 &amp;</b> and hammer the second note of each pair. Use index and middle for 9h10, then index and ring for the wider pairs. Move across to B for the last pair, muting high e as you go.</p>
+<p><strong>Chords · bar 9.</strong> Leave G open. Put index on D and ring on B at fret 7. Move both to fret 5 on beat 2. Both endings lead back to Dmaj7.</p>
+{fill_loops(INTRO_LOOPS)}
+<p class="note">Practice the <a href="./#bar-4">four hammer-ons in the lesson</a> or skip to the <a href="#bar-18">rising fill in verse 1</a>.</p>
+</div></details>'''
+
+
+def room_study(button):
+    options = ''.join(f'<option value="{key}">{escape(label)}</option>'
+                      for key, label, _ in album.ROOM_PARTS)
+    return f'''<div class="room-study" id="bar-18">{button}
+<aside class="room-fill" aria-label="Verse 1 guitar fill">
+<div class="fill-head"><h3>Before “room”</h3>
+<label>Bar 18 <select id="pattern">{options}</select></label></div>
+<p data-for-pattern="fill lead">After “in the,” pick the high e string at frets <strong>5, 7, 9</strong> on <strong>1 e &amp;</strong>. Try index, middle and ring, moving toward the body. At each dot, ease off the fret to cut the note short. Hold 9 through “a.”</p>
+<p data-for-pattern="fill">Strum <strong>Dmaj7</strong> on <strong>2</strong> as you sing “room.” Start from open D with middle on G6, ring on B7 and index on high e5.</p>
+<p data-for-pattern="lead" hidden>Stop the high e string on <strong>2</strong> and leave space for “room.” Try <strong>With lead-in</strong> to practice coming out of Em/A.</p>
+<p data-for-pattern="strum" hidden>Keep <strong>Dmaj7</strong> for both beats. Set middle on G6, ring on B7 and index on high e5. Start each downstroke on open D and brush just the top three strings on the way up.</p>
+<p data-for-pattern="strum" hidden>Sing “room” on the downstroke on <strong>2</strong>. Switch to <strong>Fill + Dmaj7</strong> to hear the three single notes take the place of the first beat.</p>
+</aside>
+<div class="fill-actions">{fill_loops(ROOM_LOOPS)}
+<p class="note"><a href="https://www.youtube.com/watch?v=am4K_aZRe4g&amp;t=14s">Edmond Brothers · 0:14 ↗</a>
+<a href="https://www.youtube.com/watch?v=9jLDZjMF3tk&amp;t=26s">Flight of the Conchords · 0:26 ↗</a></p></div>
+</div>'''
+
+
+def video_guide():
+    rows = []
+    parts = {}
+    for study in video_fills.STUDIES:
+        examples = []
+        for first, seconds, *bars in study.examples:
+            last = first + len(bars) - 1
+            for number, bar in enumerate(bars, first):
+                assert number not in parts and number != 18
+                parts[number] = bar
+            label = section_range(first, last)
+            minute, second = divmod(round(seconds, 1), 60)
+            stamp = f'{int(minute)}:{second:04.1f}'
+            examples.append(
+                f'<span class="video-example"><button type="button" data-variation-loop="{first}-{last}" '
+                f'aria-label="Loop {escape(study.name)}, {label}">{LOOP_ICON}{label}</button>'
+                f'<a href="{video_fills.VIDEO}&amp;t={int(seconds - .5)}s" '
+                f'aria-label="Hear {escape(study.name)} in the video at {stamp}">{stamp} ↗</a></span>')
+        rows.append(f'<section><h3>{escape(study.name)}</h3><p>{escape(study.tip)}</p>'
+                    f'<div class="video-examples">{"".join(examples)}</div></section>')
+    guide = f'''<details class="video-guide" id="variation-guide">
+<summary>Practice the video fills</summary>
+<div id="video-fills">
+<p class="note">Choose a bar to turn on <strong>Video fills</strong> and loop it, then press Play. Switch it off to compare the same bars. Use <strong>Sections → Video fills</strong> to return here. The times link to the music video.</p>
+<p class="note">The video skips parts of the album. These one-guitar versions keep the album’s bar numbers and words. Bar 18 has its own selector.</p>
+{"".join(rows)}
+</div></details>'''
+    return guide, parts
+
+
 def build_album():
     total = sum(len(bars) for _, bars in album.PASSAGES)
     vocals = album.vocal_beats(total)
     scores, passages, sections = [], [], []
+    patterns = {key: {} for key, _, _ in album.ROOM_PARTS}
+    guide, extra_parts = video_guide()
+    variations = {}
     for title, bars in album.PASSAGES:
         first = len(scores) + 1
         buttons = []
         for bar in bars:
             i = len(scores)
             assert sum(s.ticks for s in bar.steps) == album.BAR_TICKS
-            events = timeline(bar, None, strummed=True)
-            changes = {0, *(tick for tick, _ in bar.changes)}
-            for step, event in zip(bar.steps, events):
-                if step.ties:
-                    event["release"] = []
-                elif event["at"] in changes:
-                    event["cut"] = True
+            events = guitar_events(bar)
             words = lyric_underlay(i, vocals[2*i:2*i+2])
-            buttons.append(bar_button(i, bar, events, sixteenths=True, lyrics=words))
+            views = {}
+            if bar is album.room_fill:
+                assert i + 1 == 18
+                for key, _, part in album.ROOM_PARTS:
+                    assert sum(s.ticks for s in part.steps) == album.BAR_TICKS
+                    attacks = events if part is bar else guitar_events(part)
+                    views[key] = (part, attacks)
+                    if part is not bar:
+                        patterns[key][i] = attacks
+            elif i + 1 in extra_parts:
+                part = extra_parts[i + 1]
+                assert sum(s.ticks for s in part.steps) == album.BAR_TICKS
+                variations[i] = guitar_events(part)
+                views = {"base": (bar, events), "variation": (part, variations[i])}
+            button = bar_button(i, bar, events, sixteenths=True, lyrics=words, patterns=views)
+            buttons.append(room_study(button) if bar is album.room_fill else button)
             scores.append(events)
         last = len(scores)
         sections.append((first, last, title))
@@ -97,13 +212,18 @@ def build_album():
                         f'<a class="album-time" href="{RECORDING}&amp;t={seconds}s" '
                         f'aria-label="Hear {escape(title)} on the album at {seconds//60}:{seconds%60:02}">'
                         f'{seconds//60}:{seconds%60:02} on the album ↗</a>'
+                        f'{intro_fills() if first == 1 else ""}'
                         f'<div class="tab">{"".join(buttons)}</div></section>')
-    body = f'''<p class="reading-key">Count two slow beats per bar. Sing the words under each beat as they light up. A dash holds the last syllable.</p>
+    assert len(variations) == len(extra_parts)
+    controls = practice_controls(album.BPM, sections, "Whole song", drills=INTRO_LOOPS + ROOM_LOOPS,
+                                 variation_label="Video fills")
+    body = f'''<p class="reading-key">Count two slow beats per bar. A dash holds the last syllable. <a href="#bar-18">Practice the “room” fill</a></p>
 <div class="practice album-score vocal-score" role="region" aria-label="Interactive guitar tab and lyrics">
-{practice_controls(album.BPM, sections, "Whole song")}{''.join(passages)}</div>
+{controls}{guide}{''.join(passages)}</div>
 <footer class="source"><p>One-guitar practice arrangement of the <a href="{ALBUM}">2008 studio recording</a>. The player sounds the guitar part and leaves the vocal to you. The strums are simplified. <a href="sing-along.html">Lyrics and chord diagrams</a></p></footer>'''
     kind = "Full-song tab + lyrics"
-    (HERE / SONG_PAGES[kind]).write_text(page(kind, body, player_script(scores, hasLyrics=True, sustainBeats=6)))
+    script = player_script(scores, hasLyrics=True, sustainBeats=6, patterns=patterns, variations=variations)
+    (HERE / SONG_PAGES[kind]).write_text(page(kind, body, script))
     return total
 
 
@@ -121,18 +241,17 @@ def build():
             for chord in [bar.chord, *(ch for _, ch in bar.changes)]:
                 if chord in GRIPS:
                     first_use.setdefault(chord, number)
-            events = timeline(bar, None, strummed=True)
-            boundaries = {0, *(t for t, _ in bar.changes)}
-            for event in events:
-                if event["at"] in boundaries:
-                    event["cut"] = True
+            events = guitar_events(bar)
             buttons.append(bar_button(len(scores), bar, events))
             scores.append(events)
         last = len(scores)
         sections.append((first, last, name))
+        compare = ('<span class="linkrow"><a href="album-tab.html#intro-endings">Intro endings</a>'
+                   '<a href="album-tab.html#bar-18">First verse “room” fill</a>'
+                   '<a href="album-tab.html#video-fills">Video fills</a></span>') if first == 1 else ""
         passages.append(f'''<section class="passage" aria-labelledby="section-{first}">
 {passage_heading(first, last, name)}<div class="tab">{''.join(buttons)}</div>
-<p class="lesson">{escape(note)} {lesson_link(seconds)}</p></section>''')
+<p class="lesson">{escape(note)} {lesson_link(seconds)}{compare}</p></section>''')
         links.append(f'<li><a href="./#section-{first}">{escape(name)} · bars {first}–{last}</a>'
                      f'{lesson_link(seconds, name)}</li>')
 

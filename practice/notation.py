@@ -57,7 +57,7 @@ TECHNIQUES = {
     "hammer": "hammer on", "pull": "pull off", "bend": "bend up a half step",
     "slide": "slide from the previous fret", "slide in": "slide in from below",
     "slide up": "slide up to the next shape", "slide out": "slide down and off",
-    "vibrato": "vibrato", "mute": "muted stroke",
+    "vibrato": "vibrato", "mute": "muted stroke", "staccato": "play short",
 }
 
 
@@ -144,6 +144,8 @@ def bar_svg(i, bar, events, sixteenths, meter="", triplet_grid=False):
             o.append(f'<text class="fr" x="{pct(x)}" y="{y+4}">{label}</text>')
         if rest:
             label = "4-beat rest" if st.ticks == WHOLE else "rest"
+            if st.tech == "mute":
+                label = "mute"
             o.append(f'<text class="rest-label" x="{pct((x+end)/2)}" y="74.5">{label}</text>')
         if st.tech in ("hammer", "pull"):
             x1, x2 = events[j-1]["x"] + 1, x - 1
@@ -161,7 +163,7 @@ def bar_svg(i, bar, events, sixteenths, meter="", triplet_grid=False):
                 mark = f'{fret + e["slideOffset"]}{arrow}{fret}'
             else:
                 mark = {"slide in": "sl. ↗", "slide up": "sl. ↗", "slide out": "sl. ↘",
-                        "vibrato": "vib.", "bend": "½ bend"}[st.tech]
+                        "vibrato": "vib.", "bend": "½ bend", "staccato": "•"}[st.tech]
             o.append(f'<text class="tech" x="{pct(x)}" y="28">{mark}</text>')
         if st.pick:
             path = "M-3 3v-6h6v6" if st.pick == "down" else "M-3 -3l3 6 3-6"
@@ -198,6 +200,8 @@ def count_spoken(at):
         return f"the {'e' if offset == 6 else 'a'} of beat {beat + 1}"
     if offset == 9:
         return f"a thirty-second before the and of beat {beat + 1}"
+    if offset == 15:
+        return f"a thirty-second after the and of beat {beat + 1}"
     if offset == 21:
         return f"the last thirty-second of beat {beat + 1}"
     return f"a thirty-second after beat {beat + 1}"
@@ -209,7 +213,7 @@ def describe_fret(fret):
     return "open" if fret == 0 else f"fret {fret}"
 
 
-def bar_button(i, bar, events, *, sixteenths=False, lyrics="", meter="", triplet_grid=False):
+def bar_description(i, bar, events, meter):
     parts = [f"Bar {i+1}. " + (bar.chord + "." if bar.chord else "")]
     if meter:
         parts.append(f"{meter} time.")
@@ -225,10 +229,26 @@ def bar_button(i, bar, events, *, sixteenths=False, lyrics="", meter="", triplet
             markings.append("hold " + " and ".join(f"{STRINGS[s][1]} string {describe_fret(f)}" for s, f in st.ties))
         actions = ([notes] if notes else []) + markings
         parts.append(", ".join([count_spoken(e["at"]).capitalize(), *(actions or ["rest"])]) + ".")
+    return escape(" ".join(parts))
+
+
+def bar_button(i, bar, events, *, sixteenths=False, lyrics="", meter="", triplet_grid=False,
+               patterns=None):
     descriptions = f"bar-words-{i}" + (f" bar-lyrics-{i}" if lyrics else "")
+    if patterns:
+        # Keep a single loop target and lyric track while the notation changes.
+        views = []
+        for key, (version, attacks) in patterns.items():
+            hidden = "" if not views else " hidden"
+            views.append(f'<span data-pattern="{escape(key)}"{hidden}>'
+                         f'{bar_svg(i, version, attacks, sixteenths, meter, triplet_grid)}'
+                         f'<span class="sr">{bar_description(i, version, attacks, meter)}</span></span>')
+        body = f'<span class="bar-patterns" id="bar-words-{i}">{"".join(views)}</span>{lyrics}'
+    else:
+        body = (f'{bar_svg(i, bar, events, sixteenths, meter, triplet_grid)}{lyrics}'
+                f'<span class="sr" id="bar-words-{i}">{bar_description(i, bar, events, meter)}</span>')
     return (f'<button type="button" class="bar" data-bar="{i}" aria-pressed="false" '
-            f'aria-label="Loop bar {i+1}" aria-describedby="{descriptions}">{bar_svg(i, bar, events, sixteenths, meter, triplet_grid)}{lyrics}'
-            f'<span class="sr" id="bar-words-{i}">{escape(" ".join(parts))}</span></button>')
+            f'aria-label="Loop bar {i+1}" aria-describedby="{descriptions}">{body}</button>')
 
 
 def icon(paths, cls=""):
@@ -255,7 +275,7 @@ def passage_heading(first, last, name):
 
 
 def practice_controls(bpm, sections, whole_label, *, drills=(), tuning=False, unit="Bar", patterns=(),
-                      capo_options=()):
+                      capo_options=(), variation_label=""):
     total = sections[-1][1]
     presets = [f'<option value="1-{total}">{escape(whole_label)}</option>']
     jumps = []
@@ -281,6 +301,10 @@ def practice_controls(bpm, sections, whole_label, *, drills=(), tuning=False, un
     if patterns:
         options = "".join(f'<option value="{escape(key)}">{escape(name)}</option>' for key, name in patterns)
         pattern_control = f'<select id="pattern" aria-label="Playing pattern">{options}</select>'
+    if variation_label:
+        pattern_control += (f'<label class="variation-toggle"><input type="checkbox" id="variations">'
+                            f'{escape(variation_label)}</label>')
+        jumps.insert(0, f'<button type="button" data-jump="variation-guide">{escape(variation_label)}</button>')
     return f'''<div class="controls" role="group" aria-label="Practice player">
     <div class="transport">
       <button type="button" class="go" id="go" aria-keyshortcuts="Space">{PLAY_ICON}{PAUSE_ICON}<span id="go-text">Play</span></button>

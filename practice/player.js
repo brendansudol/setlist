@@ -4,6 +4,8 @@
   const score = JSON.parse(document.getElementById('score-data').textContent);
   const unit = score.unit || 'Bar';
   const pattern = score.patterns && document.getElementById('pattern');
+  const variations = score.variations && document.getElementById('variations');
+  const baseBars = score.bars;
   const bars = Array.from(document.querySelectorAll('.bar'));
   const groups = bars.map(bar => bar.querySelectorAll('.step'));
   const words = score.hasLyrics ? bars.map(bar => Array.from(bar.querySelectorAll('[data-vocal-at]'))) : null;
@@ -220,6 +222,10 @@
         }
         for (const [i, [string, midi]] of event.notes.entries()) {
           pluck(string, midi, event, time + i * spread, event.dur * beatSeconds / score.beat);
+        }
+        if (event.tech === 'staccato') {
+          // Release halfway through the note without changing the next onset.
+          damp(time + event.dur * beatSeconds / score.beat / 2, event.notes.map(([string]) => string));
         }
       }
       // A chord guide can split a measure across several diagrams.
@@ -446,7 +452,8 @@
 
   function remember() {
     const settings = { first, last, custom: loop.value === 'custom', tempo: Number(tempo.value),
-      click: clickBox.checked, countIn: countIn.checked, tuning: tuning?.value, pattern: pattern?.value };
+      click: clickBox.checked, countIn: countIn.checked, tuning: tuning?.value, pattern: pattern?.value,
+      variations: variations?.checked };
     try { localStorage.setItem(storageKey, JSON.stringify(settings)); } catch {}
   }
 
@@ -462,15 +469,28 @@
     setRange(a - 1, b - 1, false, jump);
   }
 
-  // Each pattern uses the same diagrams and beat counts, with its own
-  // attacks. Switch the audio and the highlighted strings together.
+  // Chord exercises supply entire patterns. A tab can override individual
+  // bars, leaving the rest of the song and the vocal timing alone.
   function applyPattern() {
-    score.bars = score.patterns[pattern.value];
+    const version = pattern && score.patterns[pattern.value];
+    const overrides = variations?.checked ? score.variations : null;
+    score.bars = baseBars ? Object.assign(baseBars.slice(), version, overrides) : version;
+    for (const tip of practice.querySelectorAll('[data-for-pattern]')) {
+      tip.hidden = !tip.dataset.forPattern.split(' ').includes(pattern?.value);
+    }
     bars.forEach((bar, i) => {
+      const key = score.variations?.[i] ? (variations.checked ? 'variation' : 'base') : pattern?.value;
       for (const strip of bar.querySelectorAll('[data-pattern]')) {
-        const selected = strip.dataset.pattern === pattern.value;
+        const selected = strip.dataset.pattern === key;
         strip.toggleAttribute('hidden', !selected);
-        if (selected) groups[i] = strip.querySelectorAll('.step');
+        if (selected) {
+          groups[i] = strip.querySelectorAll('.step');
+          const cursor = strip.querySelector('.cursor');
+          if (cursor) {
+            cursors[i] = cursor;
+            widths[i] = Number(cursor.ownerSVGElement.dataset.width);
+          }
+        }
       }
     });
   }
@@ -482,10 +502,9 @@
     if (typeof saved?.click === 'boolean') clickBox.checked = saved.click;
     if (typeof saved?.countIn === 'boolean') countIn.checked = saved.countIn;
     if (tuning && Array.from(tuning.options).some(o => o.value === saved?.tuning)) tuning.value = saved.tuning;
-    if (pattern) {
-      if (Array.from(pattern.options).some(o => o.value === saved?.pattern)) pattern.value = saved.pattern;
-      applyPattern();
-    }
+    if (pattern && Array.from(pattern.options).some(o => o.value === saved?.pattern)) pattern.value = saved.pattern;
+    if (variations) variations.checked = saved?.variations === true;
+    if (pattern || variations) applyPattern();
     updateTempo();
     if (Number.isInteger(saved?.first) && Number.isInteger(saved.last)
         && saved.first >= 0 && saved.first <= saved.last && saved.last < bars.length) {
@@ -529,7 +548,9 @@
     if (!item) return;
     pause();
     closeMenu(item.closest('details'));
-    reveal(document.getElementById(item.dataset.jump), true);
+    const target = document.getElementById(item.dataset.jump);
+    if (target instanceof HTMLDetailsElement) target.open = true;
+    reveal(target, true);
   });
   function chooseLoop(value, jump) {
     loop.value = value;
@@ -559,11 +580,23 @@
     if (wasPlaying) play();
     remember();
   });
-  pattern?.addEventListener('change', () => {
+  function changePart(event) {
     applyPattern();
     setRange(first, last, loop.value === 'custom', false);
+    if (event.target === variations && loop.selectedIndex !== 0 && score.variations[first]) reveal(bars[first]);
     remember();
-  });
+  }
+  pattern?.addEventListener('change', changePart);
+  variations?.addEventListener('change', changePart);
+  for (const button of practice.querySelectorAll('[data-variation-loop]')) {
+    button.addEventListener('click', () => {
+      const [a, b] = button.dataset.variationLoop.split('-').map(Number);
+      variations.checked = true;
+      applyPattern();
+      setRange(a - 1, b - 1, true, true);
+      remember();
+    });
+  }
   tempo.addEventListener('input', updateTempo);
   for (const setting of [tempo, countIn, clickBox]) setting.addEventListener('change', remember);
   loop.addEventListener('change', () => {
@@ -603,6 +636,14 @@
 
   function followPassageLink() {
     const hash = location.hash.slice(1);
+    if (!hash) return;
+    // Some browsers restore the scroll position on refresh without reopening
+    // the disclosure around the link target.
+    const guide = document.getElementById(hash)?.closest('details');
+    if (guide && !controls.contains(guide)) {
+      guide.open = true;
+      return;
+    }
     const barLink = /^bar-([1-9]\d*)$/.exec(hash);
     if (barLink) {
       const i = Number(barLink[1]) - 1;
@@ -619,6 +660,14 @@
   restore();
   followPassageLink();
   window.addEventListener('hashchange', followPassageLink);
+  // After clearing a loop, the same fragment won't fire hashchange again.
+  for (const link of document.querySelectorAll('a[href^="#bar-"]')) {
+    link.addEventListener('click', event => {
+      if (link.hash !== location.hash || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      followPassageLink();
+    });
+  }
   document.addEventListener('keydown', event => {
     const menu = menus.find(item => item.open);
     if (event.key === 'Escape' && menu) {

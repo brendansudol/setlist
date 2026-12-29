@@ -10,6 +10,7 @@ from singalong import SECTIONS, SHAPES
 
 BPM = 72
 BAR_TICKS = HALF
+SIXTEENTH = EIGHTH // 2
 
 
 def stroke(chord, ticks, direction="down"):
@@ -24,19 +25,30 @@ Dmaj7, Amaj7, Bm7, Dm, A6 = (strum(c) for c in ("Dmaj7", "Amaj7", "Bm7", "Dm", "
 turn = strum("A6", "Em/A")
 cycle = (Dmaj7, Amaj7, Bm7, turn)
 dance = (Amaj7, Amaj7, Dm, Dm)
-lick = replace(opening_fill(EIGHTH // 2), chord="Lick")
+lick = replace(opening_fill(SIXTEENTH), chord="Lick")
 rest = Bar("", (hit(HALF),))
 short_a = Bar("Amaj7", (stroke("Amaj7", EIGHTH), hit(HALF - EIGHTH)))
-short_sixth = Bar("A6", (*A6.steps[:-1], stroke("A6", EIGHTH // 2), hit(EIGHTH // 2)))
+short_sixth = Bar("A6", (*A6.steps[:-1], stroke("A6", SIXTEENTH), hit(SIXTEENTH)))
 ring_d = Bar("Dmaj7", (stroke("Dmaj7", HALF),))
 ring_a = Bar("Amaj7", (stroke("Amaj7", HALF),))
 hold_a = Bar("", (Step(HALF, ties=ring_a.steps[0].notes),))
 hold_d = Bar("", (Step(QUARTER, ties=ring_d.steps[0].notes), hit(QUARTER)))
 
+# The first “room” in verse 1 comes on beat 2. Pick the three notes in the
+# preceding vocal gap, letting the last one ring twice as long on the grid.
+room_lead = (hit(SIXTEENTH, (1, 5), tech="staccato"),
+             hit(SIXTEENTH, (1, 7), tech="staccato"), hit(EIGHTH, (1, 9)))
+room_fill = Bar("Fill", (*room_lead, stroke("Dmaj7", QUARTER)), changes=((QUARTER, "Dmaj7"),))
+ROOM_PARTS = (
+    ("fill", "Fill + Dmaj7", room_fill),
+    ("lead", "Lead only", Bar("Fill", (*room_lead, hit(QUARTER)))),
+    ("strum", "Original strum", Dmaj7),
+)
+
 # Each tuple runs once, in album order. The missing strums are vocal breaks.
 PASSAGES = (
     ("Intro", (lick, Dmaj7, Amaj7, Bm7, lick, Dmaj7, Amaj7, Bm7, strum("A13", "A7"), Dmaj7, Amaj7, Bm7, lick)),
-    ("Verse 1", cycle * 2 + (Dmaj7, Amaj7, Bm7, short_a, rest, lick) + cycle
+    ("Verse 1", cycle + (room_fill, Amaj7, Bm7, turn) + (Dmaj7, Amaj7, Bm7, short_a, rest, lick) + cycle
      + (Dmaj7, Amaj7, A6, short_sixth, rest, rest) + cycle * 5),
     ("Chorus", cycle * 3 + (Dmaj7,)),
     ("Post-chorus", (Amaj7, Bm7, turn) + dance * 2),
