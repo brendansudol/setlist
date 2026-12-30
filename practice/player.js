@@ -38,7 +38,7 @@
   let ctx, master, run, timer, frame, muteBuffer, playRequest;
   let selecting = false, endpoint = null, anchor = 0;
   let first = 0, last = bars.length - 1;
-  let queue = [], activeBar = -1, activeStep = null, activeWord = null;
+  let queue = [], activeBar = -1, activeStep = null;
 
   // Steel-string voice from Woodshed's js/audio.js (b7265be).
   function fundamentalDecay(midi) {
@@ -254,6 +254,12 @@
     }
   }
 
+  function clearBar() {
+    if (activeBar < 0) return;
+    bars[activeBar].classList.remove('now');
+    words?.[activeBar].forEach(word => word.classList.remove('singing'));
+  }
+
   function draw() {
     const now = ctx.currentTime;
     while (queue.length && queue[0].end <= now) queue.shift();
@@ -264,7 +270,7 @@
       } else {
         const bar = bars[q.bar], step = groups[q.bar][q.step];
         if (activeBar !== q.bar) {
-          if (activeBar >= 0) bars[activeBar].classList.remove('now');
+          clearBar();
           activeBar = q.bar;
           bar.classList.add('now');
           position.textContent = positionLabel(q.bar);
@@ -279,12 +285,10 @@
         const x = q.x + (q.endX - q.x) * progress;
         if (words) {
           const tick = q.at + q.ticks * progress;
-          const word = words[q.bar].find(el =>
-            +el.dataset.vocalAt <= tick && tick < +el.dataset.vocalEnd && !el.closest('[hidden]'));
-          if (word !== activeWord) {
-            activeWord?.classList.remove('singing');
-            word?.classList.add('singing');
-            activeWord = word;
+          // A backing response can overlap a sustained lead word.
+          for (const word of words[q.bar]) {
+            word.classList.toggle('singing', +word.dataset.vocalAt <= tick &&
+              tick < +word.dataset.vocalEnd && !word.closest('[hidden]'));
           }
         }
         const cursor = cursors[q.bar];
@@ -394,10 +398,8 @@
       master = null;
     }
     queue = [];
-    if (activeBar >= 0) bars[activeBar].classList.remove('now');
+    clearBar();
     if (activeStep) activeStep.classList.remove('on');
-    activeWord?.classList.remove('singing');
-    activeWord = null;
     activeBar = -1;
     activeStep = null;
     showTransport();

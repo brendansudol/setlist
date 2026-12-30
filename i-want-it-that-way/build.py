@@ -67,8 +67,7 @@ def sound(bar, events, previous):
 def prepare_score():
     assert len(BARS) == 89
     assert [n for a, b, _ in SECTIONS for n in range(a, b+1)] == list(range(1, len(BARS)+1))
-    lyrics = underlays(len(BARS), WIDTH)
-    bars, buttons, first_use = [], [], {}
+    bars, first_use = [], {}
     previous = None
     for i, bar in enumerate(BARS):
         events = timeline(bar, previous, capo=CAPO, width=WIDTH, strummed=True)
@@ -79,15 +78,19 @@ def prepare_score():
             if key:
                 first_use.setdefault(key, i+1)
 
-        # The printed names are the same for all three D grips.
-        printed = replace(bar, chord=SHAPES[bar.chord]["name"] if bar.chord else "",
-                          changes=tuple((at, SHAPES[key]["name"]) for at, key in bar.changes))
         sound(bar, events, previous)
-        buttons.append(bar_button(i, printed, events, lyrics=lyrics[i], meter="4/4" if i == 0 else "",
-                                  sixteenths=any(e["at"] % EIGHTH == EIGHTH // 2 for e in events)))
         previous = bar.steps[-1]
         bars.append(events)
     assert first_use.keys() == SHAPES.keys()
+
+    buttons = []
+    for i, lyrics in enumerate(underlays(bars, CAPO, WIDTH)):
+        bar, events = BARS[i], bars[i]
+        # The printed names are the same for all three D grips.
+        printed = replace(bar, chord=SHAPES[bar.chord]["name"] if bar.chord else "",
+                          changes=tuple((at, SHAPES[key]["name"]) for at, key in bar.changes))
+        buttons.append(bar_button(i, printed, events, lyrics=lyrics, meter="4/4" if i == 0 else "",
+                                  sixteenths=any(e["at"] % EIGHTH == EIGHTH // 2 for e in events)))
     return bars, buttons, first_use
 
 
@@ -151,7 +154,8 @@ def page():
 </section>
 <footer class="source">
   <p>Fingerstyle arrangement by <a href="{VIDEO}">Kenneth Acoustic</a>. Section times open the performance on YouTube.
-  The lyric cues follow the guitar melody. Word timing is approximate.</p>
+  Words light up with the melody notes. A dash carries a word into the next bar.
+  The word placements are inferred from the instrumental performance.</p>
 </footer>
 {guide(first_use)}
 </main>

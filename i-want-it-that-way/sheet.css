@@ -39,11 +39,22 @@ code { display: block; font: .85rem/1.45 var(--mono); letter-spacing: .13em; }
 .bar { container-type: inline-size; scroll-margin-top: 132px; }
 .bar .tech { font-weight: 600; font-size: 11px; }
 .bar-lyrics {
+  display: block;
+  padding: .27rem 0 .4rem;
   font-size: clamp(.875rem, 4.6cqi, 1.07rem);
-  grid-template-columns: repeat(4, minmax(max-content, 1fr));
-  column-gap: .42em;
 }
-.lyric-beat { padding-right: 0; white-space: nowrap; }
+.lyric-beat { display: grid; padding-right: 0; white-space: nowrap; }
+.lyric-beat::before { content: ""; } /* space before the first melody note */
+.lyric-beat > span:not(:last-child) { padding-right: .32em; }
+.lyric-beat + .lyric-beat { margin-top: .2em; font-style: italic; }
+/* Reserve space for the held word so playback never moves its neighbors. */
+@media screen {
+  .lyric-beat .held { display: grid; justify-items: start; }
+  .held::after { content: attr(data-hold); grid-area: 1/1; visibility: hidden; }
+  .held > span { grid-area: 1/1; }
+  .held.singing > span { visibility: hidden; }
+  .held.singing::after { visibility: visible; }
+}
 @container (max-width: 345px) {
   .bar .fr { font-size: 12px; }
 }

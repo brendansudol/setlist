@@ -36,8 +36,15 @@ at fret 5 on the high e.
 The tab, chord boxes, finger numbers and captions were read from the supplied
 video. The player keeps the section boundaries and writes out the different
 passes through the choruses. Several lyric pickups fall in the preceding section.
-The captions give whole lines. The word times are estimates based on the melody,
-rounded to eighths. Dashes continue a word across beats.
+The video shows whole lines over an instrumental performance, so the choice of
+melody note for each word is an interpretation. Each of the 258 words starts on
+a specific played note. For example, the two words at the end of bar 47 follow
+the two sixteenths of the D-string hammer-on. The lead and the answer in bar 75
+have separate highlights.
+
+Words stay highlighted across beats. A dash marks a word that continues from
+the previous bar. During playback the dash shows the word, even when a loop
+starts there. The last word rings through both tied bars.
 
 The tab is in 4/4 at 99 bpm. The video marks 90 bpm partway through bar 86.
 The practice player applies that change from the beginning of bar 86 and scales
@@ -51,6 +58,9 @@ and V for an upstroke. A loop beginning at bar 88 or 89 sounds the tied notes on
 
 Run `python3 -B i-want-it-that-way/build.py` from the repository root.
 [score.py](score.py) holds the tab and section boundaries, [lyrics.py](lyrics.py)
-the word cues and [chords.py](chords.py) the diagrams. [build.py](build.py)
-validates the measures, chord changes, slides and ties and writes [index.html](index.html)
+the word cues and [chords.py](chords.py) the diagrams. Each word cue gives an
+eighth-note column counted from zero, followed by the string and fret. The
+generator looks up the exact playback tick, including slide and hammer-on
+landings. It checks each cue against the tab and validates the measures, chord
+changes, slides and ties. [build.py](build.py) writes [index.html](index.html)
 with the shared practice player, [fingerings.js](fingerings.js) and [sheet.css](sheet.css).
